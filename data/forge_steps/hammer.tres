@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ForgeStepData" load_steps=2 format=3 uid="uid://y4so0mp7bc8a"]
+
+[ext_resource type="Script" uid="uid://cqmuoyme0lomk" path="res://core/data/forge_step_data.gd" id="1_4a5am"]
+
+[resource]
+script = ExtResource("1_4a5am")
+id = &"hammer"
+display_name = "Hammer"
+instruction = "Hold the mouse button and drag from spark to spark before each one fades. If two appear, go for the gold star."
+kind = 2
+quality_share = 2.0
+hits = 20
+heat_seconds = 6.0
+zone_half_width = 0.12
+zone_speed = 0.16
+pour_speed = 0.25
+pour_speed_at_end = 0.5
+line_half_width = 0.02
+spark_seconds = 1.4
+spark_seconds_at_end = 0.8
+first_fork = 4
+fork_every = 3
+fork_extra_seconds = 0.3

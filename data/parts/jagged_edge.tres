@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=3 format=3]
+
+[ext_resource type="Resource" path="res://data/traits/bleed.tres" id="1_01ob8"]
+[ext_resource type="Script" path="res://core/data/part_data.gd" id="2_ialxv"]
+
+[resource]
+script = ExtResource("2_ialxv")
+id = &"jagged_edge"
+display_name = "Jagged edge"
+description = "Teeth that keep a cut from closing."
+kind = 2
+granted_trait = ExtResource("1_01ob8")
+price = 14
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1)])
+color = Color(1, 0.478431, 0.478431, 1)

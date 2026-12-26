@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="ContentLibrary" load_steps=29 format=3 uid="uid://dem7b4x3nvmkc"]
+
+[ext_resource type="Script" uid="uid://br5war0tro2m7" path="res://core/data/blueprint_data.gd" id="1_51d2l"]
+[ext_resource type="Resource" uid="uid://c3a1w02u5m0u" path="res://data/blueprints/axe.tres" id="2_4h8oq"]
+[ext_resource type="Resource" uid="uid://ch3w8hvq3e741" path="res://data/blueprints/dagger.tres" id="3_p0ocr"]
+[ext_resource type="Resource" uid="uid://drarg7627g3b4" path="res://data/blueprints/hammer.tres" id="4_vsqv1"]
+[ext_resource type="Script" uid="uid://d4jn8ohf5bor4" path="res://core/data/customer_data.gd" id="5_4g11w"]
+[ext_resource type="Resource" path="res://data/blueprints/bow.tres" id="5_vsqv1"]
+[ext_resource type="Resource" path="res://data/blueprints/flail.tres" id="6_4g11w"]
+[ext_resource type="Resource" uid="uid://byki5rluileog" path="res://data/customers/orion.tres" id="6_gd8mj"]
+[ext_resource type="Resource" path="res://data/blueprints/whip.tres" id="7_gd8mj"]
+[ext_resource type="Resource" uid="uid://cppql551qbbqp" path="res://data/customers/taurus.tres" id="7_oole6"]
+[ext_resource type="Resource" uid="uid://dx68v68e8xcui" path="res://data/customers/scorpio.tres" id="8_h0fuh"]
+[ext_resource type="Script" uid="uid://dcq5272pakg0j" path="res://core/data/part_data.gd" id="9_6e1pg"]
+[ext_resource type="Resource" path="res://data/parts/balance_ring.tres" id="10_bue3l"]
+[ext_resource type="Resource" path="res://data/parts/jagged_edge.tres" id="11_paqya"]
+[ext_resource type="Resource" path="res://data/parts/lead_core.tres" id="12_kwgk3"]
+[ext_resource type="Resource" path="res://data/parts/feather_wrap.tres" id="13_y74b8"]
+[ext_resource type="Script" uid="uid://cqmuoyme0lomk" path="res://core/data/forge_step_data.gd" id="14_ag0t0"]
+[ext_resource type="Resource" path="res://data/forge_steps/heat.tres" id="15_y4lsy"]
+[ext_resource type="Resource" path="res://data/forge_steps/pour.tres" id="16_q2coy"]
+[ext_resource type="Resource" uid="uid://y4so0mp7bc8a" path="res://data/forge_steps/hammer.tres" id="17_njp76"]
+[ext_resource type="Resource" path="res://data/parts/short_handle.tres" id="18_huesc"]
+[ext_resource type="Resource" path="res://data/parts/long_handle.tres" id="19_ynwdq"]
+[ext_resource type="Script" uid="uid://cpl8qcsoxeo2q" path="res://core/data/material_data.gd" id="20_w5a4w"]
+[ext_resource type="Resource" uid="uid://y3eyv5ajfq4l" path="res://data/materials/iron.tres" id="21_qbdsu"]
+[ext_resource type="Resource" uid="uid://btyb1e8yv0igp" path="res://data/materials/emberstone.tres" id="22_jlc4w"]
+[ext_resource type="Resource" uid="uid://r1dum3d7ejuy" path="res://data/materials/adderglass.tres" id="23_k5yi8"]
+[ext_resource type="Resource" uid="uid://bwilvehbrbd41" path="res://data/materials/moonsilver.tres" id="24_nxxig"]
+[ext_resource type="Script" uid="uid://dbj1xcv5182ne" path="res://core/data/content_library.gd" id="25_yascl"]
+
+[resource]
+script = ExtResource("25_yascl")
+customers = Array[ExtResource("5_4g11w")]([ExtResource("6_gd8mj"), ExtResource("7_oole6"), ExtResource("8_h0fuh")])
+blueprints = Array[ExtResource("1_51d2l")]([ExtResource("2_4h8oq"), ExtResource("3_p0ocr"), ExtResource("4_vsqv1"), ExtResource("5_vsqv1"), ExtResource("6_4g11w"), ExtResource("7_gd8mj")])
+materials = Array[ExtResource("20_w5a4w")]([ExtResource("21_qbdsu"), ExtResource("22_jlc4w"), ExtResource("23_k5yi8"), ExtResource("24_nxxig")])
+handles = Array[ExtResource("9_6e1pg")]([ExtResource("18_huesc"), ExtResource("19_ynwdq")])
+fittings = Array[ExtResource("9_6e1pg")]([ExtResource("10_bue3l"), ExtResource("11_paqya"), ExtResource("12_kwgk3"), ExtResource("13_y74b8")])
+forge_steps = Array[ExtResource("14_ag0t0")]([ExtResource("15_y4lsy"), ExtResource("16_q2coy"), ExtResource("17_njp76")])

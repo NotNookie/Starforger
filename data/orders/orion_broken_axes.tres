@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="OrderData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://core/data/blueprint_data.gd" id="1_f00hx"]
+[ext_resource type="Resource" path="res://data/blueprints/axe.tres" id="2_x74sk"]
+[ext_resource type="Script" path="res://core/data/order_data.gd" id="3_85l0p"]
+[ext_resource type="Resource" path="res://data/traits/reborn.tres" id="4_x0hgt"]
+[ext_resource type="Script" path="res://core/data/trait_data.gd" id="5_bac7n"]
+[ext_resource type="Resource" path="res://data/traits/steady.tres" id="6_hv372"]
+
+[resource]
+script = ExtResource("3_85l0p")
+id = &"orion_broken_axes"
+message = "Eleven hunts, eleven broken axes. I am done carrying spares. I want one that heals faster than I do, and swings true when I'm tired."
+accepted_blueprints = Array[ExtResource("1_f00hx")]([ExtResource("2_x74sk")])
+wanted_power = ExtResource("4_x0hgt")
+wanted_traits = Array[ExtResource("5_bac7n")]([ExtResource("6_hv372")])
+full_pay = 70

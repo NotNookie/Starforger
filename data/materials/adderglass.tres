@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MaterialData" load_steps=3 format=3 uid="uid://r1dum3d7ejuy"]
+
+[ext_resource type="Resource" path="res://data/skies/adder_sky.tres" id="2_3ob2k"]
+[ext_resource type="Script" uid="uid://cpl8qcsoxeo2q" path="res://core/data/material_data.gd" id="3_qvuqb"]
+
+[resource]
+script = ExtResource("3_qvuqb")
+id = &"adderglass"
+display_name = "Adderglass"
+description = "Green, glossy and easy to see through. Do not lick it."
+price = 16
+color = Color(0.607843, 0.882353, 0.364706, 1)
+sky = ExtResource("2_3ob2k")

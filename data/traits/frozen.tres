@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="TraitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/data/trait_data.gd" id="1_xwblm"]
+
+[resource]
+script = ExtResource("1_xwblm")
+id = &"frozen"
+display_name = "Frozen"
+description = "Leaves frost on whatever it hits."
+color = Color(0.623529, 0.847059, 1, 1)

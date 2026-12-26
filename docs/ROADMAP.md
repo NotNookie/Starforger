@@ -1,0 +1,45 @@
+# Roadmap
+
+**Jam deadline: 28 December 2026, 9:00 in the morning.**
+
+## Done: foundation
+
+- [x] Project, folders, settings and export presets
+- [x] Full loop playable with placeholder shapes
+- [x] Rearranging constellations for the power, hammering by linking sparks, and the sky map
+- [x] Three customers with four orders each, as editable data
+- [x] Money, supplies, saving, sound slots, automatic tests
+
+## 1. One order that feels finished
+
+Take **Orion's fire axe** all the way before touching the others. It shows us what the rest will cost.
+
+| Who | Task |
+|---|---|
+| Coder A | Customer walks in, talks and reacts. Shop background |
+| Coder A | Show the finished weapon at the handover |
+| Coder B | Draw `icon` pictures on weapon parts, including when turned |
+| Coder B | Replace the plain fire and metal lump in heat with pictures |
+| Artist 1 | Orion, shop background, forge background |
+| Artist 2 | Flame picture, axe mold shape, axe head, handles, Jagged edge, finished axe |
+| Music | Shop and crafting music, star move, reveal, hammer and fake spark sounds |
+| Playtest | Watch 3 people outside the team play |
+
+## 2. All three customers
+
+- [ ] Art for Taurus and Scorpio, and the other pictures and parts
+- [ ] Icons for materials, fittings and blueprints
+- [ ] Our own font and button style in `ui/theme/game_theme.tres`
+- [ ] Second playtest, then adjust prices, forge timing and when the shape hides
+
+## 3. Ready for itch.io
+
+- [ ] Pause menu with volume, and a way to leave an order halfway
+- [ ] Short hints for first-time players
+- [ ] Credits
+- [ ] itch.io page: cover, screenshots, description
+- [ ] Final test in Chrome, Firefox and Edge
+
+## Later, if there is time
+
+More customers, orders and weapons, touch controls, something bigger to save up for.

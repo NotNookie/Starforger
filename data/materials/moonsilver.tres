@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MaterialData" load_steps=3 format=3 uid="uid://bwilvehbrbd41"]
+
+[ext_resource type="Resource" path="res://data/skies/moon_sky.tres" id="2_ultyg"]
+[ext_resource type="Script" uid="uid://cpl8qcsoxeo2q" path="res://core/data/material_data.gd" id="3_jinv2"]
+
+[resource]
+script = ExtResource("3_jinv2")
+id = &"moonsilver"
+display_name = "Moonsilver"
+description = "Shines in the dark and never warms up."
+price = 20
+color = Color(1, 0.941176, 0.721569, 1)
+sky = ExtResource("2_ultyg")

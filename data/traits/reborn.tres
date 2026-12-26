@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="TraitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/data/trait_data.gd" id="1_lcato"]
+
+[resource]
+script = ExtResource("1_lcato")
+id = &"reborn"
+display_name = "Reborn"
+description = "Mends itself after every fight."
+color = Color(1, 0.701961, 0.278431, 1)

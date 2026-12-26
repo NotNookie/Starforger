@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/data/part_data.gd" id="1_nloe8"]
+
+[resource]
+script = ExtResource("1_nloe8")
+id = &"long_handle"
+display_name = "Long handle"
+description = "Plain wood, and more of it."
+kind = 1
+price = 0
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2)])
+color = Color(0.498039, 0.333333, 0.207843, 1)

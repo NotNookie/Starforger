@@ -1,0 +1,26 @@
+# Godot editor cache - rebuilt on every machine, never commit
+.godot/
+/android/
+
+# Exported builds (upload these to itch.io, not git)
+/build/**
+!/build/*/
+!/build/.gdignore
+!/build/*/.gitkeep
+*.pck
+
+# OS and editor leftovers
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.swp
+.vscode/
+.idea/
+
+# Krita and Blender backup files
+*.kra~
+*.blend1
+
+# Personal Claude Code settings
+.claude/settings.local.json

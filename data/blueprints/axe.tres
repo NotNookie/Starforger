@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BlueprintData" load_steps=4 format=3 uid="uid://c3a1w02u5m0u"]
+
+[ext_resource type="Resource" path="res://data/parts/axe_head.tres" id="1_818dg"]
+[ext_resource type="Script" uid="uid://br5war0tro2m7" path="res://core/data/blueprint_data.gd" id="3_i60mc"]
+[ext_resource type="Texture2D" uid="uid://0q0rw44l721d" path="res://assets/art/molds/axe.svg" id="4_mold"]
+
+[resource]
+script = ExtResource("3_i60mc")
+id = &"axe"
+display_name = "Axe"
+description = "Broad and dependable. Good for a hard chop."
+price = 0
+is_reward = false
+mold_shape = ExtResource("4_mold")
+head = ExtResource("1_818dg")

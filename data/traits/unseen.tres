@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="TraitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/data/trait_data.gd" id="1_04n50"]
+
+[resource]
+script = ExtResource("1_04n50")
+id = &"unseen"
+display_name = "Unseen"
+description = "Turns clear as glass when it is still."
+color = Color(0.662745, 0.898039, 0.811765, 1)

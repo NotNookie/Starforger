@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="OrderData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://core/data/blueprint_data.gd" id="1_4qnsj"]
+[ext_resource type="Resource" path="res://data/blueprints/flail.tres" id="2_02qg7"]
+[ext_resource type="Script" path="res://core/data/order_data.gd" id="3_bwfd0"]
+[ext_resource type="Resource" path="res://data/traits/magnetic.tres" id="4_0te4l"]
+[ext_resource type="Script" path="res://core/data/trait_data.gd" id="5_401u1"]
+[ext_resource type="Resource" path="res://data/traits/stun.tres" id="6_k1ctd"]
+
+[resource]
+script = ExtResource("3_bwfd0")
+id = &"taurus_lost_flail"
+message = "A flail! I let go of the last one and now it lives on a roof. The next one should come back. And ring some bells when it lands."
+accepted_blueprints = Array[ExtResource("1_4qnsj")]([ExtResource("2_02qg7")])
+wanted_power = ExtResource("4_0te4l")
+wanted_traits = Array[ExtResource("5_401u1")]([ExtResource("6_k1ctd")])
+full_pay = 85

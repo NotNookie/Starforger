@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="OrderData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://core/data/blueprint_data.gd" id="1_r6fxp"]
+[ext_resource type="Resource" path="res://data/blueprints/hammer.tres" id="2_3wosm"]
+[ext_resource type="Script" path="res://core/data/order_data.gd" id="3_qrvwu"]
+[ext_resource type="Resource" path="res://data/traits/sturdy.tres" id="4_ipdei"]
+[ext_resource type="Script" path="res://core/data/trait_data.gd" id="5_julw7"]
+[ext_resource type="Resource" path="res://data/traits/stun.tres" id="6_3owkt"]
+
+[resource]
+script = ExtResource("3_qrvwu")
+id = &"taurus_big_hammer"
+message = "HAMMER, please. The last one snapped when I leaned on it. And when I hit something, I would like it to sit down for a while."
+accepted_blueprints = Array[ExtResource("1_r6fxp")]([ExtResource("2_3wosm")])
+wanted_power = ExtResource("4_ipdei")
+wanted_traits = Array[ExtResource("5_julw7")]([ExtResource("6_3owkt")])
+full_pay = 65

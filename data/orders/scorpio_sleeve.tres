@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="OrderData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://core/data/blueprint_data.gd" id="1_fv70u"]
+[ext_resource type="Resource" path="res://data/blueprints/dagger.tres" id="2_efda1"]
+[ext_resource type="Script" path="res://core/data/order_data.gd" id="3_do4l0"]
+[ext_resource type="Resource" path="res://data/traits/venomous.tres" id="4_18ckp"]
+[ext_resource type="Script" path="res://core/data/trait_data.gd" id="5_lht8c"]
+[ext_resource type="Resource" path="res://data/traits/swift.tres" id="6_5vbbg"]
+
+[resource]
+script = ExtResource("3_do4l0")
+id = &"scorpio_sleeve"
+message = "Something that fits up a sleeve. I'll be gone before they notice, and the scratch can finish the job without me."
+accepted_blueprints = Array[ExtResource("1_fv70u")]([ExtResource("2_efda1")])
+wanted_power = ExtResource("4_18ckp")
+wanted_traits = Array[ExtResource("5_lht8c")]([ExtResource("6_5vbbg")])
+full_pay = 70

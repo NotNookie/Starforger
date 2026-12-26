@@ -1,0 +1,159 @@
+extends TestSuite
+## Catches mistakes in the .tres files, such as an order nobody can fill.
+
+var _library: ContentLibrary = GameSession.library
+
+
+func _all_orders() -> Array[OrderData]:
+	var orders: Array[OrderData] = []
+	for customer in _library.customers:
+		orders.append_array(customer.orders)
+	return orders
+
+
+func test_every_sky_can_be_solved() -> void:
+	for material in _library.materials:
+		var sky := material.sky
+		check(sky != null, "%s has no sky" % material.id)
+		if sky == null:
+			continue
+		check(sky.pictures.size() >= 2, "%s hides fewer than 2 pictures" % sky.id)
+		var link_count := 0
+		var linked: Dictionary[int, bool] = {}
+		for picture in sky.pictures:
+			check(picture.power != null, "a picture in %s has no power" % sky.id)
+			check(picture.picture != null, "a picture in %s has no drawing" % sky.id)
+			check(not picture.links.is_empty(), "a picture in %s has no links" % sky.id)
+			link_count += picture.links.size()
+			_check_links(picture.links, sky.stars.size(), sky.id, linked)
+		check_equal(linked.size(), sky.stars.size(), "%s linked stars" % sky.id)
+		check(link_count <= FogPuzzle.MAX_LINES, "%s has too many links for the fog in the vault" % sky.id)
+
+
+func test_every_constellation_can_be_finished() -> void:
+	var rewards: Array[BlueprintData] = []
+	for customer in _library.customers:
+		var linked: Dictionary[int, bool] = {}
+		var star_count := customer.constellation_stars.size()
+		_check_links(customer.constellation_links, star_count, customer.id, linked)
+		check(star_count > 0, "%s has no constellation" % customer.id)
+		check_equal(linked.size(), star_count, "%s linked stars" % customer.id)
+		check(customer.constellation_reward != null, "%s has no reward" % customer.id)
+		rewards.append(customer.constellation_reward)
+	for blueprint in _library.blueprints:
+		check_equal(blueprint.is_reward, blueprint in rewards, "%s can be earned" % blueprint.id)
+
+
+func test_every_power_can_be_rearranged() -> void:
+	for material in _library.materials:
+		for picture in material.sky.pictures:
+			var shape := PowerShape.from_sky(material.sky, picture)
+			check(ShapePuzzle.new(shape).is_solved(), "%s is wrong when finished" % shape.power.id)
+			for star in shape.stars:
+				check(
+					Rect2(Vector2.ZERO, PowerShape.BOARD).has_point(star),
+					"%s does not fit on the board" % shape.power.id
+				)
+
+
+func _check_links(
+	links: Array[Vector2i], star_count: int, id: StringName, linked: Dictionary[int, bool]
+) -> void:
+	for link in links:
+		check(link.x != link.y, "%s links star %d to itself" % [id, link.x])
+		for star: int in [link.x, link.y]:
+			check(star >= 0 and star < star_count, "%s has no star %d" % [id, star])
+			linked[star] = true
+
+
+func test_every_order_can_be_filled_perfectly() -> void:
+	var powers: Array[TraitData] = []
+	for material in _library.materials:
+		powers.append_array(material.sky.powers())
+	var traits := _library.fittings.map(func(item: PartData) -> TraitData: return item.granted_trait)
+	for order in _all_orders():
+		check(not order.accepted_blueprints.is_empty(), "%s accepts no weapon" % order.id)
+		for blueprint in order.accepted_blueprints:
+			check(blueprint in _library.blueprints, "%s wants an unlisted blueprint" % order.id)
+		check(order.wanted_power in powers, "%s: no sky hides that power" % order.id)
+		check(order.wanted_traits.size() <= AssemblyGrid.MAX_FITTINGS, "%s wants too much" % order.id)
+		for wanted in order.wanted_traits:
+			check(wanted in traits, "%s: no fitting gives %s" % [order.id, wanted.id])
+
+
+func test_every_weapon_has_a_mold() -> void:
+	for blueprint in _library.blueprints:
+		check(blueprint.mold_shape != null, "%s has no mold shape" % blueprint.id)
+
+
+func test_a_broke_player_is_never_stuck() -> void:
+	check(_library.materials.any(func(item: MaterialData) -> bool: return item.price == 0), "no free material")
+	check(_library.handles.any(func(item: PartData) -> bool: return item.price == 0), "no free handle")
+	var is_order_possible := _all_orders().any(func(order: OrderData) -> bool:
+		return order.accepted_blueprints.any(
+			func(item: BlueprintData) -> bool: return Progress.new().owns_blueprint(item)
+		)
+	)
+	check(is_order_possible, "no order can be filled with the starting blueprints")
+
+
+func test_customers_have_something_to_say() -> void:
+	for customer in _library.customers:
+		check(not customer.orders.is_empty(), "%s has no orders" % customer.id)
+		for line: String in [
+			customer.happy_line, customer.okay_line, customer.unhappy_line, customer.wrong_weapon_line
+		]:
+			check(not line.is_empty(), "%s is missing a reaction" % customer.id)
+	for order in _all_orders():
+		check(not order.message.is_empty(), "%s has no message" % order.id)
+
+
+func test_shared_items_live_in_their_own_files() -> void:
+	# A copy stored inside another file ignores edits made to the original.
+	var items: Array[Resource] = []
+	items.append_array(_library.customers)
+	for material in _library.materials:
+		items.append(material.sky)
+		items.append_array(material.sky.powers())
+	for customer in _library.customers:
+		items.append(customer.constellation_reward)
+	for order in _all_orders():
+		items.append_array([order, order.wanted_power])
+		items.append_array(order.accepted_blueprints)
+		items.append_array(order.wanted_traits)
+	for blueprint in _library.blueprints:
+		items.append(blueprint.head)
+	for item in items:
+		check(item.resource_path.ends_with(".tres"), "%s is a copy, not its own file" % item.get(&"id"))
+
+
+func test_default_values_have_the_right_type() -> void:
+	# A packed array that defaults to [] loses its contents when saved or exported.
+	var samples: Array[Resource] = [
+		_library, _library.customers[0], _library.customers[0].orders[0], _library.blueprints[0],
+		_library.materials[0], _library.materials[0].sky, _library.materials[0].sky.pictures[0],
+		_library.fittings[0], _library.fittings[0].granted_trait, _library.forge_steps[0],
+	]
+	for sample in samples:
+		var script: Script = sample.get_script()
+		for property in script.get_script_property_list():
+			if property.type < TYPE_ARRAY:
+				continue
+			var default_type := typeof(script.get_property_default_value(property.name))
+			check(
+				default_type in [property.type, TYPE_NIL],
+				"%s.%s must not default to []" % [script.get_global_name(), property.name]
+			)
+
+
+func test_ids_are_unique() -> void:
+	# Materials and fittings share one stock list, so they are checked together.
+	var stock: Array[Resource] = []
+	stock.append_array(_library.materials)
+	stock.append_array(_library.fittings)
+	for list: Array in [_library.customers, _library.blueprints, _all_orders(), stock]:
+		var seen: Dictionary[StringName, bool] = {}
+		for item: Resource in list:
+			var id: StringName = item.get(&"id")
+			check(not id.is_empty() and id not in seen, "missing or repeated id in %s" % item.resource_path)
+			seen[id] = true

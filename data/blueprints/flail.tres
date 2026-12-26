@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BlueprintData" load_steps=4 format=3 uid="uid://s504a3qecvo"]
+
+[ext_resource type="Resource" path="res://data/parts/flail_ball.tres" id="1_j5qhn"]
+[ext_resource type="Script" uid="uid://br5war0tro2m7" path="res://core/data/blueprint_data.gd" id="2_f5k26"]
+[ext_resource type="Texture2D" uid="uid://ceir6nkcpuxve" path="res://assets/art/molds/flail.svg" id="4_mold"]
+
+[resource]
+script = ExtResource("2_f5k26")
+id = &"flail"
+display_name = "Flail"
+description = "A heavy ball that goes where it likes."
+price = 0
+is_reward = true
+mold_shape = ExtResource("4_mold")
+head = ExtResource("1_j5qhn")

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="TraitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/data/trait_data.gd" id="1_4g36g"]
+
+[resource]
+script = ExtResource("1_4g36g")
+id = &"venomous"
+display_name = "Venomous"
+description = "Leaves poison behind in the wound."
+color = Color(0.607843, 0.882353, 0.364706, 1)

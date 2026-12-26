@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/data/part_data.gd" id="1_12kdk"]
+
+[resource]
+script = ExtResource("1_12kdk")
+id = &"axe_head"
+display_name = "Axe head"
+description = "Fresh from the forge."
+kind = 0
+price = 0
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(0, 2)])
+color = Color(0.623529, 0.705882, 0.847059, 1)

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=3 format=3]
+
+[ext_resource type="Resource" path="res://data/traits/steady.tres" id="1_x5thl"]
+[ext_resource type="Script" path="res://core/data/part_data.gd" id="2_8f3l5"]
+
+[resource]
+script = ExtResource("2_8f3l5")
+id = &"balance_ring"
+display_name = "Balance ring"
+description = "Evens out the weight, for shaky hands."
+kind = 2
+granted_trait = ExtResource("1_x5thl")
+price = 12
+cells = Array[Vector2i]([Vector2i(0, 0)])
+color = Color(0.560784, 0.721569, 1, 1)

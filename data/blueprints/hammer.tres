@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BlueprintData" load_steps=4 format=3 uid="uid://drarg7627g3b4"]
+
+[ext_resource type="Resource" path="res://data/parts/hammer_head.tres" id="1_udu7w"]
+[ext_resource type="Script" uid="uid://br5war0tro2m7" path="res://core/data/blueprint_data.gd" id="3_80amn"]
+[ext_resource type="Texture2D" uid="uid://vvxl1f8kr4u4" path="res://assets/art/molds/hammer.svg" id="4_mold"]
+
+[resource]
+script = ExtResource("3_80amn")
+id = &"hammer"
+display_name = "Hammer"
+description = "All weight and no subtlety."
+price = 60
+is_reward = false
+mold_shape = ExtResource("4_mold")
+head = ExtResource("1_udu7w")

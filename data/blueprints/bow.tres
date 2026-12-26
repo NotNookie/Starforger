@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BlueprintData" load_steps=4 format=3 uid="uid://bxfvhxet1yuu2"]
+
+[ext_resource type="Resource" path="res://data/parts/bow_limbs.tres" id="1_ecbr6"]
+[ext_resource type="Script" uid="uid://br5war0tro2m7" path="res://core/data/blueprint_data.gd" id="2_hjyfr"]
+[ext_resource type="Texture2D" uid="uid://dm0tsly24nxq1" path="res://assets/art/molds/bow.svg" id="4_mold"]
+
+[resource]
+script = ExtResource("2_hjyfr")
+id = &"bow"
+display_name = "Bow"
+description = "Patient and quiet. For those who wait."
+price = 0
+is_reward = true
+mold_shape = ExtResource("4_mold")
+head = ExtResource("1_ecbr6")

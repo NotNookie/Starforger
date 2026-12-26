@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BlueprintData" load_steps=4 format=3 uid="uid://cunrvwc1u4t0j"]
+
+[ext_resource type="Resource" path="res://data/parts/whip_lash.tres" id="1_ktb24"]
+[ext_resource type="Script" uid="uid://br5war0tro2m7" path="res://core/data/blueprint_data.gd" id="2_e4pyi"]
+[ext_resource type="Texture2D" uid="uid://di23yrfh813i6" path="res://assets/art/molds/whip.svg" id="4_mold"]
+
+[resource]
+script = ExtResource("2_e4pyi")
+id = &"whip"
+display_name = "Whip"
+description = "Long, quick and rather rude."
+price = 0
+is_reward = true
+mold_shape = ExtResource("4_mold")
+head = ExtResource("1_ktb24")
