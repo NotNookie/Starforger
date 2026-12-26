@@ -1,20 +1,39 @@
 extends Control
-## Join the forged part, a handle and fittings on the grid. Fittings add extra traits.
+## The weapon workbench, parts tray, price summary and held Stellar Binding action.
+
+const BIND_SECONDS: float = 2.0
+const REVEAL_SECONDS: float = 1.0
+const PART_BUTTON_SCRIPT: Script = preload("res://screens/assembly/assembly_part_button.gd")
 
 var _buttons: Dictionary[PartData, Button] = {}
+var _binding_progress: float = 0.0
+var _binding_held: bool = false
+var _mouse_down: bool = false
+var _revealing: bool = false
+var _finishing: bool = false
+var _reveal_elapsed: float = 0.0
 
 @onready var _part_list: VBoxContainer = %PartList
 @onready var _assembly_board: AssemblyBoard = %AssemblyBoard
 @onready var _problem_label: Label = %ProblemLabel
-@onready var _continue_button: Button = %ContinueButton
+@onready var _weapon_label: Label = %WeaponLabel
+@onready var _power_label: Label = %PowerLabel
+@onready var _traits_label: Label = %TraitsLabel
+@onready var _segments_label: Label = %SegmentsLabel
+@onready var _fittings_label: Label = %FittingsLabel
+@onready var _view_button: Button = %ViewWeaponButton
+@onready var _bind_button: Button = %ContinueButton
 
 
 func _ready() -> void:
+	set_process(true)
 	_assembly_board.setup(GameSession.assembly)
+	_assembly_board.assembly_changed.connect(_on_assembly_changed)
 	_assembly_board.part_placed.connect(EventBus.part_placed.emit)
-	_assembly_board.assembly_changed.connect(_refresh)
-	_continue_button.pressed.connect(GameSession.finish_assembly)
-	_add_part(GameSession.blueprint.head)
+	_bind_button.button_down.connect(_begin_binding)
+	_bind_button.button_up.connect(_end_binding)
+	_bind_button.mouse_exited.connect(_pause_binding)
+	_view_button.pressed.connect(_assembly_board.show_whole_weapon)
 	for handle in GameSession.library.handles:
 		_add_part(handle)
 	for fitting in GameSession.library.fittings:
@@ -23,30 +42,125 @@ func _ready() -> void:
 	_refresh()
 
 
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		_mouse_down = false
+		_binding_held = false
+		_assembly_board.set_binding_held(false)
+		_refresh()
+	elif event is InputEventKey and event.keycode == KEY_ESCAPE and event.pressed:
+		_pause_binding()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_mouse_down = false
+		_binding_held = false
+		_assembly_board.set_binding_held(false)
+		_refresh()
+
+
+func _process(delta: float) -> void:
+	if _binding_held and not _revealing:
+		_binding_progress = minf(1.0, _binding_progress + delta / BIND_SECONDS)
+		_assembly_board.set_binding(_binding_progress)
+		if _binding_progress >= 1.0:
+			_begin_reveal()
+	elif _revealing:
+		_reveal_elapsed += delta
+		if _reveal_elapsed >= REVEAL_SECONDS and not _mouse_down and not _finishing:
+			_finishing = true
+			GameSession.finish_assembly()
+
+
 func _add_part(part: PartData) -> void:
 	var button := Button.new()
+	button.set_script(PART_BUTTON_SCRIPT)
+	button.set("part", part)
 	button.text = part.display_name
 	if part.granted_trait != null:
-		button.text += ": %s" % part.granted_trait.display_name
+		button.text += "\n" + part.granted_trait.display_name
 	button.tooltip_text = part.description
 	button.toggle_mode = true
+	button.custom_minimum_size = Vector2(0, 64)
 	button.pressed.connect(_hold.bind(part))
 	_part_list.add_child(button)
 	_buttons[part] = button
 
 
 func _hold(part: PartData) -> void:
+	if _revealing or _finishing:
+		return
 	_assembly_board.held_part = part
 	_refresh()
 
 
+func _on_assembly_changed() -> void:
+	_binding_progress = 0.0
+	_binding_held = false
+	_assembly_board.set_binding_held(false)
+	_assembly_board.set_binding(0.0)
+	_refresh()
+
+
+func _begin_binding() -> void:
+	if _revealing or _finishing or not GameSession.can_finish_assembly():
+		return
+	_mouse_down = true
+	_binding_held = true
+	_assembly_board.set_binding_held(true)
+	_refresh()
+
+
+func _end_binding() -> void:
+	_mouse_down = false
+	_binding_held = false
+	_assembly_board.set_binding_held(false)
+	_refresh()
+
+
+func _pause_binding() -> void:
+	_binding_held = false
+	_assembly_board.set_binding_held(false)
+	_refresh()
+
+
+func _begin_reveal() -> void:
+	_binding_held = false
+	_revealing = true
+	_reveal_elapsed = 0.0
+	_assembly_board.held_part = null
+	_assembly_board.set_binding_held(true)
+	_assembly_board.set_binding(1.0, true)
+	_problem_label.text = "The constellation is bound."
+	_bind_button.text = "Weapon complete"
+
+
 func _refresh() -> void:
+	if GameSession.assembly == null:
+		return
 	var assembly := GameSession.assembly
 	for part in _buttons:
 		_buttons[part].set_pressed_no_signal(part == _assembly_board.held_part)
-		_buttons[part].disabled = not assembly.has_room_for(part)
-	_continue_button.disabled = not assembly.is_finished()
-	_problem_label.text = "%s Fittings: %d of %d." % [
-		"Ready to hand over." if assembly.is_finished() else assembly.problem(),
-		assembly.fittings().size(), AssemblyGrid.MAX_FITTINGS
-	]
+		_buttons[part].disabled = (
+			_binding_held or _revealing or _finishing or not assembly.has_room_for(part)
+		)
+	_weapon_label.text = GameSession.blueprint.display_name
+	_power_label.text = "Power  ·  %s" % GameSession.power.display_name
+	var installed_traits: Array[String] = []
+	for fitting in assembly.fittings:
+		if fitting.granted_trait != null:
+			installed_traits.append(fitting.granted_trait.display_name)
+	_traits_label.text = "Fittings  ·  %s" % (
+		", ".join(installed_traits) if not installed_traits.is_empty() else "None installed"
+	)
+	_segments_label.text = "Handle segments  ·  %d" % assembly.handles.size()
+	_fittings_label.text = "Fittings  ·  %d / %d" % [assembly.fittings.size(), WeaponAssembly.MAX_FITTINGS]
+	if not assembly.is_finished():
+		_problem_label.text = assembly.problem()
+	else:
+		_problem_label.text = "Ready to bind." if not _revealing else "The constellation is bound."
+	_bind_button.disabled = _revealing or _finishing or not GameSession.can_finish_assembly()
+	_bind_button.text = "Hold to bind"
+	if _revealing:
+		_bind_button.text = "Weapon complete"

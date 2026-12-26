@@ -41,15 +41,15 @@ Create it in `data/materials/`, set its `sky` and `price`, and add it to `materi
 
 ## A new weapon
 
-1. Create its head in `data/parts/`. Set `kind` to Head and fill in `cells`.
-2. Create the blueprint in `data/blueprints/`, then set `head`, `mold_shape` and `price`. A price of 0 means the player owns it from the start. For a weapon that a constellation teaches, turn on `is_reward`.
+1. Create its head in `data/parts/`. Set `kind` to Head.
+2. Create the blueprint in `data/blueprints/`, then set `head`, `mold_shape`, `price` and the normalized `handle_socket` anchor on the head art. A price of 0 means the player owns it from the start. For a weapon that a constellation teaches, turn on `is_reward`.
 3. Set `groove` to a continuous list of points inside the white mask, using coordinates from 0 to 1. Order the points from the left control to the right. Set `cavities` to increasing distances along the path, each between 0 and 1. Keep the inlet between stars. Test braking from both ends.
 4. Add the blueprint to `blueprints` in the content library. The head does not go in any list.
 
 ## A new fitting
 
 1. Create its trait in `data/traits/`, unless it exists.
-2. Create the fitting in `data/parts/`. Set `kind` to Fitting, then set `granted_trait`, `cells` and `price`.
+2. Create the fitting in `data/parts/`. Set `kind` to Fitting, then set `granted_trait` and shop `price`. Fittings attach anywhere on the head or handle.
 3. Add it to `fittings` in the content library.
 
 ## Changing the difficulty
@@ -68,4 +68,4 @@ Create it in `data/materials/`, set its `sky` and `price`, and add it to `materi
 
 ## Check your work
 
-Open `tests/test_runner.tscn` and press **F6**. The tests catch missing pictures, links to stars that do not exist, repeated ids and orders nobody can fill.
+Open `tests/test_runner.tscn` and press **F6**. The tests catch missing pictures, links to stars that do not exist, repeated ids, disconnected assembly pieces and orders nobody can fill.

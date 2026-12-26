@@ -14,8 +14,16 @@ Play one order per mold in the browser and again on Windows. Include the trident
 - [ ] Finishing a constellation teaches its blueprint
 - [ ] After 6 orders, the shape disappears, and "Look again" brings it back
 - [ ] Buying takes the right amount of money, and items show up when crafting
-- [ ] Parts place, turn with R, and come off with right-click
-- [ ] The assembly screen says what is missing
+- [ ] The dotted bench has no cell restrictions. Head, handles and fittings can be dragged to different positions
+- [ ] Handle ends snap together when close, and fittings attach anywhere on the head or handle
+- [ ] R rotates loose and installed parts, and right-click removes installed handles and fittings
+- [ ] All parts must connect into one weapon before binding
+- [ ] Short and long segments extend the weapon without charging gold
+- [ ] Moving a connected part away makes the build incomplete until it is moved back or reconnected
+- [ ] Releasing, losing focus or leaving the bind button pauses the constellation trail; a fresh hold resumes it
+- [ ] A successful edit resets binding progress, while a missed snap leaves it unchanged
+- [ ] The completed weapon remains on the assembly screen for its reveal, then opens handover once
+- [ ] Assembly shows weapon information without predicting the customer’s verdict
 - [ ] Click and Space both start the bellows. Tap on each meeting with sound off. Check early, late and missed taps.
 - [ ] Try A/D, arrows and mouse steering. Release to coast, reverse to brake and release the mouse outside the board.
 - [ ] Check that losing focus pauses the forge until fresh input.

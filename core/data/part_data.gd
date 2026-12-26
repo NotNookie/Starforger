@@ -1,6 +1,6 @@
 class_name PartData
 extends Resource
-## Something the player puts on the assembly grid.
+## A forged head, handle segment or fitting used to build a weapon.
 
 enum Kind {
 	HEAD, ## The forged metal part. Comes from the blueprint.
@@ -17,8 +17,6 @@ enum Kind {
 ## 0 means the shop never runs out of it.
 @export_range(0, 1000) var price: int = 0
 @export var icon: Texture2D
-
-@export_group("On the grid")
-## Grid cells this part fills, starting from (0, 0) at the top left.
-@export var cells: Array[Vector2i] = [Vector2i.ZERO]
+## Length of a handle segment in assembly-board units. Ignored by other parts.
+@export_range(45.0, 225.0, 1.0) var segment_length: float = 90.0
 @export var color: Color = Color.GRAY

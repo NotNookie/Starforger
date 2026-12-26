@@ -9,5 +9,5 @@ display_name = "Long handle"
 description = "Plain wood, and more of it."
 kind = 1
 price = 0
-cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2)])
+segment_length = 135.0
 color = Color(0.498039, 0.333333, 0.207843, 1)

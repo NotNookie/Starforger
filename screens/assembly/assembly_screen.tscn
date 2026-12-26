@@ -16,59 +16,102 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-mouse_filter = 2
-theme_override_constants/margin_left = 80
-theme_override_constants/margin_top = 28
-theme_override_constants/margin_right = 80
-theme_override_constants/margin_bottom = 36
+theme_override_constants/margin_left = 56
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 56
+theme_override_constants/margin_bottom = 28
 
 [node name="Column" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
-theme_override_constants/separation = 20
-
+theme_override_constants/separation = 10
 
 [node name="Title" type="Label" parent="Margin/Column"]
-unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
-text = "Put it together"
+text = "Stellar Binding"
 horizontal_alignment = 1
 
 [node name="HintLabel" type="Label" parent="Margin/Column"]
-unique_name_in_owner = true
 layout_mode = 2
+text = "Drag pieces anywhere on the bench. Snap them together, turn with R, and right-click to remove."
 horizontal_alignment = 1
-autowrap_mode = 3
-text = "Pick a part, then click the board. R turns it. Right-click takes a part off."
 
 [node name="Workspace" type="HBoxContainer" parent="Margin/Column"]
-unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 14
 size_flags_vertical = 3
+theme_override_constants/separation = 16
 
-[node name="PartList" type="VBoxContainer" parent="Margin/Column/Workspace"]
+[node name="PartsPanel" type="VBoxContainer" parent="Margin/Column/Workspace"]
+layout_mode = 2
+custom_minimum_size = Vector2(180, 0)
+theme_override_constants/separation = 8
+
+[node name="PartsHeading" type="Label" parent="Margin/Column/Workspace/PartsPanel"]
+layout_mode = 2
+text = "PARTS"
+theme_type_variation = &"SectionLabel"
+
+[node name="PartList" type="VBoxContainer" parent="Margin/Column/Workspace/PartsPanel"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 14
-custom_minimum_size = Vector2(440, 0)
+theme_override_constants/separation = 7
 
 [node name="AssemblyBoard" type="Control" parent="Margin/Column/Workspace"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(420, 520)
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 script = ExtResource("2")
+
+[node name="InfoPanel" type="VBoxContainer" parent="Margin/Column/Workspace"]
+layout_mode = 2
+custom_minimum_size = Vector2(240, 0)
+theme_override_constants/separation = 12
+
+[node name="InfoHeading" type="Label" parent="Margin/Column/Workspace/InfoPanel"]
+layout_mode = 2
+text = "YOUR WEAPON"
+theme_type_variation = &"SectionLabel"
+
+[node name="WeaponLabel" type="Label" parent="Margin/Column/Workspace/InfoPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+
+[node name="PowerLabel" type="Label" parent="Margin/Column/Workspace/InfoPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="TraitsLabel" type="Label" parent="Margin/Column/Workspace/InfoPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="SegmentsLabel" type="Label" parent="Margin/Column/Workspace/InfoPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="FittingsLabel" type="Label" parent="Margin/Column/Workspace/InfoPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ViewWeaponButton" type="Button" parent="Margin/Column/Workspace/InfoPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Show whole weapon"
+focus_neighbor_bottom = NodePath("../../../ContinueButton")
 
 [node name="ProblemLabel" type="Label" parent="Margin/Column"]
 unique_name_in_owner = true
 layout_mode = 2
-horizontal_alignment = 1
 autowrap_mode = 3
-
+horizontal_alignment = 1
 
 [node name="ContinueButton" type="Button" parent="Margin/Column"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(340, 68)
 layout_mode = 2
 size_flags_horizontal = 4
-text = "Hand it over"
-
+text = "Hold to bind"

@@ -12,7 +12,7 @@ We draw for a **1920 x 1080** screen. Export at the size it appears, or up to tw
 | Power pictures | 1200 x 800 | `puzzles/` | Yes |
 | Backgrounds | 1920 x 1080 | `backgrounds/` | Not yet |
 | Mold shapes | 512 x 512, transparent | `molds/` | Yes |
-| Weapon parts | 128 per grid cell, transparent | `parts/` | Not yet |
+| Weapon parts | Transparent pieces aligned to a shared connector pivot | `parts/` | Assembly currently draws procedural silhouettes |
 | Finished weapons | about 800 x 800, transparent | `weapons/` | Not yet |
 | Icons for materials, fittings, traits, blueprints | 128 x 128, transparent | `icons/` | Not yet |
 | Buttons, panels | as needed | `ui/` | Through the theme |
@@ -58,22 +58,7 @@ Placeholders are in `assets/art/molds/`. Put yours beside them, open the weapon 
 
 ### Weapon parts
 
-The drawing must fill the same cells as the part:
-
-| Part | Cells wide x tall | Image size |
-|---|---|---|
-| Axe head | 2 x 3, bottom right cell empty | 256 x 384 |
-| Hammer head | 3 x 2 | 384 x 256 |
-| Dagger blade | 1 x 3 | 128 x 384 |
-| Short handle | 1 x 2 | 128 x 256 |
-| Long handle | 1 x 3 | 128 x 384 |
-| Balance ring, Feather wrap | 1 x 1 | 128 x 128 |
-| Jagged edge | 1 x 2 | 128 x 256 |
-| Lead core | 2 x 1 | 256 x 128 |
-| Bow limbs | 2 x 3, middle right cell empty | 256 x 384 |
-| Flail ball | 3 x 2, bottom middle cell empty | 384 x 256 |
-| Whip lash | 4 x 1 | 512 x 128 |
-| Trident head | 5 x 2, with 3 prongs: the 2nd and 4th cells on top are empty | 640 x 256 |
+Stellar Binding currently draws a procedural head, handle segments and fittings. For future art, align the head's handle connector with the blueprint's normalized `handle_socket`. Handle `segment_length` is measured in assembly-board units. Fittings are positioned freely over the head or handle, so their art should remain readable at different quarter-turn rotations.
 
 ## Music and sound
 

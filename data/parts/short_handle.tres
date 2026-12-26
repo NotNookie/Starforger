@@ -9,5 +9,5 @@ display_name = "Short handle"
 description = "Plain wood."
 kind = 1
 price = 0
-cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1)])
+segment_length = 90.0
 color = Color(0.603922, 0.419608, 0.262745, 1)

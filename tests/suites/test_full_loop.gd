@@ -4,6 +4,7 @@ extends TestSuite
 const MAX_FORGE_FRAMES: int = 6000
 
 var _main: Control
+var _mouse_position: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
@@ -57,12 +58,29 @@ func test_only_happy_customers_give_a_line() -> void:
 	for quality: float in [1.0, 0.0]:
 		GameSession.start_visit(customer, order)
 		GameSession.choose_blueprint(order.accepted_blueprints[0])
-		GameSession.finish_forging(_material_for(order), quality)
+		var material := _material_for(order)
+		SaveManager.progress.stock[material.id] = 1
+		GameSession.finish_forging(material, quality)
 		GameSession.finish_power(order.wanted_power)
-		GameSession.assembly.place(GameSession.blueprint.head, Vector2i(0, 0))
-		GameSession.assembly.place(GameSession.library.handles[0], Vector2i(0, 3))
-		GameSession.assembly.place(_fittings_for(order)[0], Vector2i(2, 0))
-		GameSession.finish_assembly()
+		for index in 5:
+			GameSession.assembly.add_handle(
+				GameSession.library.handles[index % GameSession.library.handles.size()],
+				GameSession.assembly.head_handle_socket()
+			)
+		var fitting: PartData = _fittings_for(order)[0]
+		SaveManager.progress.stock[fitting.id] = 1
+		GameSession.assembly.add_fitting(fitting, Vector2.ZERO)
+		var orders_before_sale := SaveManager.progress.orders_filled
+		var money_before_sale := SaveManager.progress.money
+		check(GameSession.finish_assembly(), "complete assembly was rejected")
+		var money_after_sale := SaveManager.progress.money
+		check_equal(
+			money_after_sale, money_before_sale + GameSession.verdict.pay,
+			"handle length changed the sale payment"
+		)
+		check(not GameSession.finish_assembly(), "assembly was sold twice")
+		check_equal(SaveManager.progress.money, money_after_sale, "second sale changed the wallet")
+		check_equal(SaveManager.progress.orders_filled, orders_before_sale + 1, "order counted once")
 		check_equal(GameSession.has_earned_line, quality == 1.0, "line at quality %f" % quality)
 	GameSession.go_to_title()
 
@@ -145,16 +163,20 @@ func _fill_order(blueprint: BlueprintData) -> bool:
 	await _settle()
 	await _draw_power(material.sky, order.wanted_power)
 
-	# The head goes top left, the handle below it, and fittings beside it.
-	await _place(blueprint.head, Vector2i(0, 0))
-	await _place(GameSession.library.handles[0], Vector2i(0, blueprint.head.cells.back().y + 1))
-	var column := 1
-	for cell in blueprint.head.cells:
-		column = maxi(column, cell.x + 1)
+	# Place physical parts by bringing each connector to its socket.
+	var board: AssemblyBoard = _find("AssemblyBoard")
+	await _place_part(GameSession.library.handles[0], board.new_handle_snap_position(), 0, true)
+	var fitting_index := 0
 	for fitting in _fittings_for(order):
-		await _place(fitting, Vector2i(column, 0))
-		column += 1
-	await _click(_find("ContinueButton"))
+		await _place_part(fitting, board.fitting_snap_position(fitting_index))
+		fitting_index += 1
+	var binding_button: Control = _find("ContinueButton")
+	_mouse_button(binding_button, binding_button.size / 2.0, true)
+	for frame in 190:
+		await get_tree().process_frame
+	_mouse_button(binding_button, binding_button.size / 2.0, false)
+	for frame in 80:
+		await get_tree().process_frame
 	return GameSession.stage == GameSession.Stage.HANDOVER
 
 
@@ -209,11 +231,29 @@ func _drag_star(board: ArrangeBoard, star: int, to: Vector2) -> void:
 	_mouse_button(board, board.to_pixels(to), false)
 
 
-func _place(part: PartData, cell: Vector2i) -> void:
-	await _click(_button_starting_with(_find("PartList"), part.display_name))
+func _place_part(
+	part: PartData, target: Vector2, quarter_turns: int = 0, drag_from_tray: bool = false
+) -> void:
+	var source := _button_starting_with(_find("PartList"), part.display_name)
 	var board: AssemblyBoard = _find("AssemblyBoard")
-	_mouse_button(board, board.cell_rect(cell).get_center(), true)
-	_mouse_button(board, board.cell_rect(cell).get_center(), false)
+	if drag_from_tray:
+		if DisplayServer.get_name() == "headless":
+			check_equal(source.get("part"), part, "tray drag carries the selected part")
+			board.call("_drop_data", target, part)
+		else:
+			_mouse_button(source, source.size / 2.0, true)
+			await get_tree().process_frame
+			_mouse_move(board, target)
+			await get_tree().process_frame
+			_mouse_button(board, target, false)
+	else:
+		await _click(source)
+	for turn in quarter_turns:
+		_set_key(KEY_R, true)
+		_set_key(KEY_R, false)
+	if not drag_from_tray:
+		_mouse_button(board, target, true)
+		_mouse_button(board, target, false)
 	await _settle()
 
 
@@ -259,6 +299,7 @@ func _mouse_button(control: Control, local_position: Vector2, is_pressed: bool) 
 	event.pressed = is_pressed
 	event.position = control.get_global_transform_with_canvas() * local_position
 	event.global_position = event.position
+	_mouse_position = event.position
 	get_viewport().push_input(event, true)
 
 
@@ -267,6 +308,8 @@ func _mouse_move(control: Control, local_position: Vector2) -> void:
 	event.button_mask = MOUSE_BUTTON_MASK_LEFT
 	event.position = control.get_global_transform_with_canvas() * local_position
 	event.global_position = event.position
+	event.relative = event.position - _mouse_position
+	_mouse_position = event.position
 	get_viewport().push_input(event, true)
 
 

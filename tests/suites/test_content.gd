@@ -76,7 +76,7 @@ func test_every_order_can_be_filled_perfectly() -> void:
 		for blueprint in order.accepted_blueprints:
 			check(blueprint in _library.blueprints, "%s wants an unlisted blueprint" % order.id)
 		check(order.wanted_power in powers, "%s: no sky hides that power" % order.id)
-		check(order.wanted_traits.size() <= AssemblyGrid.MAX_FITTINGS, "%s wants too much" % order.id)
+		check(order.wanted_traits.size() <= WeaponAssembly.MAX_FITTINGS, "%s wants too much" % order.id)
 		for wanted in order.wanted_traits:
 			check(wanted in traits, "%s: no fitting gives %s" % [order.id, wanted.id])
 

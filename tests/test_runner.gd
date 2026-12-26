@@ -6,7 +6,7 @@ const SUITES: Array[Script] = [
 	preload("res://tests/suites/test_shape_puzzle.gd"),
 	preload("res://tests/suites/test_forge_steps.gd"),
 	preload("res://tests/suites/test_spark_trail.gd"),
-	preload("res://tests/suites/test_assembly_grid.gd"),
+	preload("res://tests/suites/test_weapon_assembly.gd"),
 	preload("res://tests/suites/test_weapon_judge.gd"),
 	preload("res://tests/suites/test_progress.gd"),
 	preload("res://tests/suites/test_content.gd"),

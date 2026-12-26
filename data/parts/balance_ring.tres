@@ -11,5 +11,4 @@ description = "Evens out the weight, for shaky hands."
 kind = 2
 granted_trait = ExtResource("1_x5thl")
 price = 12
-cells = Array[Vector2i]([Vector2i(0, 0)])
 color = Color(0.560784, 0.721569, 1, 1)

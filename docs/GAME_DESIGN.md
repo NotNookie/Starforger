@@ -17,7 +17,7 @@ The jam's theme is **constellation**, and every game must include **connecting t
 | 3. Blueprint | Picks a weapon, and so its mold | The weapon type |
 | 4. Forge | Picks a material, times the bellows, tilts the mold, then **links sparks** to hammer | The material sets which powers are possible. Skill sets the quality |
 | 5. Power | Chooses one of the material's powers, then **rearranges its constellation** | The power |
-| 6. Assembly | Joins the head, a handle and fittings on a grid | Fittings add extra traits |
+| 6. Assembly | Arranges parts on a freeform constellation bench, connects them, then holds to bind them | Shape and fittings customize the weapon; fittings add traits |
 | 7. Handover | Watches the reaction and gets paid | Money. A happy customer also gives a line for the sky map |
 | 8. Sky map | **Draws the line** in that customer's constellation | Finishing it teaches a new blueprint |
 
@@ -40,6 +40,14 @@ The forge connects stars through heat and flowing metal. Each stage continues af
 
 - **Celestial Bellows.** Click or press Space to start. Tap once when each pair of lights meets at the ore. Four pairs cross in six seconds. A missed pair leaves a gap. The ore melts after the last pair.
 - **Gravity Casting.** Hold A/D, the arrow keys or either side of the mold to tilt toward the corresponding end. Release to coast and reverse to brake. The first tilt starts eight seconds of cooling. Each star scores on first contact. Fill every star or let the timer expire to move on.
+
+## Stellar Binding
+
+- The dotted workbench has no cell occupancy. Drag the head, handle segments and fittings to any clear-looking position, then move installed pieces again whenever needed. Press R to rotate a selected piece. Nearby handle ends and fitting anchors magnetically snap together.
+- Build a handle from as many short or long segments as desired. Adding length does not charge gold.
+- Two distinct fittings can sit anywhere on the head or along a handle. Every piece must connect into one weapon before binding. A piece moved away can be snapped back into the build. Right-click an installed part to remove it. Changes to the weapon clear any binding progress.
+- Holding the bind button draws a constellation through the installed fittings and handle joints. Releasing, losing focus or moving away pauses the trail. A fresh hold resumes it. When the final star connects, the full weapon stays visible on the workbench before the existing handover.
+- The assembly summary shows the weapon, power, traits and segment count. It gives no customer-match hints.
 
 ## One weapon, all the way
 
@@ -69,13 +77,13 @@ The steps should feel like making one thing, not like separate games:
 
 **Requests.** Some customers name the weapon and hint at the rest. Others only describe a need, and more than one weapon may do. They never name the power, material or fitting.
 
-**Assembly.** A weapon needs its head, at least one handle, and every part touching. It can hold 2 fittings, each a different one.
+**Assembly.** A weapon needs its forged head and at least one handle segment. It can hold 2 distinct fittings. Every part must be connected to the same assembly. Material and fitting stock is consumed only after binding completes.
 
 **Quality.** Hammering is half. Heat and pour are a quarter each. Heat averages the timing grades of all pairs. Pour averages the speed grades at all stars. Slower arrivals score higher. Untouched stars and missed pairs earn zero. For the hammer, it is the share of sparks linked in time, and each fake spark touched cancels one.
 
 **Pay.** Half the score is the right power and traits, and half is quality. The customer pays that share of their full price. The wrong weapon earns a quarter of what it would have.
 
-**Money.** The player starts with 60 coins. Blueprints are kept forever. Materials and fittings are used up when the weapon is handed over. Iron and handles are free and never run out, so nobody can get stuck.
+**Money.** The player starts with 60 coins. Blueprints are kept forever. Materials and fittings are used up when the weapon is handed over. Iron and handles are free and never run out.
 
 Customers only ask for something the player has a blueprint for.
 

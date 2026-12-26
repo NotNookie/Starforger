@@ -13,6 +13,7 @@ price = 0
 is_reward = false
 mold_shape = ExtResource("4_mold")
 head = ExtResource("1_818dg")
+handle_socket = Vector2(0.5, 0.82)
 groove = PackedVector2Array(0.26, 0.12, 0.19, 0.3, 0.17, 0.5, 0.19, 0.7, 0.26, 0.88)
 cavities = Array[float]([0.1, 0.3, 0.7, 0.9])
 inlet = 0.5

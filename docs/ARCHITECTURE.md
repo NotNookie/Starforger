@@ -44,7 +44,7 @@ Screens never open other screens. You can rebuild one completely, as long as it 
 |---|---|
 | `PowerShape` | Which stars and lines make up this one power? |
 | `ShapePuzzle` | Which stars start in the wrong place? Which lines are right? |
-| `AssemblyGrid` | Does this part fit? Is the weapon finished, and if not, why? |
+| `WeaponAssembly` | Does this part fit, and is the weapon finished? |
 | `HeatBalance` | When do pulses meet, and how close was each tap? |
 | `MoldPour` | Where is the pool along the groove, how fast did it reach each star, and how much cooling time remains? |
 | `ForgeScoring` | How good was this, and how much does each step count? |
@@ -66,6 +66,14 @@ Screens never open other screens. You can rebuild one completely, as long as it 
 Every position is in **board units**, 1200 x 800, whatever size the board has on screen. `to_board()` and `to_pixels()` convert.
 
 `ShapePuzzle` looks at each line on its own: does it point the right way, and is it roughly the right length? `right_lines()` drives the gold glow, and the shape is finished when all of them are right, so the glow and the result always agree. Stars that look the same may trade places. `MAX_ANGLE`, `SLACK`, `SHORTEST` and `LONGEST` set how exact the player must be.
+
+## Stellar Binding
+
+`GameSession.finish_power()` creates one `WeaponAssembly` from the chosen blueprint. The model stores the forged head, ordered handle segments and fittings. It has no handle-length economy. It does not own shop stock. `GameSession.can_finish_assembly()` checks material and fitting stock, and `finish_assembly()` validates and completes the sale exactly once.
+
+`AssemblyBoard` draws the blueprint head and an open dotted workbench. It supports free placement, moving and rotating installed pieces, magnetic endpoint joins, fitting attachment anywhere on the weapon, removal, panning and zoom. There is no cell occupancy or fixed fitting socket. The `WeaponAssembly` model checks that every piece connects to one structure. `AssemblyScreen` creates the tray buttons, shows weapon information and owns the held binding timer. Both click-to-place and drag-from-tray placement are supported. Editing while a bind is held is locked. Releasing or leaving the button pauses the same trail. An accepted edit clears progress. Handover remains the existing screen.
+
+The head's handle connector is normalized to the mold artwork. Handle segment lengths live in `PartData`. Other pieces use freeform positions and quarter-turn orientations stored per order in `WeaponAssembly`.
 
 ## The vault
 
@@ -114,7 +122,7 @@ In Godot, open `tests/test_runner.tscn` and press F6. From a terminal:
 
 The terminal version also fails on script errors, so use it before merging.
 
-To add tests, add a `test_something()` function to a file in `tests/suites/`. A new file must also be listed in `tests/test_runner.gd`. `test_full_loop.gd` fills every order through the real screens, so it will need updating if you rename a button.
+To add tests, add a `test_something()` function to a file in `tests/suites/`. A new file must also be listed in `tests/test_runner.gd`. `test_weapon_assembly.gd` covers freeform positions, connection validation, long handles and fitting placement. `test_full_loop.gd` fills every order through the real screens, so it will need updating if you rename a button.
 
 ## Exporting
 

@@ -9,7 +9,6 @@ signal money_changed(money: int)
 
 enum Stage { TITLE, SHOP, SUPPLIES, BLUEPRINT, FORGE, POWER, ASSEMBLY, HANDOVER, SKY_MAP }
 
-const GRID_SIZE: Vector2i = Vector2i(8, 5)
 ## Stars out of place in the first order's constellation. Each later order scrambles one more.
 const FIRST_SCRAMBLED_STARS: int = 4
 ## After this many orders, the shape to copy disappears after a short look.
@@ -27,7 +26,8 @@ var forge_quality: float = 0.0
 ## Where the last sparks were linked on screen. They fly off and become the power's stars.
 var last_sparks: PackedVector2Array = PackedVector2Array()
 var power: TraitData
-var assembly: AssemblyGrid
+var assembly: WeaponAssembly
+var _assembly_sale_completed: bool = false
 var weapon: ForgedWeapon
 var verdict: WeaponJudge.Verdict
 ## True if this order gave the player a line for the sky map.
@@ -61,7 +61,8 @@ func start_visit(new_customer: CustomerData, new_order: OrderData) -> void:
 	forge_quality = 0.0
 	last_sparks = PackedVector2Array()
 	power = null
-	assembly = AssemblyGrid.new(GRID_SIZE)
+	assembly = null
+	_assembly_sale_completed = false
 	weapon = null
 	verdict = null
 	has_earned_line = false
@@ -122,20 +123,39 @@ func finish_forging(
 
 func finish_power(drawn_power: TraitData) -> void:
 	power = drawn_power
+	assembly = WeaponAssembly.new(blueprint)
 	_change_stage(Stage.ASSEMBLY)
 
 
 ## Supplies are only used up here, so quitting halfway through an order loses nothing.
-func finish_assembly() -> void:
+func can_finish_assembly() -> bool:
+	if stage != Stage.ASSEMBLY or assembly == null or _assembly_sale_completed:
+		return false
+	if not assembly.is_finished():
+		return false
+	if material == null or not SaveManager.progress.has_item(material.id, material.price):
+		return false
+	for fitting in assembly.fittings:
+		if not SaveManager.progress.has_item(fitting.id, fitting.price):
+			return false
+	return true
+
+
+func finish_assembly() -> bool:
+	if stage != Stage.ASSEMBLY or assembly == null or _assembly_sale_completed:
+		return false
 	if not assembly.is_finished():
 		push_warning("Weapon is not finished: %s" % assembly.problem())
-		return
+		return false
+	if not can_finish_assembly():
+		return false
+	_assembly_sale_completed = true
 	weapon = ForgedWeapon.build(blueprint, power, assembly, forge_quality)
 	verdict = WeaponJudge.judge(weapon, order)
 
 	var progress := SaveManager.progress
 	progress.use_item(material.id, material.price)
-	for fitting in assembly.fittings():
+	for fitting in assembly.fittings:
 		progress.use_item(fitting.id, fitting.price)
 	progress.money += verdict.pay
 	progress.orders_filled += 1
@@ -145,6 +165,7 @@ func finish_assembly() -> void:
 	money_changed.emit(progress.money)
 	_change_stage(Stage.HANDOVER)
 	EventBus.weapon_sold.emit(verdict)
+	return true
 
 
 func scrambled_star_count() -> int:

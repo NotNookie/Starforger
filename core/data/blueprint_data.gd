@@ -16,6 +16,10 @@ extends Resource
 ## The part that comes out of the forge, ready for assembly.
 @export var head: PartData
 
+@export_group("Stellar Binding")
+## Handle connector position in normalized coordinates on the head silhouette.
+@export var handle_socket: Vector2 = Vector2(0.5, 0.82)
+
 @export_group("Gravity Casting")
 ## Texture coordinates in [0,1], ordered from the left control to the right.
 @export var groove: PackedVector2Array
