@@ -27,16 +27,31 @@ A screen reads what it needs from `GameSession` in `_ready()`, then calls one me
 | Screen | Reads | Calls when done |
 |---|---|---|
 | Title | saved progress | `open_shop()` |
-| Shop | `customer`, `order` | `accept_order()`, `visit_supplies()` or `visit_sky_map()` |
-| Supplies | `library`, saved progress | `buy_...()`, then `open_shop()` |
-| Blueprint | `library.blueprints` | `choose_blueprint(chosen)` |
-| Forge | `library.materials`, `library.forge_steps` | `finish_forging(material, quality)` |
+| Shop | `customer`, `order` | `enter_forge()`, `visit_sky_map()` or `go_to_title()` |
+| Sidebar | `library`, saved progress, `stage` | `choose_blueprint(chosen)`, `choose_material(chosen)` or `buy_fitting(fitting)` |
+| Forge | `blueprint`, `material`, `library.forge_steps` | `finish_forging(quality, sparks)` |
 | Power | `material.sky` | `finish_power(power)` |
 | Assembly | `assembly`, `blueprint.head`, `library` | `finish_assembly()` |
-| Handover | `weapon`, `verdict` | `call_next_customer()`, `visit_sky_map()` or `go_to_title()` |
-| Sky map | `library.customers`, saved progress | `draw_constellation_line(...)`, then `open_shop()` |
+| Handover | `weapon`, `verdict` | `call_next_customer()` or `go_to_title()` |
+| Sky map | `library.customers`, saved progress | `open_shop()` |
+
+The sidebar is not a screen. It sits beside the current one in `Main`, shows itself only while a weapon is being made, and decides by the stage what to offer. It never talks to a screen, only to `GameSession`: the forge screen waits for `pick_made`.
 
 Screens never open other screens. You can rebuild one completely, as long as it reads and calls the same things.
+
+### Fittings in the assembly
+
+When a fitting is bought, `GameSession` emits `fitting_bought`, and `Main` opens the assembly screen again so its parts list includes it. The weapon on the bench is kept, but the view goes back to the start. If the assembly screen listens to `fitting_bought` itself one day, for example to put the new fitting straight in the player's hand, remove that line from `Main`.
+
+### Going back to the shop
+
+`RoomTabs` calls `visit_shop()` and `enter_forge()`. `can_leave_forge()` decides when leaving is allowed, and so when the tabs show. `Main` does not close a forge screen that is left halfway. It hides and freezes it, and shows the same one again later, so a screen does not have to save anything itself. A new customer clears it.
+
+### The rooms
+
+`ShopRoom` draws the shop and moves the customer. The shop and handover screens each have one. `ForgeRoom` is the backdrop in `Main` for forge, power and assembly. Both draw plain shapes until their pictures are set.
+
+`ConstellationView` draws one customer's constellation, in the shop window and on the sky map. The line is already earned and saved when the handover opens. `draw_newest_line()` only shows it.
 
 ## Rules classes
 
@@ -51,7 +66,7 @@ Screens never open other screens. You can rebuild one completely, as long as it 
 | `SparkTrail` | Was the spark linked in time? Was a fake one touched? Where is the next one? |
 | `ForgedWeapon` | Which power, traits and quality does the finished weapon have? |
 | `WeaponJudge` | How does the customer feel, and what do they pay? |
-| `Progress` | What does the player own, can they afford this, and which constellation lines are drawn? |
+| `Progress` | What does the player own, can they afford this, and how many lines does each constellation have? |
 
 ## One weapon through every step
 
@@ -66,6 +81,8 @@ Screens never open other screens. You can rebuild one completely, as long as it 
 Every position is in **board units**, 1200 x 800, whatever size the board has on screen. `to_board()` and `to_pixels()` convert.
 
 `ShapePuzzle` looks at each line on its own: does it point the right way, and is it roughly the right length? `right_lines()` drives the gold glow, and the shape is finished when all of them are right, so the glow and the result always agree. Stars that look the same may trade places. `MAX_ANGLE`, `SLACK`, `SHORTEST` and `LONGEST` set how exact the player must be.
+
+`place_one_star()` is the hint. It works out where on the board the player is building, then puts one star in its spot there, the one that makes the most lines right. Using it again and again always finishes the shape. `GameSession.use_hint()` counts and charges for it.
 
 ## Stellar Binding
 
@@ -89,9 +106,9 @@ If the sender and listener share a scene, do not use `EventBus`.
 
 ## Saving
 
-Progress is saved as JSON in `user://save.json`, after each purchase, each sale and each line on the sky map. To change its shape, raise `Progress.VERSION` and convert old saves in `Progress.from_dict`. An order in progress is not saved, but nothing is used up until the handover.
+Progress is saved as JSON in `user://save.json`, after each purchase and each sale. To change its shape, raise `Progress.VERSION` and convert old saves in `Progress.from_dict`. An order in progress is not saved, but nothing is used up until the handover.
 
-Saves from the first prototype (version 1) are ignored, because that game had no money or supplies.
+Version 2 saves are from when players drew the lines by hand. Their lines are kept. Saves from the first prototype (version 1) are ignored, because that game had no money or supplies.
 
 ## Style
 

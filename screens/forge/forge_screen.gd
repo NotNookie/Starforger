@@ -1,13 +1,11 @@
 extends Control
-## Pick a material, then heat, pour and hammer it.
+## Waits for a weapon and a material from the sidebar, then the player heats, pours and hammers it.
 ## The material decides which powers can be made next. Each step adds to the quality.
 
-var _material: MaterialData
 ## One score for each finished step.
 var _step_scores: Array[float] = []
 
 @onready var _title: Label = %Title
-@onready var _material_list: VBoxContainer = %MaterialList
 @onready var _work: VBoxContainer = %Work
 @onready var _instruction_label: Label = %InstructionLabel
 @onready var _heat_board: HeatBoard = %HeatBoard
@@ -25,21 +23,13 @@ func _ready() -> void:
 	_spark_board.spark_linked.connect(EventBus.forge_struck.emit.bind(1.0))
 	_spark_board.fake_spark_touched.connect(EventBus.fake_spark_touched.emit)
 	_spark_board.finished.connect(_finish_step)
-	for material in GameSession.library.materials:
-		if SaveManager.progress.has_item(material.id, material.price):
-			_add_material_button(material)
+	GameSession.pick_made.connect(_on_pick_made)
 
 
-func _add_material_button(material: MaterialData) -> void:
-	var button := Button.new()
-	button.text = "%s\n%s" % [material.display_name, material.description]
-	button.pressed.connect(_choose_material.bind(material))
-	_material_list.add_child(button)
-
-
-func _choose_material(material: MaterialData) -> void:
-	_material = material
-	_material_list.hide()
+func _on_pick_made() -> void:
+	if GameSession.material == null:
+		_title.text = "Pick a material on the right"
+		return
 	_work.show()
 	_begin_step()
 
@@ -54,13 +44,13 @@ func _begin_step() -> void:
 	match step.kind:
 		ForgeStepData.Kind.HEAT:
 			_result_label.text = "Click or press Space to start."
-			_heat_board.start(step, _material.color)
+			_heat_board.start(step, GameSession.material.color)
 		ForgeStepData.Kind.POUR:
 			_result_label.text = "The first tilt starts cooling."
-			_pour_board.start(step, GameSession.blueprint, _material.color)
+			_pour_board.start(step, GameSession.blueprint, GameSession.material.color)
 		ForgeStepData.Kind.SPARKS:
 			_result_label.text = "Take your time. It starts when you touch the first spark."
-			_spark_board.start(step, GameSession.blueprint.mold_shape, _material.color)
+			_spark_board.start(step, GameSession.blueprint.mold_shape, GameSession.material.color)
 
 
 func _finish_step(score: float) -> void:
@@ -68,7 +58,7 @@ func _finish_step(score: float) -> void:
 	var steps := GameSession.library.forge_steps
 	if _step_scores.size() >= steps.size():
 		var quality := ForgeScoring.quality(steps, _step_scores)
-		GameSession.finish_forging(_material, quality, _spark_board.kept_sparks())
+		GameSession.finish_forging(quality, _spark_board.kept_sparks())
 	else:
 		_begin_step()
 

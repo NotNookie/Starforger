@@ -10,7 +10,8 @@ We draw for a **1920 x 1080** screen. Export at the size it appears, or up to tw
 |---|---|---|---|
 | Customers | 840 x 1120, transparent | `customers/` | Yes |
 | Power pictures | 1200 x 800 | `puzzles/` | Yes |
-| Backgrounds | 1920 x 1080 | `backgrounds/` | Not yet |
+| Shop background | 1920 x 1080 | `backgrounds/` | Yes |
+| Forge background | 1360 x 1080 | `backgrounds/` | Yes |
 | Mold shapes | 512 x 512, transparent | `molds/` | Yes |
 | Weapon parts | Transparent pieces aligned to a shared connector pivot | `parts/` | Assembly currently draws procedural silhouettes |
 | Finished weapons | about 800 x 800, transparent | `weapons/` | Not yet |
@@ -33,6 +34,15 @@ We draw for a **1920 x 1080** screen. Export at the size it appears, or up to tw
 A coloured panel is shown until then.
 
 **To see a character in the game right away:** open `tests/customer_preview.tscn`, pick the customer in the Inspector, and press **F6**. It does not touch your real save.
+
+### Backgrounds
+
+The shop fills the whole screen, so it is **1920 x 1080**. In the forge, the sidebar covers the right side, so that one is **1360 x 1080**.
+
+| Picture | Where to drag it in Godot | Notes |
+|---|---|---|
+| Shop | `background` in `components/shop_room/shop_room.tscn` | Paint the door and window into it. The game draws stars inside the window, so keep its glass **empty and dark**: 580 wide and 300 tall, with its top left corner at (1130, 124). The door stays shut. Customers come in from the left edge and stand at the bottom left, and what they say covers the bottom right. Buttons sit in both top corners |
+| Forge | `background` in `components/forge_room/forge_room.tscn` | Keep the middle dark and calm, so the stars stand out |
 
 ### Power pictures
 
@@ -76,19 +86,19 @@ Sound works now, with no code needed:
 | Slot | When it plays |
 |---|---|
 | `title_music` | Title screen |
-| `shop_music` | Shop, supplies, handover, sky map |
-| `crafting_music` | From choosing a blueprint to assembly |
+| `shop_music` | Shop, handover, sky map |
+| `crafting_music` | From Start forging to assembly |
 | `customer_arrived` | A customer walks in |
 | `item_bought` | Something is bought |
 | `weapon_sold` | The customer pays |
 | `star_moved` | A star is dropped in the constellation puzzle |
-| `star_linked` | A line is drawn on the sky map |
-| `star_fizzled` | A wrong link |
+| `star_linked` | A new line lands in the customer's constellation |
+| `star_fizzled` | Nothing uses it now. No need to make this one |
 | `picture_revealed` | A constellation is right and its picture appears |
 | `forge_struck` | Each linked spark, and each newly filled casting star. Up to 20 in a row, so keep it short |
 | `fake_spark_touched` | The player goes for a fake spark |
-| `constellation_finished` | A constellation on the sky map is complete |
-| `part_placed` | A part lands on the grid |
+| `constellation_finished` | A customer hands over their blueprint, after the last line |
+| `part_placed` | A part lands on the bench |
 
 Do not rely on Godot's reverb or other bus effects. They do not work in the browser, so put them in the file itself.
 

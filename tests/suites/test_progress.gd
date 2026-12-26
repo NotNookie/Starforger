@@ -11,28 +11,32 @@ func _customer() -> CustomerData:
 	return customer
 
 
-func test_lines_must_be_earned_before_drawing() -> void:
-	var progress := Progress.new()
-	var customer := _customer()
-	check(not progress.draw_line(customer, 0, 1), "drew a line that was not earned")
-	check(progress.earn_line(customer), "could not earn a line")
-	check(not progress.draw_line(customer, 0, 2), "drew a line that is not in the constellation")
-	check(progress.draw_line(customer, 1, 0), "could not draw the line")
-	check(not progress.draw_line(customer, 1, 2), "drew two lines for one order")
-
-
 func test_finished_constellation_teaches_the_blueprint() -> void:
 	var progress := Progress.new()
 	var customer := _customer()
 	var reward := customer.constellation_reward
-	check(not progress.owns_blueprint(reward), "owned before finishing")
 	progress.money = 1000
 	check(not progress.buy_blueprint(reward), "bought a reward")
-	for link in customer.constellation_links:
-		progress.earn_line(customer)
-		progress.draw_line(customer, link.x, link.y)
+	check(progress.earn_line(customer), "could not earn a line")
+	check_equal(progress.line_count(customer), 1, "lines after one order")
+	check(not progress.owns_blueprint(reward), "owned before finishing")
+	check(progress.earn_line(customer), "could not earn the last line")
 	check(progress.owns_blueprint(reward), "not owned after finishing")
 	check(not progress.earn_line(customer), "earned more lines than there are")
+	check_equal(progress.bought_blueprints.count(reward.id), 1, "times learned")
+
+
+func test_lines_from_older_saves_are_kept() -> void:
+	var saved := func(earned: int, drawn: Array) -> Progress:
+		return Progress.from_dict({
+			"version": 2, "earned_lines": {"orion": earned}, "drawn_lines": {"orion": drawn}
+		})
+	var customer := _customer()
+	check_equal(saved.call(2, [0, 1]).line_count(customer), 2, "all drawn")
+	check_equal(saved.call(1, [1]).line_count(customer), 1, "one drawn")
+	var waiting: Progress = saved.call(2, [0])
+	check(waiting.earn_line(customer), "the last line can no longer be earned")
+	check(waiting.owns_blueprint(customer.constellation_reward), "the blueprint is lost")
 
 
 func test_save_and_load_round_trip() -> void:
@@ -41,8 +45,7 @@ func test_save_and_load_round_trip() -> void:
 	before.orders_filled = 4
 	before.bought_blueprints.append(&"hammer")
 	before.stock[&"moonsilver"] = 2
-	before.earned_lines[&"orion"] = 3
-	before.drawn_lines[&"orion"] = [0, 2]
+	before.lines[&"orion"] = 3
 	SaveManager.save_progress()
 	SaveManager.load_progress()
 	var after := SaveManager.progress
@@ -85,7 +88,8 @@ func test_bad_or_old_saves_are_safe() -> void:
 	})
 	check_equal(bad.money, Progress.STARTING_MONEY, "bad money")
 	check_equal(bad.stock.get(&"iron"), 0, "negative stock")
-	check(bad.drawn_lines.is_empty(), "bad lines")
+	check(bad.lines.is_empty(), "bad lines")
+	check(Progress.from_dict({"version": 3, "lines": 4}).lines.is_empty(), "bad new lines")
 	var first_shop := Progress.from_dict({"version": 2, "money": 73, "orders_filled": 6})
 	check_equal(first_shop.money, 73, "money from a save made before the sky map")
 	var old := Progress.from_dict({"version": 1, "discovered": ["orion"], "best_stars": {}})

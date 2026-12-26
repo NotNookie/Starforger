@@ -86,12 +86,17 @@ func _draw() -> void:
 
 
 func _draw_star(star: int) -> void:
-	draw_colored_polygon(StarShape.points(stars[star], _star_size(star)), STAR_COLOR)
+	draw_colored_polygon(StarShape.points(stars[star], _star_size(star)), _star_color(star))
 
 
 ## Views with a puzzle can show which lines are right.
 func _is_line_glowing(_line: int) -> bool:
 	return false
+
+
+## Views can point out a star.
+func _star_color(_star: int) -> Color:
+	return STAR_COLOR
 
 
 ## Views that react to the mouse can make a star bigger.

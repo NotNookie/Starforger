@@ -6,22 +6,28 @@ You run a forge among the stars. Your customers are constellations: characters w
 
 References: **Roughly Crafted** by Possum Riot for building weapons to suit a customer, and the research screen in the **Relics** Minecraft mod for connecting dots to uncover a picture.
 
-The jam's theme is **constellation**, and every game must include **connecting the dots**. So the customers are constellations, and connecting stars is the main action: it gives a weapon its power, it is how you hammer, and it is how you make progress.
+The jam's theme is **constellation**, and every game must include **connecting the dots**. So the customers are constellations, and connecting stars is the main action: it gives a weapon its power, it is how you hammer, and each happy customer adds a line to their own constellation.
 
 ## The loop
 
 | Step | What the player does | What it decides |
 |---|---|---|
 | 1. Customer | Listens to the request | What the weapon should be and do |
-| 2. Supplies (optional) | Buys blueprints, materials and fittings | What can be made |
-| 3. Blueprint | Picks a weapon, and so its mold | The weapon type |
-| 4. Forge | Picks a material, times the bellows, tilts the mold, then **links sparks** to hammer | The material sets which powers are possible. Skill sets the quality |
-| 5. Power | Chooses one of the material's powers, then **rearranges its constellation** | The power |
-| 6. Assembly | Arranges parts on a freeform constellation bench, connects them, then holds to bind them | Shape and fittings customize the weapon; fittings add traits |
-| 7. Handover | Watches the reaction and gets paid | Money. A happy customer also gives a line for the sky map |
-| 8. Sky map | **Draws the line** in that customer's constellation | Finishing it teaches a new blueprint |
+| 2. Weapon | Presses **Start forging**, then picks a weapon in the sidebar, and so its mold | The weapon type |
+| 3. Forge | Picks a material in the sidebar, times the bellows, tilts the mold, then **links sparks** to hammer | The material sets which powers are possible. Skill sets the quality |
+| 4. Power | Chooses one of the material's powers, then **rearranges its constellation** | The power |
+| 5. Assembly | Buys fittings in the sidebar, then arranges the parts on a freeform bench, connects them, and holds to bind them | Shape and fittings customize the weapon. Fittings add extra traits |
+| 6. Handover | Watches the reaction and gets paid | Money. A happy customer's constellation also gets a new line, and the last line comes with a new blueprint |
 
 One customer comes at a time, and there is no time limit.
+
+## The shop and the sidebar
+
+- **The shop** fills the whole screen. Customers walk in from the left, stand at the counter, and walk out the same way once they have paid. **Start forging** leads to a darker forge room, where the weapon is made.
+- **Shop and Forge tabs** at the top left go back and forth between the two rooms. The weapon waits exactly as it was left, even a half-solved star puzzle. The tabs are gone while heating, pouring and hammering.
+- **The sidebar** is only there in the forge, on the right. It is both the supply shop and the inventory. It shows the coins and only what the current step needs: weapons, then materials, then fittings.
+- **One click buys and uses** a weapon or material. The price is on the button, and it is greyed out if the player cannot afford it. A bought fitting goes into the parts list of the assembly.
+- During the minigames the sidebar stays, but dimmed.
 
 ## Making the power
 
@@ -31,6 +37,8 @@ One customer comes at a time, and there is no time limit.
 - **A line glows gold when it is right:** it points the right way and is roughly the right length. When every line glows and the star is let go, the shape settles into place and the picture appears in colour. Stars never lock.
 - It is meant to be forgiving. The shape may be built anywhere on the board, bigger, smaller or a bit wobbly.
 - It gets harder: the first order has 4 stars out of place, and each order after it adds one more. **After 6 orders, the shape to copy disappears after 6 seconds.** The "Look again" button shows it for another 6 seconds, as often as the player likes.
+- **Shuffle** scrambles the stars again, with the same number out of place. It is free.
+- **Hint** moves one wrong star to its right spot and turns it gold. The first hint of each order is free, and every one after that costs 5 coins. Hints follow the shape the player is already building, even away from the middle.
 
 The older version, drawing the shape in fog, is in the [vault](../vault/README.md).
 
@@ -68,10 +76,12 @@ The steps should feel like making one thing, not like separate games:
 - A missed spark lowers the quality, and the next one appears. Nobody gets stuck.
 - Nothing fades until the player touches the first spark. Letting go of the mouse button is fine.
 
-## The sky map
+## The customers' constellations
 
-- Each customer has a constellation with 5 lines. Every happy order earns one line, and the player draws it by hand.
-- Finishing it teaches a blueprint that cannot be bought. That customer then has a new order for it.
+- Each customer has a constellation with 5 lines. **Every happy order adds one line, and it draws itself.**
+- The shop window shows the constellation of whoever is at the counter. After they pay, the new line shoots from star to star there. Missing lines are faint and dashed.
+- With the last line, the customer says something special and hands over a blueprint that cannot be bought. They then have a new order for it.
+- The **sky map** shows all the constellations. It is only for looking, and opens from the shop.
 
 ## Rules
 

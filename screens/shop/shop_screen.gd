@@ -1,21 +1,35 @@
 extends Control
-## A customer stands at the counter and says what they need.
+## A customer walks in and says what they need.
 
+@onready var _shop_room: ShopRoom = %ShopRoom
+@onready var _bubble: Control = %Bubble
 @onready var _title: Label = %Title
-@onready var _customer_portrait: CustomerPortrait = %CustomerPortrait
 @onready var _message_label: Label = %MessageLabel
-@onready var _accept_button: Button = %AcceptButton
-@onready var _supplies_button: Button = %SuppliesButton
+@onready var _start_button: Button = %StartButton
 @onready var _sky_map_button: Button = %SkyMapButton
 @onready var _title_button: Button = %TitleButton
 
 
 func _ready() -> void:
 	_title.text = GameSession.customer.display_name
-	_customer_portrait.show_customer(GameSession.customer)
 	_message_label.text = GameSession.order.message
-	_accept_button.pressed.connect(GameSession.accept_order)
-	_supplies_button.pressed.connect(GameSession.visit_supplies)
+	_shop_room.show_customer(GameSession.customer)
+	_shop_room.arrived.connect(_let_them_talk)
+	if GameSession.blueprint != null:
+		_start_button.text = "Back to the forge"
+	_start_button.pressed.connect(GameSession.enter_forge)
+	_start_button.grab_focus()
 	_sky_map_button.pressed.connect(GameSession.visit_sky_map)
 	_title_button.pressed.connect(GameSession.go_to_title)
-	_accept_button.grab_focus()
+	# Someone who was already waiting does not walk in again.
+	EventBus.customer_arrived.connect(_on_customer_arrived)
+
+
+func _on_customer_arrived(_customer: CustomerData) -> void:
+	_bubble.hide()
+	_shop_room.arrive()
+
+
+func _let_them_talk() -> void:
+	_bubble.show()
+	_start_button.grab_focus()

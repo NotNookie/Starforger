@@ -13,10 +13,12 @@ extends Resource
 ## Star positions on the sky map, from (0, 0) top left to (1, 1) bottom right.
 ## Never default this to []: Godot would lose the stars in exported games.
 @export var constellation_stars: PackedVector2Array = PackedVector2Array()
-## Pairs of star numbers. Each happy order lets the player draw one of these lines.
+## Pairs of star numbers. Each happy order adds the next one of these lines.
 @export var constellation_links: Array[Vector2i] = []
-## Learned when every line is drawn. Turn on is_reward in this blueprint.
+## Given to the player with the last line. Turn on is_reward in this blueprint.
 @export var constellation_reward: BlueprintData
+## What they say when they hand over the blueprint.
+@export_multiline var reward_line: String = ""
 
 @export_group("Reactions")
 @export_multiline var happy_line: String = ""

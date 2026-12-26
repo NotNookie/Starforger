@@ -8,9 +8,11 @@ Play one order per mold in the browser and again on Windows. Include the trident
 - [ ] Dragging a star takes its lines along, and it stays where it is dropped
 - [ ] Both powers of a material can be finished, and they give the right power
 - [ ] Lines glow when they are right, and the shape finishes as soon as all of them glow
+- [ ] Shuffle gives a new tangle. Hint moves one star to its right spot: free once per order, then 5 coins
 - [ ] Hammering: dragging links sparks, and missing one does not stop the game
 - [ ] Hammering: at a fork, the real spark is a gold star, and the blue fake is never in its way
-- [ ] A happy customer gives one line, and it can be drawn on the sky map
+- [ ] A happy customer's new line draws itself in the shop window, and nobody else gets one
+- [ ] With the 5th line, they hand over their blueprint, and the weapon is in the sidebar
 - [ ] Finishing a constellation teaches its blueprint
 - [ ] After 6 orders, the shape disappears, and "Look again" brings it back
 - [ ] Buying takes the right amount of money, and items show up when crafting
@@ -32,6 +34,11 @@ Play one order per mold in the browser and again on Windows. Include the trident
 - [ ] The mold has the shape of the weapon that was picked, for every weapon
 - [ ] The last sparks fly to the stars. Choosing a power very quickly also works
 - [ ] The reaction and the pay make sense for what was made
+- [ ] The customer walks in, talks, and walks out after paying
+- [ ] One click in the sidebar buys and uses an item. What costs too much is greyed out
+- [ ] The Shop and Forge tabs go back and forth, and nothing is lost: picks, star puzzle, parts on the bench. They are gone while heating, pouring and hammering
+- [ ] The sidebar only shows in the forge, and cannot be clicked during a minigame
+- [ ] A bought fitting shows up in the parts list, and the weapon on the bench stays
 - [ ] Money, supplies and the sky map are still right after closing and reopening
 
 Then try to break it: click fast, drag off the edge, resize the window, spend all the money, make the wrong weapon.

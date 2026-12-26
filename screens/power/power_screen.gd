@@ -1,7 +1,7 @@
 extends Control
 ## Choose one of the powers the material offers, then rearrange its constellation.
 
-const CHOICE_SIZE: Vector2 = Vector2(690, 460)
+const CHOICE_SIZE: Vector2 = Vector2(570, 380)
 ## How long the shape shows when it must be remembered.
 const LOOK_SECONDS: float = 6.0
 
@@ -15,6 +15,9 @@ var _shape: PowerShape
 @onready var _target_view: ShapeView = %TargetView
 @onready var _look_button: Button = %LookButton
 @onready var _look_timer: Timer = %LookTimer
+@onready var _buttons: HBoxContainer = %Buttons
+@onready var _shuffle_button: Button = %ShuffleButton
+@onready var _hint_button: Button = %HintButton
 @onready var _continue_button: Button = %ContinueButton
 @onready var _star_flight: StarFlight = %StarFlight
 
@@ -30,6 +33,8 @@ func _ready() -> void:
 	_arrange_board.solved.connect(_on_solved)
 	_look_button.pressed.connect(_show_target)
 	_look_timer.timeout.connect(_hide_target)
+	_shuffle_button.pressed.connect(_on_shuffle_pressed)
+	_hint_button.pressed.connect(_on_hint_pressed)
 	_continue_button.pressed.connect(_on_continue_pressed)
 	_fly_stars(GameSession.last_sparks, views)
 
@@ -44,6 +49,7 @@ func _add_choice(shape: PowerShape) -> ShapeView:
 	column.add_child(view)
 	var button := Button.new()
 	button.text = "%s\n%s" % [shape.power.display_name, shape.power.description]
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	button.pressed.connect(_choose.bind(shape, view))
 	column.add_child(button)
 	_choices.add_child(column)
@@ -55,7 +61,8 @@ func _choose(shape: PowerShape, view: ShapeView) -> void:
 	var chosen_stars := view.stars_on_screen()
 	_choices.hide()
 	_puzzle_row.show()
-	_continue_button.show()
+	_buttons.show()
+	_refresh_hint_button()
 	_title.text = shape.power.display_name
 	_target_view.show_shape(shape)
 	_arrange_board.start(shape, GameSession.scrambled_star_count())
@@ -99,11 +106,30 @@ func _hide_target() -> void:
 	_hint_label.text = "Drag the stars into the shape you saw."
 
 
+func _refresh_hint_button() -> void:
+	var price := GameSession.hint_price()
+	_hint_button.text = "Hint (free)" if price == 0 else "Hint (%d coins)" % price
+	_hint_button.disabled = SaveManager.progress.money < price
+
+
+func _on_shuffle_pressed() -> void:
+	if _arrange_board.can_change():
+		_arrange_board.shuffle(GameSession.scrambled_star_count())
+
+
+func _on_hint_pressed() -> void:
+	if _arrange_board.can_change() and GameSession.use_hint():
+		_arrange_board.give_hint()
+		_refresh_hint_button()
+
+
 func _on_solved() -> void:
 	_look_timer.stop()
 	_target_view.hide()
 	_look_button.hide()
 	_hint_label.text = _shape.power.description
+	_shuffle_button.disabled = true
+	_hint_button.disabled = true
 	_continue_button.disabled = false
 	_continue_button.grab_focus()
 	EventBus.picture_revealed.emit()

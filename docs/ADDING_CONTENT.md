@@ -19,7 +19,7 @@ The quickest way is to right-click a similar file in `data/`, choose Duplicate, 
 1. Create them in `data/customers/`, with a `portrait` or just a `color`.
 2. Write their four reactions: happy, okay, unhappy and wrong weapon. This is where their personality shows.
 3. Give them at least one order.
-4. Fill in their constellation: `constellation_stars`, `constellation_links`, and a `constellation_reward` blueprint with `is_reward` turned on. Each link is one happy order, so keep it to about 5.
+4. Fill in their constellation: `constellation_stars`, `constellation_links`, and a `constellation_reward` blueprint with `is_reward` turned on. Each link is one happy order, drawn in the order of the list, so keep it to about 5. `reward_line` is what they say when they hand over the blueprint.
 5. Add them to `customers` in the content library.
 
 The first order of the first customer in the list is always the first one a new player sees.
@@ -62,6 +62,7 @@ Create it in `data/materials/`, set its `sky` and `price`, and add it to `materi
 | Hammering | `data/forge_steps/hammer.tres`. `hits` is the number of sparks, `spark_seconds` and `spark_seconds_at_end` are how long the first and last one stay, and `fork_every` is how often a fake one shows up too |
 | Stars out of place, and when the shape is hidden | `FIRST_SCRAMBLED_STARS` and `HIDE_SHAPE_AFTER_ORDERS` in `autoloads/game_session.gd` |
 | How long the shape shows | `LOOK_SECONDS` in `screens/power/power_screen.gd` |
+| What a hint costs | `HINT_PRICE` in `autoloads/game_session.gd` |
 | How exact the shape must be | The numbers at the top of `core/rules/shape_puzzle.gd` |
 | How pay is worked out | The numbers at the top of `core/rules/weapon_judge.gd` |
 | Starting money | `STARTING_MONEY` in `core/rules/progress.gd` |

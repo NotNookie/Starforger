@@ -96,3 +96,31 @@ func test_scrambling_more_stars_than_there_are() -> void:
 	var puzzle := ShapePuzzle.new(_shape)
 	puzzle.scramble(99, _random)
 	check(not puzzle.is_solved(), "still solved")
+
+
+func test_hints_always_finish_every_shape() -> void:
+	var library: ContentLibrary = load("res://data/content_library.tres")
+	for material in library.materials:
+		for picture in material.sky.pictures:
+			var shape := PowerShape.from_sky(material.sky, picture)
+			for count: int in [4, 9, 99]:
+				var puzzle := ShapePuzzle.new(shape)
+				puzzle.scramble(count, _random)
+				var hints := 0
+				while not puzzle.is_solved() and hints <= shape.stars.size():
+					puzzle.place_one_star()
+					hints += 1
+				check(
+					puzzle.is_solved() and hints <= mini(count, shape.stars.size()),
+					"%s took %d hints for %d stars" % [picture.power.display_name, hints, count]
+				)
+
+
+func test_hints_follow_a_shape_built_elsewhere() -> void:
+	var shift := Vector2(-250, 60)
+	var puzzle := _puzzle_with([
+		_shape.stars[0] + shift, _shape.stars[1] + shift, _shape.stars[2] + shift, Vector2(1000, 700)
+	])
+	check_equal(puzzle.place_one_star(), 3, "hinted star")
+	check_equal(puzzle.stars[3], _shape.stars[3] + shift, "hinted spot")
+	check(puzzle.is_solved(), "the hint did not finish the shape")

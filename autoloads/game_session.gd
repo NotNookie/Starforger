@@ -6,13 +6,18 @@ extends Node
 
 signal stage_changed(stage: Stage)
 signal money_changed(money: int)
+## The player picked a weapon or a material in the sidebar.
+signal pick_made
+signal fitting_bought(fitting: PartData)
 
-enum Stage { TITLE, SHOP, SUPPLIES, BLUEPRINT, FORGE, POWER, ASSEMBLY, HANDOVER, SKY_MAP }
+enum Stage { TITLE, SHOP, FORGE, POWER, ASSEMBLY, HANDOVER, SKY_MAP }
 
 ## Stars out of place in the first order's constellation. Each later order scrambles one more.
 const FIRST_SCRAMBLED_STARS: int = 4
 ## After this many orders, the shape to copy disappears after a short look.
 const HIDE_SHAPE_AFTER_ORDERS: int = 6
+## The first hint of each order is free.
+const HINT_PRICE: int = 5
 
 ## A variable, not a constant: Godot 4.4 mistypes items read from a constant resource.
 var library: ContentLibrary = preload("res://data/content_library.tres")
@@ -25,13 +30,16 @@ var material: MaterialData
 var forge_quality: float = 0.0
 ## Where the last sparks were linked on screen. They fly off and become the power's stars.
 var last_sparks: PackedVector2Array = PackedVector2Array()
+var hints_used: int = 0
 var power: TraitData
 var assembly: WeaponAssembly
 var _assembly_sale_completed: bool = false
 var weapon: ForgedWeapon
 var verdict: WeaponJudge.Verdict
-## True if this order gave the player a line for the sky map.
+## True if this order added a line to the customer's constellation.
 var has_earned_line: bool = false
+## How far the weapon is. The forge opens here again after a visit to the shop.
+var _crafting_stage: Stage = Stage.FORGE
 
 
 func go_to_title() -> void:
@@ -60,65 +68,81 @@ func start_visit(new_customer: CustomerData, new_order: OrderData) -> void:
 	material = null
 	forge_quality = 0.0
 	last_sparks = PackedVector2Array()
+	hints_used = 0
 	power = null
 	assembly = null
 	_assembly_sale_completed = false
 	weapon = null
 	verdict = null
 	has_earned_line = false
+	_crafting_stage = Stage.FORGE
 	_change_stage(Stage.SHOP)
 	EventBus.customer_arrived.emit(customer)
-
-
-func visit_supplies() -> void:
-	_change_stage(Stage.SUPPLIES)
 
 
 func visit_sky_map() -> void:
 	_change_stage(Stage.SKY_MAP)
 
 
-## Returns true if the line belongs to this customer's constellation.
-func draw_constellation_line(owner_of_line: CustomerData, star_a: int, star_b: int) -> bool:
+## Starts the weapon, or goes on with it.
+func enter_forge() -> void:
+	_change_stage(_crafting_stage)
+
+
+## Leaves the weapon as it is and goes back to the waiting customer.
+func visit_shop() -> void:
+	if can_leave_forge():
+		_change_stage(Stage.SHOP)
+
+
+## The heating, pouring and hammering have to be finished first.
+func can_leave_forge() -> bool:
+	return stage in [Stage.POWER, Stage.ASSEMBLY] or (stage == Stage.FORGE and material == null)
+
+
+## Buys the blueprint first if the player does not own it yet.
+func choose_blueprint(chosen: BlueprintData) -> void:
 	var progress := SaveManager.progress
-	if not progress.draw_line(owner_of_line, star_a, star_b):
-		EventBus.star_link_tried.emit(StarLinkPuzzle.LinkResult.WRONG)
-		return false
-	SaveManager.save_progress()
-	EventBus.star_link_tried.emit(StarLinkPuzzle.LinkResult.CORRECT)
-	if progress.is_constellation_finished(owner_of_line):
-		EventBus.constellation_finished.emit(owner_of_line)
-	return true
+	if not progress.owns_blueprint(chosen) and not _finish_purchase(progress.buy_blueprint(chosen)):
+		return
+	blueprint = chosen
+	pick_made.emit()
 
 
-func buy_blueprint(item: BlueprintData) -> void:
-	_finish_purchase(SaveManager.progress.buy_blueprint(item))
-
-
-func buy_material(item: MaterialData) -> void:
-	_finish_purchase(SaveManager.progress.buy_item(item.id, item.price))
+## Buys the material first if there is none in stock. It is only used up at the handover.
+func choose_material(chosen: MaterialData) -> void:
+	var progress := SaveManager.progress
+	if (
+		not progress.has_item(chosen.id, chosen.price)
+		and not _finish_purchase(progress.buy_item(chosen.id, chosen.price))
+	):
+		return
+	material = chosen
+	pick_made.emit()
 
 
 func buy_fitting(item: PartData) -> void:
-	_finish_purchase(SaveManager.progress.buy_item(item.id, item.price))
+	if _finish_purchase(SaveManager.progress.buy_item(item.id, item.price)):
+		fitting_bought.emit(item)
 
 
-func accept_order() -> void:
-	_change_stage(Stage.BLUEPRINT)
-
-
-func choose_blueprint(chosen: BlueprintData) -> void:
-	blueprint = chosen
-	_change_stage(Stage.FORGE)
-
-
-func finish_forging(
-	chosen: MaterialData, quality: float, sparks: PackedVector2Array = PackedVector2Array()
-) -> void:
-	material = chosen
+func finish_forging(quality: float, sparks: PackedVector2Array = PackedVector2Array()) -> void:
 	forge_quality = quality
 	last_sparks = sparks
 	_change_stage(Stage.POWER)
+
+
+func hint_price() -> int:
+	return HINT_PRICE if hints_used > 0 else 0
+
+
+## Pays for a hint in the star puzzle. Returns false if the player cannot afford it.
+func use_hint() -> bool:
+	var price := hint_price()
+	if price > 0 and not _finish_purchase(SaveManager.progress.spend(price)):
+		return false
+	hints_used += 1
+	return true
 
 
 func finish_power(drawn_power: TraitData) -> void:
@@ -168,6 +192,11 @@ func finish_assembly() -> bool:
 	return true
 
 
+## From picking the weapon to finishing it.
+func is_crafting(during: Stage) -> bool:
+	return during in [Stage.FORGE, Stage.POWER, Stage.ASSEMBLY]
+
+
 func scrambled_star_count() -> int:
 	return FIRST_SCRAMBLED_STARS + SaveManager.progress.orders_filled
 
@@ -189,14 +218,16 @@ func _possible_visits() -> Array[Array]:
 	return repeats if visits.is_empty() else visits
 
 
-func _finish_purchase(was_bought: bool) -> void:
-	if not was_bought:
-		return
-	SaveManager.save_progress()
-	money_changed.emit(SaveManager.progress.money)
-	EventBus.item_bought.emit()
+func _finish_purchase(was_bought: bool) -> bool:
+	if was_bought:
+		SaveManager.save_progress()
+		money_changed.emit(SaveManager.progress.money)
+		EventBus.item_bought.emit()
+	return was_bought
 
 
 func _change_stage(new_stage: Stage) -> void:
 	stage = new_stage
+	if is_crafting(stage):
+		_crafting_stage = stage
 	stage_changed.emit(stage)

@@ -4,7 +4,7 @@
 
 | Role | Owns | First job |
 |---|---|---|
-| Coder A, "Shop" | `screens/title`, `shop`, `supplies`, `blueprint`, `handover`, `sky_map` | Make a customer walking in feel alive |
+| Coder A, "Shop" | `screens/title`, `shop`, `handover`, `sky_map`, and `components/sidebar`, `shop_room` | Make a customer walking in feel alive |
 | Coder B, "Forge" | `screens/forge`, `power`, `assembly`, and `components/shape_view` | Try heat and pour, and tune how hard they are |
 | Artist 1, "Characters" | Customers, backgrounds | Orion and the shop background |
 | Artist 2, "Weapons" | Power pictures, weapon parts, icons, buttons | The flame picture and the axe head |

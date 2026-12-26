@@ -39,6 +39,7 @@ func test_every_constellation_can_be_finished() -> void:
 		check(star_count > 0, "%s has no constellation" % customer.id)
 		check_equal(linked.size(), star_count, "%s linked stars" % customer.id)
 		check(customer.constellation_reward != null, "%s has no reward" % customer.id)
+		check(not customer.reward_line.is_empty(), "%s says nothing with the reward" % customer.id)
 		rewards.append(customer.constellation_reward)
 	for blueprint in _library.blueprints:
 		check_equal(blueprint.is_reward, blueprint in rewards, "%s can be earned" % blueprint.id)

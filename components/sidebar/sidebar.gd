@@ -1,0 +1,132 @@
+class_name Sidebar
+extends PanelContainer
+## The supply shop and the inventory in one. It is only there while a weapon is being made,
+## and shows what the current step needs.
+## One click uses an item, and buys it first if the player has none.
+
+## Each entry updates one button.
+var _refreshers: Array[Callable] = []
+
+@onready var _money_label: Label = %MoneyLabel
+@onready var _picks_label: Label = %PicksLabel
+@onready var _heading: Label = %Heading
+@onready var _lists: Control = %Lists
+@onready var _blueprint_list: VBoxContainer = %BlueprintList
+@onready var _material_list: VBoxContainer = %MaterialList
+@onready var _fitting_list: VBoxContainer = %FittingList
+
+
+func _ready() -> void:
+	for blueprint in GameSession.library.blueprints:
+		_add_blueprint(blueprint)
+	for material in GameSession.library.materials:
+		_add_material(material)
+	for fitting in GameSession.library.fittings:
+		_add_fitting(fitting)
+	GameSession.stage_changed.connect(_refresh.unbind(1))
+	GameSession.money_changed.connect(_refresh.unbind(1))
+	GameSession.pick_made.connect(_refresh)
+	_refresh()
+
+
+func _add_blueprint(blueprint: BlueprintData) -> void:
+	var button := _add_button(_blueprint_list, GameSession.choose_blueprint.bind(blueprint))
+	_refreshers.append(func() -> void:
+		var is_owned := SaveManager.progress.owns_blueprint(blueprint)
+		# Rewards are a surprise until the player has learned them.
+		button.visible = is_owned or not blueprint.is_reward
+		button.disabled = not _is_open() or not (is_owned or _can_afford(blueprint.price))
+		button.text = _describe(blueprint, "" if is_owned else "%d coins" % blueprint.price)
+	)
+
+
+func _add_material(material: MaterialData) -> void:
+	var button := _add_button(_material_list, GameSession.choose_material.bind(material))
+	_refreshers.append(func() -> void:
+		var is_owned := SaveManager.progress.has_item(material.id, material.price)
+		button.disabled = not _is_open() or not (is_owned or _can_afford(material.price))
+		button.text = _describe(material, _stock_note(material.id, material.price))
+	)
+
+
+## Owned fittings are picked from the parts list on the assembly screen.
+func _add_fitting(fitting: PartData) -> void:
+	var button := _add_button(_fitting_list, GameSession.buy_fitting.bind(fitting))
+	_refreshers.append(func() -> void:
+		var is_owned := SaveManager.progress.has_item(fitting.id, fitting.price)
+		button.disabled = not _is_open() or is_owned or not _can_afford(fitting.price)
+		button.text = _describe(fitting, _stock_note(fitting.id, fitting.price))
+	)
+
+
+func _add_button(list: VBoxContainer, on_pressed: Callable) -> Button:
+	var button := Button.new()
+	button.theme_type_variation = &"ShelfButton"
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	button.pressed.connect(on_pressed)
+	list.add_child(button)
+	return button
+
+
+func _refresh() -> void:
+	var stage := GameSession.stage
+	visible = GameSession.is_crafting(stage)
+	_money_label.text = "%d coins" % SaveManager.progress.money
+	_blueprint_list.visible = GameSession.blueprint == null
+	_fitting_list.visible = stage == GameSession.Stage.ASSEMBLY
+	_material_list.visible = not _blueprint_list.visible and not _fitting_list.visible
+	_heading.text = _heading_text()
+	_show_picks()
+	for refresher in _refreshers:
+		refresher.call()
+	_lists.modulate.a = 1.0 if _is_open() else 0.7
+	if visible and not _is_open():
+		# Otherwise Space would still belong to the last button instead of the minigame.
+		get_viewport().gui_release_focus()
+
+
+## Closed while a minigame is running.
+func _is_open() -> bool:
+	match GameSession.stage:
+		GameSession.Stage.ASSEMBLY:
+			return true
+		GameSession.Stage.FORGE:
+			return GameSession.material == null
+	return false
+
+
+func _heading_text() -> String:
+	if _blueprint_list.visible:
+		return "Pick a weapon to make"
+	if _material_list.visible:
+		return "Pick a material" if _is_open() else "Materials"
+	return "Buy fittings"
+
+
+func _show_picks() -> void:
+	var names := PackedStringArray()
+	for pick: Resource in [GameSession.blueprint, GameSession.material, GameSession.power]:
+		if pick != null:
+			names.append(pick.display_name)
+	_picks_label.visible = not names.is_empty()
+	_picks_label.text = "Making: %s" % ", ".join(names)
+
+
+func _can_afford(price: int) -> bool:
+	return SaveManager.progress.money >= price
+
+
+func _stock_note(id: StringName, price: int) -> String:
+	if price == 0:
+		return "free"
+	var count: int = SaveManager.progress.stock.get(id, 0)
+	return "you have %d" % count if count > 0 else "%d coins" % price
+
+
+## Blueprints, materials and fittings share the fields used here.
+func _describe(item: Resource, note: String) -> String:
+	var title: String = item.display_name
+	if not note.is_empty():
+		title += " (%s)" % note
+	return "%s\n%s" % [title, item.description]

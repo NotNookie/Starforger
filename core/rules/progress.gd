@@ -2,7 +2,7 @@ class_name Progress
 extends RefCounted
 ## The shop's money, stock, blueprints and sky map. Converts to and from plain data for saving.
 
-const VERSION: int = 2
+const VERSION: int = 3
 const STARTING_MONEY: int = 60
 
 var money: int = STARTING_MONEY
@@ -11,10 +11,8 @@ var orders_filled: int = 0
 var bought_blueprints: Array[StringName] = []
 ## Material or fitting id to how many are left.
 var stock: Dictionary[StringName, int] = {}
-## Customer id to how many constellation lines they have given the player.
-var earned_lines: Dictionary[StringName, int] = {}
-## Customer id to the numbers of the lines that are drawn.
-var drawn_lines: Dictionary[StringName, Array] = {}
+## Customer id to how many lines their constellation has.
+var lines: Dictionary[StringName, int] = {}
 
 
 func owns_blueprint(blueprint: BlueprintData) -> bool:
@@ -27,6 +25,13 @@ func buy_blueprint(blueprint: BlueprintData) -> bool:
 		return false
 	money -= blueprint.price
 	bought_blueprints.append(blueprint.id)
+	return true
+
+
+func spend(price: int) -> bool:
+	if money < price:
+		return false
+	money -= price
 	return true
 
 
@@ -48,41 +53,23 @@ func use_item(id: StringName, price: int) -> void:
 		stock[id] = maxi(stock.get(id, 0) - 1, 0)
 
 
-## Returns false if this constellation has no lines left to give.
+## Adds the next line. The last one teaches the blueprint.
+## Returns false if the constellation was already finished.
 func earn_line(customer: CustomerData) -> bool:
-	var earned: int = earned_lines.get(customer.id, 0)
-	if earned >= customer.constellation_links.size():
+	if is_constellation_finished(customer):
 		return false
-	earned_lines[customer.id] = earned + 1
+	lines[customer.id] = line_count(customer) + 1
+	if is_constellation_finished(customer):
+		bought_blueprints.append(customer.constellation_reward.id)
 	return true
 
 
-func lines_to_draw(customer: CustomerData) -> int:
-	return earned_lines.get(customer.id, 0) - lines_drawn(customer).size()
-
-
-## Numbers of the lines in this customer's constellation that are drawn.
-func lines_drawn(customer: CustomerData) -> Array:
-	return drawn_lines.get(customer.id, [])
-
-
-## Draws one earned line. Finishing the constellation teaches its blueprint.
-func draw_line(customer: CustomerData, star_a: int, star_b: int) -> bool:
-	if lines_to_draw(customer) <= 0:
-		return false
-	var wanted := StarLinkPuzzle.ordered(star_a, star_b)
-	for i in customer.constellation_links.size():
-		var link := customer.constellation_links[i]
-		if StarLinkPuzzle.ordered(link.x, link.y) == wanted and i not in lines_drawn(customer):
-			drawn_lines.get_or_add(customer.id, []).append(i)
-			if is_constellation_finished(customer):
-				bought_blueprints.append(customer.constellation_reward.id)
-			return true
-	return false
+func line_count(customer: CustomerData) -> int:
+	return lines.get(customer.id, 0)
 
 
 func is_constellation_finished(customer: CustomerData) -> bool:
-	return lines_drawn(customer).size() >= customer.constellation_links.size()
+	return line_count(customer) >= customer.constellation_links.size()
 
 
 func to_dict() -> Dictionary:
@@ -92,8 +79,7 @@ func to_dict() -> Dictionary:
 		"orders_filled": orders_filled,
 		"bought_blueprints": bought_blueprints.map(func(id: StringName) -> String: return String(id)),
 		"stock": _with_text_keys(stock),
-		"earned_lines": _with_text_keys(earned_lines),
-		"drawn_lines": _with_text_keys(drawn_lines),
+		"lines": _with_text_keys(lines),
 	}
 
 
@@ -101,8 +87,8 @@ func to_dict() -> Dictionary:
 static func from_dict(data: Dictionary) -> Progress:
 	var progress := Progress.new()
 	# Version 1 saves are from the first prototype and share nothing with this one.
-	# When VERSION goes up again, convert older data here.
-	if _whole_number(data.get("version"), 0) < 2:
+	var version := _whole_number(data.get("version"), 0)
+	if version < 2:
 		return progress
 	progress.money = _whole_number(data.get("money"), STARTING_MONEY)
 	progress.orders_filled = _whole_number(data.get("orders_filled"), 0)
@@ -112,15 +98,25 @@ static func from_dict(data: Dictionary) -> Progress:
 			if id is String:
 				progress.bought_blueprints.append(StringName(id))
 	_read_counts(data.get("stock"), progress.stock)
-	_read_counts(data.get("earned_lines"), progress.earned_lines)
-	var saved_lines: Variant = data.get("drawn_lines")
-	if saved_lines is Dictionary:
-		for id: Variant in saved_lines:
-			if id is String and saved_lines[id] is Array:
-				progress.drawn_lines[StringName(id)] = saved_lines[id].map(
-					func(line: Variant) -> int: return _whole_number(line, 0)
-				)
+	if version == 2:
+		progress.lines = _lines_from_version_2(data)
+	else:
+		_read_counts(data.get("lines"), progress.lines)
 	return progress
+
+
+## Players used to draw each line by hand, so some earned lines may not be drawn yet.
+## One of those is held back. The next happy order gives it again, and with it
+## the blueprint, in case it was the last one.
+static func _lines_from_version_2(data: Dictionary) -> Dictionary[StringName, int]:
+	var result: Dictionary[StringName, int] = {}
+	_read_counts(data.get("earned_lines"), result)
+	var drawn: Variant = data.get("drawn_lines")
+	for id in result:
+		var saved: Variant = drawn.get(String(id)) if drawn is Dictionary else null
+		var drawn_count: int = saved.size() if saved is Array else 0
+		result[id] = maxi(result[id] - 1, mini(drawn_count, result[id]))
+	return result
 
 
 static func _read_counts(saved: Variant, counts: Dictionary[StringName, int]) -> void:

@@ -6,7 +6,7 @@ extends ShapeView
 signal star_moved
 signal solved
 
-const NO_STAR: int = -1
+const NO_STAR: int = ShapePuzzle.NO_STAR
 ## In board units, like everything on this board.
 const GRAB_RADIUS: float = 60.0
 const GLIDE_SECONDS: float = 0.7
@@ -16,21 +16,42 @@ var _puzzle: ShapePuzzle
 var _right_lines: Array[bool] = []
 var _held_star: int = NO_STAR
 var _pointed_star: int = NO_STAR
+## The star the last hint moved. It stays gold until the player grabs a star.
+var _hinted_star: int = NO_STAR
 var _grab_offset: Vector2
 var _is_solved: bool = false
+var _is_gliding: bool = false
 
 
 func start(shape: PowerShape, scrambled_count: int) -> void:
 	show_shape(shape)
 	_puzzle = ShapePuzzle.new(shape)
-	var random := RandomNumberGenerator.new()
-	random.randomize()
-	_puzzle.scramble(scrambled_count, random)
+	_scramble(scrambled_count)
 	_show_puzzle()
 
 
+## False while the stars are moving by themselves, and once the shape is finished.
+func can_change() -> bool:
+	return _puzzle != null and show_stars and not _is_solved and not _is_gliding
+
+
+func shuffle(scrambled_count: int) -> void:
+	_hinted_star = NO_STAR
+	_scramble(scrambled_count)
+	_glide_to(_puzzle.stars).tween_callback(_show_puzzle)
+	star_moved.emit()
+
+
+func give_hint() -> void:
+	_hinted_star = _puzzle.place_one_star()
+	_glide_to(_puzzle.stars).tween_callback(func() -> void:
+		_show_puzzle()
+		_check_shape()
+	)
+
+
 func _gui_input(event: InputEvent) -> void:
-	if _puzzle == null or _is_solved or not show_stars or not event is InputEventMouse:
+	if not can_change() or not event is InputEventMouse:
 		return
 	var pointer := to_board(event.position)
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
@@ -38,6 +59,7 @@ func _gui_input(event: InputEvent) -> void:
 			_held_star = _star_near(pointer)
 			if _held_star != NO_STAR:
 				_grab_offset = stars[_held_star] - pointer
+				_hinted_star = NO_STAR
 		elif _held_star != NO_STAR:
 			_held_star = NO_STAR
 			_check_shape()
@@ -50,6 +72,12 @@ func _gui_input(event: InputEvent) -> void:
 		queue_redraw()
 
 
+func _scramble(count: int) -> void:
+	var random := RandomNumberGenerator.new()
+	random.randomize()
+	_puzzle.scramble(count, random)
+
+
 func _show_puzzle() -> void:
 	_right_lines = _puzzle.right_lines()
 	stars = _puzzle.stars
@@ -60,21 +88,31 @@ func _check_shape() -> void:
 	star_moved.emit()
 	if not _puzzle.is_solved():
 		return
-	var finished := _puzzle.finished_positions()
 	_is_solved = true
+	_hinted_star = NO_STAR
+	_glide_to(_puzzle.finished_positions()).tween_property(
+		self, ^"art_strength", 1.0, REVEAL_SECONDS
+	)
+	solved.emit()
+
+
+## More steps can be added to the tween. They run after the stars arrive.
+func _glide_to(positions: PackedVector2Array) -> Tween:
+	_is_gliding = true
 	_pointed_star = NO_STAR
-	var start_positions := stars.duplicate()
+	var from := stars.duplicate()
+	var to := positions.duplicate()
 	var tween := create_tween()
 	tween.tween_method(
 		func(weight: float) -> void:
 			var moved := PackedVector2Array()
-			for star in start_positions.size():
-				moved.append(start_positions[star].lerp(finished[star], weight))
+			for star in from.size():
+				moved.append(from[star].lerp(to[star], weight))
 			stars = moved,
 		0.0, 1.0, GLIDE_SECONDS
 	).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(self, ^"art_strength", 1.0, REVEAL_SECONDS)
-	solved.emit()
+	tween.tween_callback(func() -> void: _is_gliding = false)
+	return tween
 
 
 func _star_near(point: Vector2) -> int:
@@ -93,4 +131,8 @@ func _is_line_glowing(line: int) -> bool:
 
 
 func _star_size(star: int) -> float:
-	return STAR_SIZE * 1.5 if star == _pointed_star else STAR_SIZE
+	return STAR_SIZE * 1.5 if star in [_pointed_star, _hinted_star] else STAR_SIZE
+
+
+func _star_color(star: int) -> Color:
+	return GLOW_COLOR if star == _hinted_star else STAR_COLOR

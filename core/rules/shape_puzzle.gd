@@ -14,6 +14,12 @@ const LONGEST: float = 2.1
 const EDGE: float = 60.0
 const SCRAMBLE_SPACING: float = 85.0
 const SCRAMBLE_DISTANCE: float = 175.0
+const NO_STAR: int = -1
+## A star this close to its spot counts as placed. Half of SLACK, so that a line between two
+## placed stars is always right.
+const PLACED_DISTANCE: float = SLACK / 2.0
+## Hints follow a shape the player is building elsewhere once it has this many stars.
+const STARS_TO_FOLLOW: int = 3
 
 var stars: PackedVector2Array
 
@@ -66,6 +72,39 @@ func move_star(star: int, to: Vector2) -> void:
 	stars[star] = to.clamp(Vector2.ZERO, PowerShape.BOARD)
 
 
+## Puts one star in its spot, the one that makes the most lines right.
+## Returns which star it was. Using this again and again always finishes the shape.
+func place_one_star() -> int:
+	var shift := _players_shift()
+	var places := _placed_match(shift)
+	var glowing := right_lines()
+	var best_star := NO_STAR
+	var best_score := -INF
+	for star in stars.size():
+		var spot := _shape.stars[places[star]] + shift
+		if stars[star].distance_to(spot) <= PLACED_DISTANCE:
+			continue
+		var old_spot := stars[star]
+		var score := 0.0
+		for other in stars.size():
+			if other != star and stars[other].distance_to(spot) <= PLACED_DISTANCE:
+				# Two stars on one spot are hard to tell apart.
+				score -= 1000.0
+		stars[star] = spot
+		score += right_lines().count(true)
+		stars[star] = old_spot
+		for line in _shape.links.size():
+			if star in [_shape.links[line].x, _shape.links[line].y] and not glowing[line]:
+				score += 0.5
+				break
+		if score > best_score:
+			best_star = star
+			best_score = score
+	if best_star != NO_STAR:
+		stars[best_star] = _shape.stars[places[best_star]] + shift
+	return best_star
+
+
 func is_solved() -> bool:
 	return false not in right_lines()
 
@@ -82,6 +121,61 @@ func finished_positions() -> PackedVector2Array:
 	for star in stars.size():
 		positions.append(_shape.stars[places[star]])
 	return positions
+
+
+## How far from the middle of the board the player is building the shape.
+func _players_shift() -> Vector2:
+	var bounds := Rect2(_shape.stars[0], Vector2.ZERO)
+	for spot in _shape.stars:
+		bounds = bounds.expand(spot)
+	var best := Vector2.ZERO
+	var best_count := maxi(_placed_count(best, _placed_match(best)), STARS_TO_FOLLOW - 1)
+	for star in stars.size():
+		for place in stars.size():
+			if (
+				_pieces[star] != _pieces[place]
+				or _neighbours[star].size() != _neighbours[place].size()
+			):
+				continue
+			var shift := stars[star] - _shape.stars[place]
+			if not Rect2(Vector2.ZERO, PowerShape.BOARD).encloses(
+				Rect2(bounds.position + shift, bounds.size)
+			):
+				continue
+			var count := _placed_count(shift, _placed_match(shift))
+			if count > best_count:
+				best = shift
+				best_count = count
+	return best
+
+
+## The match with the most stars already in their spots.
+func _placed_match(shift: Vector2) -> PackedInt32Array:
+	var result := PackedInt32Array()
+	result.resize(stars.size())
+	for piece in _matches.size():
+		var best: PackedInt32Array = _matches[piece][0]
+		var best_count := -1
+		for places: PackedInt32Array in _matches[piece]:
+			var count := _placed_count(shift, places)
+			if count > best_count:
+				best = places
+				best_count = count
+		for star in stars.size():
+			if _pieces[star] == piece:
+				result[star] = best[star]
+	return result
+
+
+func _placed_count(shift: Vector2, places: PackedInt32Array) -> int:
+	var count := 0
+	for star in stars.size():
+		if (
+			places[star] != -1
+			and stars[star].distance_to(_shape.stars[places[star]] + shift) <= PLACED_DISTANCE
+		):
+			count += 1
+	return count
 
 
 ## The match with the most right lines, which is what the player seems to be building.
