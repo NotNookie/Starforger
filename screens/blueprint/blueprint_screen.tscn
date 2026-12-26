@@ -33,8 +33,10 @@ theme_type_variation = &"TitleLabel"
 text = "Which weapon will you make?"
 horizontal_alignment = 1
 
-[node name="BlueprintList" type="VBoxContainer" parent="Margin/Column"]
+[node name="BlueprintList" type="GridContainer" parent="Margin/Column"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 20
+columns = 2
 size_flags_horizontal = 4

@@ -8,6 +8,7 @@ What we chose and why. Add a row when we decide something new, and move old idea
 |---|---|---|
 | Jam theme | Constellation, and the game must include connecting the dots | The lines must decide things, not only reveal them |
 | Constellations | Customers who walk into the shop. The player knows who they are | They differ by personality and requests, not special rules |
+| Pisces | The 4th customer, with the personality of the real star sign and 4 orders. Their constellation teaches the trident | - |
 | Requests | Some name the weapon, others describe a need. Both only hint at traits | Working it out is part of the fun |
 | Pace | One customer at a time, no rush | - |
 | Reward | Money, spent on materials, blueprints and fittings | - |
@@ -20,14 +21,14 @@ What we chose and why. Add a row when we decide something new, and move old idea
 | Grid | Used for assembly, after the power puzzle | Tried and liked, so it stays |
 | Sky map | A happy order earns a line. A finished constellation teaches a blueprint | Ties the theme to the customers and gives a goal |
 | Difficulty | More stars out of place each order, then the shape has to be remembered | Easy to learn, then harder |
-| Ending | None. Customers keep coming, even after all 3 constellations are finished | We looked at a "you completed the sky" screen and chose to leave it out |
+| Ending | None. Customers keep coming, even after every constellation are finished | We looked at a "you completed the sky" screen and chose to leave it out |
 
 ## The project
 
 | Decision | Choice | Why |
 |---|---|---|
 | Deadline | 28 December 2026, 9:00 in the morning, our time | Set by the jam |
-| Scope | Small itch.io demo, 3 constellations | Realistic for 5 people |
+| Scope | Small itch.io demo, 4 constellations | Realistic for 5 people. It was 3 until Pisces was added |
 | Look | 2D hand-drawn, 1920 x 1080 | Suits the characters and matches the reference |
 | Platform | Browser and Windows | More people will try it |
 | Order of work | Mechanics first, with placeholder art | The art and music are still being made |
@@ -64,7 +65,8 @@ These were filled in to make the game playable. Nobody has agreed to them, so ch
 
 - The player draws each sky map line by hand. Each constellation has 5 lines.
 - Four new powers, so each material has two: Magnetic, Reborn, Unseen and Frozen.
-- Three weapons to unlock: bow, flail and whip, each with one order.
+- Bow, flail and whip as the first three rewards. Each reward weapon has one order.
+- Pisces' lines, what they ask for, and what they pay.
 - Heat: 6 seconds, and 90% of the time in the zone is already perfect.
 - Pour: 3 lines, from a quarter to half of the mold each second.
 - Hammering: from 1.4 down to 0.8 seconds. A fork about every 3 sparks, from the 5th on, with 0.3 seconds extra. Touching the fake cancels one good link.

@@ -83,6 +83,20 @@ func test_supplies_are_used_up_only_at_the_end() -> void:
 	GameSession.go_to_title()
 
 
+func test_every_weapon_fits_on_the_screen() -> void:
+	_learn_rewards()
+	for blueprint in GameSession.library.blueprints:
+		SaveManager.progress.bought_blueprints.append(blueprint.id)
+	var customer := GameSession.library.customers[0]
+	GameSession.start_visit(customer, customer.orders[0])
+	GameSession.accept_order()
+	await _settle()
+	var list := _find("BlueprintList")
+	check_equal(list.get_child_count(), GameSession.library.blueprints.size(), "weapons shown")
+	check(get_viewport().get_visible_rect().encloses(list.get_global_rect()), "the list is cut off")
+	GameSession.go_to_title()
+
+
 func test_next_customer_is_someone_else() -> void:
 	GameSession.customer = null
 	GameSession.open_shop()

@@ -7,7 +7,7 @@
 - [x] Project, folders, settings and export presets
 - [x] Full loop playable with placeholder shapes
 - [x] Rearranging constellations for the power, hammering by linking sparks, and the sky map
-- [x] Three customers with four orders each, as editable data
+- [x] Four customers with four orders each, as editable data
 - [x] Money, supplies, saving, sound slots, automatic tests
 
 ## 1. One order that feels finished
@@ -25,8 +25,9 @@ Take **Orion's fire axe** all the way before touching the others. It shows us wh
 | Music | Shop and crafting music, star move, reveal, hammer and fake spark sounds |
 | Playtest | Watch 3 people outside the team play |
 
-## 2. All three customers
+## 2. All four customers
 
+- [ ] Final Pisces picture: 840 x 1120 with a transparent background. `pisces_test.png` is a rough cut-out of the sketch
 - [ ] Art for Taurus and Scorpio, and the other pictures and parts
 - [ ] Icons for materials, fittings and blueprints
 - [ ] Our own font and button style in `ui/theme/game_theme.tres`

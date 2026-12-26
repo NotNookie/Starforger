@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CustomerData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://core/data/customer_data.gd" id="1"]
+[ext_resource type="Script" path="res://core/data/order_data.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/art/customers/pisces_test.png" id="3"]
+[ext_resource type="Resource" path="res://data/blueprints/trident.tres" id="4"]
+[ext_resource type="Resource" path="res://data/orders/pisces_deep_water.tres" id="5"]
+[ext_resource type="Resource" path="res://data/orders/pisces_two_minds.tres" id="6"]
+[ext_resource type="Resource" path="res://data/orders/pisces_sorry_hammer.tres" id="7"]
+[ext_resource type="Resource" path="res://data/orders/pisces_warm_trident.tres" id="8"]
+
+[resource]
+script = ExtResource("1")
+id = &"pisces"
+display_name = "Pisces"
+color = Color(0.35, 0.65, 0.75, 1)
+portrait = ExtResource("3")
+orders = Array[ExtResource("2")]([ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8")])
+constellation_stars = PackedVector2Array(0.36, 0.08, 0.28, 0.4, 0.14, 0.88, 0.42, 0.74, 0.68, 0.66, 0.9, 0.46)
+constellation_links = Array[Vector2i]([Vector2i(0, 1), Vector2i(1, 2), Vector2i(2, 3), Vector2i(3, 4), Vector2i(4, 5)])
+constellation_reward = ExtResource("4")
+happy_line = "Oh, it's beautiful. We're crying. Both of us. Happy tears!"
+okay_line = "One of us loves it. The other one is still deciding."
+unhappy_line = "No, no, it's fine. We're fine. We'll just go and lie in the dark for a while."
+wrong_weapon_line = "This isn't what we dreamed of. But you tried so hard, so we'll keep it."

@@ -95,6 +95,12 @@ Customers only ask for something the player has a blueprint for.
 | | A dagger whose cut never closes | Dagger, Venomous, Jagged edge | 75 |
 | | A dagger that follows them home | Dagger, Magnetic, Feather wrap | 60 |
 | | *After the constellation:* a whip that stops people cold | Whip, Frozen, Jagged edge | 90 |
+| Pisces, dreamy, weepy and never of one mind | A dagger that shows the way in deep, dark water | Dagger, Moonlit, Balance ring | 65 |
+| | Something nobody notices, in case they swim away | Dagger or axe, Unseen, Feather wrap | 70 |
+| | A hammer that forgives them and makes others sleepy | Hammer, Reborn, Lead core | 75 |
+| | *After the constellation:* the trident from their dream | Trident, Burning, Feather wrap | 90 |
+
+Pisces is two figures who speak as one "we", with the personality of the real star sign: sensitive, dreamy and pulled in two directions.
 
 | Blueprint | How to get it |
 |---|---|
@@ -103,6 +109,7 @@ Customers only ask for something the player has a blueprint for.
 | Bow | Finish Orion's constellation |
 | Flail | Finish Taurus's constellation |
 | Whip | Finish Scorpio's constellation |
+| Trident | Finish Pisces' constellation |
 
 | Material | Powers and their shapes | Price |
 |---|---|---|

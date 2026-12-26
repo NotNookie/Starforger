@@ -32,6 +32,8 @@ We draw for a **1920 x 1080** screen. Export at the size it appears, or up to tw
 
 A coloured panel is shown until then.
 
+**To see a character in the game right away:** open `tests/customer_preview.tscn`, pick the customer in the Inspector, and press **F6**. It does not touch your real save.
+
 ### Power pictures
 
 Each one shows a **power**. There are two for each material: shield and magnet, flame and phoenix, serpent and eye, moon and snowflake. The player sees both when choosing a power, and again when the constellation is finished.
@@ -71,6 +73,7 @@ The drawing must fill the same cells as the part:
 | Bow limbs | 2 x 3, middle right cell empty | 256 x 384 |
 | Flail ball | 3 x 2, bottom middle cell empty | 384 x 256 |
 | Whip lash | 4 x 1 | 512 x 128 |
+| Trident head | 5 x 2, with 3 prongs: the 2nd and 4th cells on top are empty | 640 x 256 |
 
 ## Music and sound
 

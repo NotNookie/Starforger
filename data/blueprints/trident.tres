@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BlueprintData" load_steps=4 format=3]
+
+[ext_resource type="Resource" path="res://data/parts/trident_head.tres" id="1"]
+[ext_resource type="Script" path="res://core/data/blueprint_data.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/art/molds/trident.svg" id="3"]
+
+[resource]
+script = ExtResource("2")
+id = &"trident"
+display_name = "Trident"
+description = "Three points, for those who cannot pick one."
+price = 0
+is_reward = true
+mold_shape = ExtResource("3")
+head = ExtResource("1")

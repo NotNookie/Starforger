@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ContentLibrary" load_steps=29 format=3 uid="uid://dem7b4x3nvmkc"]
+[gd_resource type="Resource" script_class="ContentLibrary" load_steps=31 format=3 uid="uid://dem7b4x3nvmkc"]
 
 [ext_resource type="Script" uid="uid://br5war0tro2m7" path="res://core/data/blueprint_data.gd" id="1_51d2l"]
 [ext_resource type="Resource" uid="uid://c3a1w02u5m0u" path="res://data/blueprints/axe.tres" id="2_4h8oq"]
@@ -28,11 +28,13 @@
 [ext_resource type="Resource" uid="uid://r1dum3d7ejuy" path="res://data/materials/adderglass.tres" id="23_k5yi8"]
 [ext_resource type="Resource" uid="uid://bwilvehbrbd41" path="res://data/materials/moonsilver.tres" id="24_nxxig"]
 [ext_resource type="Script" uid="uid://dbj1xcv5182ne" path="res://core/data/content_library.gd" id="25_yascl"]
+[ext_resource type="Resource" path="res://data/customers/pisces.tres" id="26_pisces"]
+[ext_resource type="Resource" path="res://data/blueprints/trident.tres" id="27_trident"]
 
 [resource]
 script = ExtResource("25_yascl")
-customers = Array[ExtResource("5_4g11w")]([ExtResource("6_gd8mj"), ExtResource("7_oole6"), ExtResource("8_h0fuh")])
-blueprints = Array[ExtResource("1_51d2l")]([ExtResource("2_4h8oq"), ExtResource("3_p0ocr"), ExtResource("4_vsqv1"), ExtResource("5_vsqv1"), ExtResource("6_4g11w"), ExtResource("7_gd8mj")])
+customers = Array[ExtResource("5_4g11w")]([ExtResource("6_gd8mj"), ExtResource("7_oole6"), ExtResource("8_h0fuh"), ExtResource("26_pisces")])
+blueprints = Array[ExtResource("1_51d2l")]([ExtResource("2_4h8oq"), ExtResource("3_p0ocr"), ExtResource("4_vsqv1"), ExtResource("5_vsqv1"), ExtResource("6_4g11w"), ExtResource("7_gd8mj"), ExtResource("27_trident")])
 materials = Array[ExtResource("20_w5a4w")]([ExtResource("21_qbdsu"), ExtResource("22_jlc4w"), ExtResource("23_k5yi8"), ExtResource("24_nxxig")])
 handles = Array[ExtResource("9_6e1pg")]([ExtResource("18_huesc"), ExtResource("19_ynwdq")])
 fittings = Array[ExtResource("9_6e1pg")]([ExtResource("10_bue3l"), ExtResource("11_paqya"), ExtResource("12_kwgk3"), ExtResource("13_y74b8")])
