@@ -43,10 +43,10 @@ Once:
 Every time:
 
 1. Pull before you start.
-2. Make a branch for one task, such as `code/pour-step` or `art/orion-portrait`.
+2. Make your change, and check that the game still runs with F5.
 3. Commit small changes with a message that says what changed.
-4. Open a pull request. The other coder looks before it is merged into `main`.
-5. `main` must always run.
+4. Pull again, then push straight to `main`. No pull requests needed.
+5. `main` must always run, because everyone gets your change right away.
 
 ### Avoiding trouble
 

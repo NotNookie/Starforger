@@ -33,6 +33,7 @@ What we chose and why. Add a row when we decide something new, and move old idea
 | Platform | Browser and Windows | More people will try it |
 | Order of work | Mechanics first, with placeholder art | The art and music are still being made |
 | GitHub | Mainly for the coders. Artists and music send their files to a coder | Less to learn for everyone else |
+| Pull requests | Not used. Coders push straight to `main` | - |
 | Who can see it | The GitHub project is public | Chosen when we uploaded it |
 
 ## Tried and dropped
