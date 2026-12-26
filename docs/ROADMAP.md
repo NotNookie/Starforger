@@ -1,6 +1,6 @@
 # Roadmap
 
-**Jam deadline: 28 December 2026, 9:00 in the morning.**
+**Jam deadline: 28 December 2026, 9:00 in the morning, our time.**
 
 ## Done: foundation
 

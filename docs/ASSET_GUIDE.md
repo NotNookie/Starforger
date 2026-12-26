@@ -1,5 +1,7 @@
 # Asset guide
 
+**Artists and music:** make the file with the right size, format and name, then send it to a coder. **Coders:** the steps that mention Godot are for you.
+
 ## Art
 
 We draw for a **1920 x 1080** screen. Export at the size it appears, or up to twice that if it zooms.
@@ -18,7 +20,7 @@ We draw for a **1920 x 1080** screen. Export at the size it appears, or up to tw
 
 "Not yet" means the coders still have to make the screen draw it. See the [roadmap](ROADMAP.md).
 
-- Save as **PNG**. Keep Krita and other working files in `art_source/`.
+- Save as **PNG**. Keep your Krita and other working files. Coders can store a copy in `art_source/`.
 - Name files in lowercase with underscores: `orion.png`, `axe_head.png`.
 - Keep files small. The browser version downloads everything before it starts.
 

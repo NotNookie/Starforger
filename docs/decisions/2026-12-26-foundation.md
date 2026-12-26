@@ -1,28 +1,51 @@
-# Foundation: decisions
+# Decisions
 
-## Agreed
+What we chose and why. Add a row when we decide something new, and move old ideas to "Tried and dropped" so nobody builds them again.
+
+## The game
 
 | Decision | Choice | Why |
 |---|---|---|
-| Scope | Small itch.io demo, 3 constellations | Realistic for 5 people |
-| Look | 2D hand-drawn, 1920 x 1080 | Suits the characters and matches the reference |
-| Constellations | Customers who walk into the shop. The player knows who they are | They differ by personality and requests, not special rules |
-| Fog puzzle | In the [vault](../../vault/README.md) for now | It may come back |
 | Jam theme | Constellation, and the game must include connecting the dots | The lines must decide things, not only reveal them |
+| Constellations | Customers who walk into the shop. The player knows who they are | They differ by personality and requests, not special rules |
+| Requests | Some name the weapon, others describe a need. Both only hint at traits | Working it out is part of the fun |
+| Pace | One customer at a time, no rush | - |
+| Reward | Money, spent on materials, blueprints and fittings | - |
+| Heat and pour | Two different games: hold to keep the metal in a drifting zone, then fill a mold up to 3 lines | They were the same timing bar with one key press each |
+| Hammering | About 20 sparks in random spots, speeding up. Some jumps fork into a gold star and a fake blue dot. A miss lowers quality | Dragging from spark to spark is the most fun part, so it is longer and harder than the rest |
+| Quality | Hammering is half, heat and pour share the other half | Hammering is the longest part, and connects the dots |
 | Power | The player picks one of the material's 2 powers, sees its shape, and drags single stars until it matches | No fog, and the choice still comes from reading the customer |
 | Finishing a shape | Lines glow when right, and all of them must glow. Stars never lock | Checking exact star positions refused shapes that were clearly right |
-| Heat and pour | Two different games: hold to keep the metal in a drifting zone, then fill a mold up to 3 lines | They were the same timing bar with one key press each |
 | One weapon | The chosen weapon is the mold, then lies behind the sparks, and the last sparks become the stars | The minigames should blend, not feel random |
-| Quality | Hammering is half, heat and pour share the other half | Hammering is the longest part, and connects the dots |
-| Ending | None. Customers keep coming | Agreed |
-| Hammering | About 20 sparks in random spots, speeding up. Some jumps fork into a gold star and a fake blue dot. A miss lowers quality | Following the weapon's outline was less fun, red sparks in the way broke the flow, and a broken ring was too hard to spot |
+| Grid | Used for assembly, after the power puzzle | Tried and liked, so it stays |
 | Sky map | A happy order earns a line. A finished constellation teaches a blueprint | Ties the theme to the customers and gives a goal |
 | Difficulty | More stars out of place each order, then the shape has to be remembered | Easy to learn, then harder |
-| Requests | Some name the weapon, others describe a need. Both only hint at traits | Working it out is part of the fun |
-| Grid | Used for assembly, after the power puzzle | Tried and liked, so it stays |
-| Reward | Money, spent on materials, blueprints and fittings | - |
-| Pace | One customer at a time, no rush | - |
+| Ending | None. Customers keep coming, even after all 3 constellations are finished | We looked at a "you completed the sky" screen and chose to leave it out |
+
+## The project
+
+| Decision | Choice | Why |
+|---|---|---|
+| Deadline | 28 December 2026, 9:00 in the morning, our time | Set by the jam |
+| Scope | Small itch.io demo, 3 constellations | Realistic for 5 people |
+| Look | 2D hand-drawn, 1920 x 1080 | Suits the characters and matches the reference |
 | Platform | Browser and Windows | More people will try it |
+| Order of work | Mechanics first, with placeholder art | The art and music are still being made |
+| GitHub | Mainly for the coders. Artists and music send their files to a coder | Less to learn for everyone else |
+| Who can see it | The GitHub project is public | Chosen when we uploaded it |
+
+## Tried and dropped
+
+| Idea | What happened |
+|---|---|
+| Connecting dots to draw the weapon's mold | Scrapped. The player just picks a blueprint |
+| Uncovering the power by linking stars in fog | Set aside for now in the [vault](../../vault/README.md). It still works and may come back |
+| Checking exact star positions in the power puzzle | It refused shapes that were clearly right. Lines are judged instead |
+| Hammering along the weapon's outline | Less fun than random spots |
+| Red sparks in the way of the next one | They broke the flow. Forks with a fake spark replaced them |
+| A broken ring to mark the fake spark | Too hard to spot. A gold star and a blue dot replaced it |
+| Losing the spark when letting go of the mouse | Not chosen. Letting go is free |
+| The same timing bar for heat and pour | One key press each, so both felt under-used |
 
 ## Technical
 
@@ -35,9 +58,9 @@
 | Supplies | A simple count per item | An inventory with slots would add work and no fun |
 | Tests | Our own small runner | Nothing to install. Consider GUT if we need many more tests |
 
-## Filled in to make it playable, not yet agreed
+## Not decided yet
 
-Check these as a team.
+These were filled in to make the game playable. Nobody has agreed to them, so check them as a team. Move a line up once it is agreed.
 
 - The player draws each sky map line by hand. Each constellation has 5 lines.
 - Four new powers, so each material has two: Magnetic, Reborn, Unseen and Frozen.

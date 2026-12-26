@@ -14,15 +14,39 @@ The split pairs one coder with one artist on each half of the game. It is only a
 
 `core/`, `autoloads/` and `project.godot` belong to both coders. Tell the other one before changing them.
 
-## Sharing work with git
+## Sharing work
+
+### Artists and music
+
+You do not need GitHub or Godot.
+
+1. Check the size, format and file name in the [asset guide](ASSET_GUIDE.md).
+2. Send the finished file to a coder: Coder A for customers, backgrounds and shop sounds, Coder B for weapons, powers and forge sounds.
+3. The coder puts it in the game and shows you how it looks.
+
+Keep your own working files, such as Krita files, somewhere safe.
+
+### Playtester
+
+Ask a coder for the newest version of the game. The [playtesting guide](PLAYTESTING.md) says what to look for.
+
+### Coders
+
+The project is at [github.com/NotNookie/Starforger](https://github.com/NotNookie/Starforger). It is public, so never put passwords or private files in it.
+
+Once:
+
+1. Accept the invite to the project, so you can upload.
+2. Clone it with GitHub Desktop, or with `git clone https://github.com/NotNookie/Starforger.git`.
+3. Open it in **Godot 4.4**, like the [README](../README.md) says.
+
+Every time:
 
 1. Pull before you start.
-2. Make a branch for one task, such as `art/orion-portrait` or `code/pour-step`.
+2. Make a branch for one task, such as `code/pour-step` or `art/orion-portrait`.
 3. Commit small changes with a message that says what changed.
-4. Open a pull request. One other person looks before it is merged into `main`.
+4. Open a pull request. The other coder looks before it is merged into `main`.
 5. `main` must always run.
-
-Artists and music can use [GitHub Desktop](https://desktop.github.com), with no commands needed.
 
 ### Avoiding trouble
 
