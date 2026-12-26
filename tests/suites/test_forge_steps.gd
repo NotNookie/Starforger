@@ -3,88 +3,127 @@ extends TestSuite
 const FRAME: float = 1.0 / 60.0
 
 var _step: ForgeStepData = ForgeStepData.new()
-var _random: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
-func _init() -> void:
-	_random.seed = 11
-	_step.hits = 3
+func test_bellows_wait_and_do_not_score_the_start_press() -> void:
+	var heat := HeatBalance.new(_step)
+	heat.advance(10.0)
+	check_equal(heat.elapsed, 0.0, "idle")
+	heat.tap()
+	check_equal(heat.scores.size(), 0, "lead-in")
+	heat.advance(6.1)
+	check(heat.is_finished(), "all misses must advance")
+	check_equal(heat.score(), 0.0, "all missed")
 
 
-## Keeps heating while below the zone, like a careful player.
-func _play_heat(heat: HeatBalance) -> void:
-	for i in 60 * 30:
-		if heat.is_finished():
-			return
-		heat.advance(FRAME, heat.temperature + heat._change * 0.15 < heat.zone_center)
+func test_bellows_windows_and_duplicates() -> void:
+	var heat := HeatBalance.new(_step)
+	heat.tap()
+	var offsets := [-0.1, 0.2, -0.299, 0.29]
+	for i in 4:
+		heat.advance(heat.meeting(i) + offsets[i] - heat.elapsed)
+		heat.tap()
+		heat.tap()
+	heat.advance(0.1)
+	check_equal(heat.scores, [1.0, 0.75, 0.4, 0.4] as Array[float], "edge grades")
+	check(heat.is_finished(), "late final tap")
 
 
-func test_heat_waits_until_the_metal_is_hot_enough() -> void:
-	var heat := HeatBalance.new(_step, _random)
-	for i in 600:
-		heat.advance(FRAME, false)
-	check_equal(heat.time_left, _step.heat_seconds, "time left before starting")
+func test_early_attempt_spends_only_one_pair() -> void:
+	var heat := HeatBalance.new(_step)
+	heat.tap()
+	heat.tap()
+	heat.advance(heat.meeting(0))
+	heat.tap()
+	heat.advance(heat.interval)
+	heat.tap()
+	check_equal(heat.scores, [0.0, 1.0] as Array[float], "early and perfect")
 
 
-func test_careful_heating_is_perfect() -> void:
-	for i in 20:
-		var heat := HeatBalance.new(_step, _random)
-		_play_heat(heat)
-		check(heat.is_finished(), "did not finish")
-		check_equal(heat.score(), 1.0, "score")
+func test_grooves_fit_each_mask() -> void:
+	for bp in GameSession.library.blueprints:
+		var image := bp.mold_shape.get_image()
+		check(bp.groove.size() >= 2 and bp.cooling_seconds > 0, str(bp.id))
+		var last := 0.0
+		for star in bp.cavities:
+			check(star > last and star < 1.0 and star != bp.inlet, str(bp.id))
+			last = star
+		for i in range(1, bp.groove.size()):
+			check(bp.groove[i] != bp.groove[i - 1], "zero length")
+			for j in 21:
+				var point := bp.groove[i - 1].lerp(bp.groove[i], j / 20.0)
+				var pixel := Vector2i(point * Vector2(image.get_size()))
+				check(image.get_pixelv(pixel).a > 0.5, "%s off mask %s" % [bp.id, point])
 
 
-func test_only_holding_the_button_is_bad() -> void:
-	var heat := HeatBalance.new(_step, _random)
-	for i in 60 * 30:
-		heat.advance(FRAME, true)
-	check(heat.is_finished(), "did not finish")
-	check(heat.score() < 0.7, "holding scored %f" % heat.score())
+func test_perfect_from_both_sides() -> void:
+	for bp in GameSession.library.blueprints:
+		for first: int in [-1, 1]:
+			var pour := MoldPour.new(_step, bp)
+			var direction := first
+			for frame in 600:
+				if pour.is_finished():
+					break
+				if pour.scores.count(0.0) == 2:
+					direction = -first
+				var steer := direction if pour.velocity * direction < 0.24 else 0
+				pour.advance(FRAME, steer)
+			check(pour.is_finished() and pour.time_left > 0.0, "early finish")
+			check_equal(pour.score(), 1.0, str(bp.id))
 
 
-func test_pouring_to_the_lines_is_perfect() -> void:
-	var pour := MoldPour.new(_step, _random)
-	for i in 3:
-		while pour.level < pour.lines[i]:
-			pour.advance(FRAME, true)
-		pour.advance(FRAME, false)
-	check(pour.is_finished(), "not finished")
-	check_equal(pour.score(), 1.0, "score")
+func test_timeout_and_return_pass() -> void:
+	var pour := MoldPour.new(_step, GameSession.library.blueprints[0])
+	pour.advance(20.0, 0)
+	check_equal(pour.time_left, 8.0, "idle")
+	pour.advance(2.0, 1)
+	check_equal(pour.scores, [0.0, 0.0, 0.4, 0.4] as Array[float], "fast crossing")
+	pour.advance(0.4, -1)
+	pour.advance(8.0, 0)
+	check(pour.is_finished(), "timeout")
+	check_equal(pour.scores[3], 0.4, "return cannot rescore")
+	check_equal(pour.scores[0], 0.0, "unreached")
 
 
-func test_lines_go_up_to_the_top_of_the_mold() -> void:
-	for i in 50:
-		var pour := MoldPour.new(_step, _random)
-		check(pour.lines[0] > MoldPour.SPILL, "first line is too low")
-		check(pour.lines[1] - pour.lines[0] > MoldPour.SPILL * 2.0, "lines are too close")
-		check(pour.lines[2] - pour.lines[1] > MoldPour.SPILL * 2.0, "lines are too close")
-		check_equal(pour.lines[2], 1.0, "last line")
+func test_braking_and_neutral() -> void:
+	var pour := MoldPour.new(_step, GameSession.library.blueprints[0])
+	pour.advance(0.2, -1)
+	var previous := pour.velocity
+	pour.advance(0.05, 0)
+	check(pour.velocity > previous and pour.velocity < 0, "coasting")
+	pour.advance(0.2, 1)
+	check(pour.velocity > 0, "counter-steer")
 
 
-func test_metal_pours_faster_after_each_line() -> void:
-	var pour := MoldPour.new(_step, _random)
-	check_equal(pour.speed(), _step.pour_speed, "first speed")
-	pour.scores.append_array([1.0, 1.0] as Array[float])
-	check_equal(pour.speed(), _step.pour_speed_at_end, "last speed")
+func test_revisit_keeps_first_grade_and_emits_once() -> void:
+	var pour := MoldPour.new(_step, GameSession.library.blueprints[0])
+	var hits: Array[int] = []
+	pour.filled.connect(func(index: int, _grade: float) -> void: hits.append(index))
+	for frame in 90:
+		pour.advance(FRAME, 1 if pour.velocity < 0.22 else 0)
+	check_equal(hits, [2] as Array[int], "one slow crossing")
+	pour.advance(0.8, -1)
+	check_equal(hits, [2] as Array[int], "no second strike")
+	check_equal(pour.scores[2], 1.0, "fast return kept first score")
 
 
-func test_a_spill_is_a_miss_and_stops_the_pour() -> void:
-	var pour := MoldPour.new(_step, _random)
-	for i in 600:
-		pour.advance(FRAME, true)
-	check_equal(pour.scores, [0.0] as Array[float], "scores while still holding")
-	var level := pour.level
-	pour.advance(FRAME, false)
-	check_equal(pour.scores.size(), 1, "letting go counted as a pour")
-	pour.advance(FRAME, true)
-	check(pour.level > level, "cannot pour after letting go")
-
-
-func test_a_quick_tap_does_not_waste_a_line() -> void:
-	var pour := MoldPour.new(_step, _random)
-	pour.advance(FRAME, true)
-	pour.advance(FRAME, false)
-	check_equal(pour.scores.size(), 0, "finished lines")
+func test_mouse_bellows_and_focus() -> void:
+	var board := HeatBoard.new()
+	add_child(board)
+	board.start(_step, Color.WHITE)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	board._gui_input(click)
+	board._process(0.5)
+	board.notification(NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	board._process(2.0)
+	check_equal(board.heat.elapsed, 0.5, "clock paused")
+	board._gui_input(click)
+	check_equal(board.heat.scores.size(), 0, "resume did not spend a beat")
+	board._process(0.7)
+	board._gui_input(click)
+	check_equal(board.heat.scores, [1.0] as Array[float], "mouse scored")
 
 
 func test_accuracy() -> void:
@@ -101,16 +140,38 @@ func test_hammering_is_half_of_the_quality() -> void:
 	check_equal(ForgeScoring.quality(steps, scores), 0.5, "quality with only good hammering")
 
 
-func test_a_key_held_since_the_last_step_does_not_pour() -> void:
+func test_input_and_focus() -> void:
 	var board := PourBoard.new()
 	add_child(board)
-	board.start(_step, null)
+	board.size = Vector2(1200, 480)
+	board.start(_step, GameSession.library.blueprints[0], Color.WHITE)
 	var event := InputEventKey.new()
 	event.physical_keycode = KEY_SPACE
 	event.pressed = true
+	board._unhandled_key_input(event)
+	check_equal(board.direction(), 0, "space cannot pour")
+	event.physical_keycode = KEY_D
 	event.echo = true
 	board._unhandled_key_input(event)
-	check(not board.is_holding, "a repeated key started pouring")
+	check_equal(board.direction(), 0, "held key")
 	event.echo = false
 	board._unhandled_key_input(event)
-	check(board.is_holding, "a fresh press did not pour")
+	check_equal(board.direction(), 1, "fresh right")
+	board._process(0.1)
+	event.physical_keycode = KEY_LEFT
+	board._unhandled_key_input(event)
+	check_equal(board.direction(), 0, "opposing keys")
+	var before := board.pour.time_left
+	board.notification(NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	board._process(2.0)
+	check_equal(board.pour.time_left, before, "focus loss")
+	var mouse := InputEventMouseButton.new()
+	mouse.button_index = MOUSE_BUTTON_LEFT
+	mouse.pressed = true
+	mouse.position = Vector2(30, 50)
+	board._gui_input(mouse)
+	check(not board.paused and board.direction() == -1, "resume left")
+	mouse.position = Vector2(1500, 50)
+	mouse.pressed = false
+	board._gui_input(mouse)
+	check_equal(board.direction(), 0, "outside release")

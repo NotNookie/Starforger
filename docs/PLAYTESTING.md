@@ -2,7 +2,7 @@
 
 ## Every build
 
-Play at least 6 orders, in the browser and on Windows.
+Play one order per mold in the browser and again on Windows. Include the trident and whip.
 
 - [ ] The game starts, and sound plays after the first click
 - [ ] Dragging a star takes its lines along, and it stays where it is dropped
@@ -16,7 +16,10 @@ Play at least 6 orders, in the browser and on Windows.
 - [ ] Buying takes the right amount of money, and items show up when crafting
 - [ ] Parts place, turn with R, and come off with right-click
 - [ ] The assembly screen says what is missing
-- [ ] Heat and pour work with both the mouse and Space
+- [ ] Click and Space both start the bellows. Tap on each meeting with sound off. Check early, late and missed taps.
+- [ ] Try A/D, arrows and mouse steering. Release to coast, reverse to brake and release the mouse outside the board.
+- [ ] Check that losing focus pauses the forge until fresh input.
+- [ ] Waiting costs no cooling time. Returning to a filled star never changes its grade. Early completion and timeout both reach hammering.
 - [ ] Still holding Space when heat ends does not start the pour
 - [ ] The mold has the shape of the weapon that was picked, for every weapon
 - [ ] The last sparks fly to the stars. Choosing a power very quickly also works

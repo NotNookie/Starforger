@@ -43,7 +43,8 @@ Create it in `data/materials/`, set its `sky` and `price`, and add it to `materi
 
 1. Create its head in `data/parts/`. Set `kind` to Head and fill in `cells`.
 2. Create the blueprint in `data/blueprints/`, then set `head`, `mold_shape` and `price`. A price of 0 means the player owns it from the start. For a weapon that a constellation teaches, turn on `is_reward`.
-3. Add the blueprint to `blueprints` in the content library. The head does not go in any list.
+3. Set `groove` to a continuous list of points inside the white mask, using coordinates from 0 to 1. Order the points from the left control to the right. Set `cavities` to increasing distances along the path, each between 0 and 1. Keep the inlet between stars. Test braking from both ends.
+4. Add the blueprint to `blueprints` in the content library. The head does not go in any list.
 
 ## A new fitting
 
@@ -55,8 +56,8 @@ Create it in `data/materials/`, set its `sky` and `price`, and add it to `materi
 
 | What | Where |
 |---|---|
-| Heat | `data/forge_steps/heat.tres`. Raise `zone_speed` or lower `zone_half_width` to make it harder. `heat_seconds` is how long it lasts |
-| Pour | `data/forge_steps/pour.tres`. `hits` is the number of lines. Raise the two speeds or lower `line_half_width` to make it harder |
+| Heat | `data/forge_steps/heat.tres`. Set `pairs` and the perfect, good and rough timing windows in `tap_windows` (seconds). `heat_seconds` is how long it lasts |
+| Pour | `data/forge_steps/pour.tres`. Tune `acceleration`, `top_speed` and `friction` in groove lengths and seconds. Set `cooling_seconds` on each blueprint |
 | How much each step counts | `quality_share` in `data/forge_steps/`. Hammer has 2, heat and pour have 1 each, so hammering is half |
 | Hammering | `data/forge_steps/hammer.tres`. `hits` is the number of sparks, `spark_seconds` and `spark_seconds_at_end` are how long the first and last one stay, and `fork_every` is how often a fake one shows up too |
 | Stars out of place, and when the shape is hidden | `FIRST_SCRAMBLED_STARS` and `HIDE_SHAPE_AFTER_ORDERS` in `autoloads/game_session.gd` |

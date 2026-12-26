@@ -3,8 +3,8 @@ extends Resource
 ## One step at the forge, such as heating the metal.
 
 enum Kind {
-	HEAT, ## Hold and let go to keep the metal at the right heat.
-	POUR, ## Fill the mold and let go at each line.
+	HEAT, ## Tap as each pair meets.
+	POUR, ## Tilt to steer the metal.
 	SPARKS, ## Link sparks before they fade.
 }
 
@@ -14,22 +14,20 @@ enum Kind {
 @export var kind: Kind = Kind.HEAT
 ## How much this step counts towards the quality, compared with the others.
 @export_range(0.0, 10.0, 0.5) var quality_share: float = 1.0
-## How many sparks to link, or lines to pour to.
+## How many sparks to link.
 @export_range(1, 40) var hits: int = 1
 
 @export_group("Heat")
 @export_range(1.0, 30.0, 0.5) var heat_seconds: float = 6.0
-@export_range(0.02, 0.4, 0.01) var zone_half_width: float = 0.12
-## How far the zone drifts each second.
-@export_range(0.0, 1.0, 0.01) var zone_speed: float = 0.16
+@export_range(1, 8) var pairs: int = 4
+## Absolute timing error in seconds for perfect, good and rough taps.
+@export var tap_windows: Vector3 = Vector3(0.1, 0.2, 0.3)
 
 @export_group("Pour")
-## How much of the mold fills each second, on the way to the first line.
-@export_range(0.05, 2.0, 0.05) var pour_speed: float = 0.25
-## The same for the last line. The ones between speed up evenly.
-@export_range(0.05, 2.0, 0.05) var pour_speed_at_end: float = 0.5
-## How close to a line still counts as perfect.
-@export_range(0.005, 0.2, 0.005) var line_half_width: float = 0.02
+## Measured in groove lengths and seconds.
+@export_range(0.1, 6.0) var acceleration: float = 1.5
+@export_range(0.1, 2.0) var top_speed: float = 0.9
+@export_range(0.1, 2.0) var friction: float = 0.55
 
 @export_group("Sparks")
 ## How long the first spark lasts.

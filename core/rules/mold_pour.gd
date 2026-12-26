@@ -1,69 +1,63 @@
 class_name MoldPour
 extends RefCounted
-## Rules for pouring: hold to fill the mold, and let go at each line on the way up.
-## The metal pours faster after every line. Going far past a line spills.
+## Simulate distance along the groove, independent of the weapon's silhouette.
 
-## How far a line can move from its usual height, so every pour is a bit different.
-const LINE_SHIFT: float = 0.05
-## This far past a line, the pour stops by itself and counts as a miss.
-const SPILL: float = 0.1
-## Letting go after this little was probably a slip, so the player may carry on.
-const SLIP: float = 0.03
+signal filled(index: int, grade: float)
 
-## 0.0 is an empty mold and 1.0 a full one. It can go a bit higher in a spill.
-var level: float = 0.0
-## From low to high. The last one is always the top of the mold.
-var lines: Array[float] = []
-## One score for each finished line.
+const STEP: float = 1.0 / 120.0
+
+var layout: BlueprintData
+var step: ForgeStepData
+var distance: float
+var velocity: float = 0.0
+var time_left: float
+var started: bool = false
 var scores: Array[float] = []
-
-var _step: ForgeStepData
-## The level when this pour began.
-var _start_level: float = 0.0
-## True after a spill, until the player lets go.
-var _must_let_go: bool = false
+var _pending: float = 0.0
 
 
-func _init(step: ForgeStepData, random: RandomNumberGenerator) -> void:
-	_step = step
-	for i in range(1, step.hits):
-		lines.append(float(i) / step.hits + random.randf_range(-LINE_SHIFT, LINE_SHIFT))
-	lines.append(1.0)
+func _init(settings: ForgeStepData, blueprint: BlueprintData) -> void:
+	step = settings
+	layout = blueprint
+	distance = layout.inlet
+	time_left = layout.cooling_seconds
+	scores.resize(layout.cavities.size())
+	scores.fill(0.0)
 
 
-func advance(delta: float, is_pouring: bool) -> void:
-	if is_finished():
+func advance(delta: float, direction: int) -> void:
+	if is_finished() or (not started and direction == 0):
 		return
-	if not is_pouring:
-		_must_let_go = false
-		if level - _start_level > SLIP:
-			_finish_line()
-	elif not _must_let_go:
-		level += speed() * delta
-		if level >= current_line() + SPILL:
-			level = current_line() + SPILL
-			_must_let_go = true
-			_finish_line()
+	started = true
+	_pending += delta
+	while not is_finished() and _pending + 0.0000001 >= minf(STEP, time_left):
+		var dt := minf(STEP, time_left)
+		_pending -= dt
+		time_left = maxf(0.0, time_left - dt)
+		if time_left < 0.000001:
+			time_left = 0.0
+		_move(dt, direction)
 
 
-func current_line() -> float:
-	return lines[mini(scores.size(), lines.size() - 1)]
-
-
-## How much of the mold fills each second.
-func speed() -> float:
-	var progress := float(scores.size()) / maxi(_step.hits - 1, 1)
-	return lerpf(_step.pour_speed, _step.pour_speed_at_end, minf(progress, 1.0))
+func _move(dt: float, direction: int) -> void:
+	var rate := step.friction if direction == 0 else step.acceleration
+	velocity = move_toward(velocity, direction * step.top_speed, rate * dt)
+	var previous := distance
+	distance = clampf(distance + velocity * dt, 0.0, 1.0)
+	for i in scores.size():
+		var star := layout.cavities[i]
+		if scores[i] > 0.0 or star < minf(previous, distance) or star > maxf(previous, distance):
+			continue
+		var speed := absf(velocity) / step.top_speed
+		scores[i] = 1.0 if speed <= 1.0 / 3.0 else (0.75 if speed <= 2.0 / 3.0 else 0.4)
+		filled.emit(i, scores[i])
+	if distance == 0.0 or distance == 1.0:
+		velocity = 0.0
 
 
 func is_finished() -> bool:
-	return scores.size() >= lines.size()
+	return time_left <= 0.0 or not scores.has(0.0)
 
 
 func score() -> float:
 	return ForgeScoring.average(scores)
-
-
-func _finish_line() -> void:
-	scores.append(ForgeScoring.accuracy(level - current_line(), _step.line_half_width))
-	_start_level = level

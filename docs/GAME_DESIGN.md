@@ -15,7 +15,7 @@ The jam's theme is **constellation**, and every game must include **connecting t
 | 1. Customer | Listens to the request | What the weapon should be and do |
 | 2. Supplies (optional) | Buys blueprints, materials and fittings | What can be made |
 | 3. Blueprint | Picks a weapon, and so its mold | The weapon type |
-| 4. Forge | Picks a material, keeps it at the right heat, fills the mold, then **links sparks** to hammer | The material sets which powers are possible. Skill sets the quality |
+| 4. Forge | Picks a material, times the bellows, tilts the mold, then **links sparks** to hammer | The material sets which powers are possible. Skill sets the quality |
 | 5. Power | Chooses one of the material's powers, then **rearranges its constellation** | The power |
 | 6. Assembly | Joins the head, a handle and fittings on a grid | Fittings add extra traits |
 | 7. Handover | Watches the reaction and gets paid | Money. A happy customer also gives a line for the sky map |
@@ -36,10 +36,10 @@ The older version, drawing the shape in fog, is in the [vault](../vault/README.m
 
 ## Heating and pouring
 
-Both are played by holding and letting go, with the mouse or Space.
+The forge connects stars through heat and flowing metal. Each stage continues after mistakes.
 
-- **Heat:** holding warms the metal and letting go cools it. The player keeps it inside a gold zone that drifts up and down for 6 seconds. The clock only starts once the metal first reaches the zone.
-- **Pour:** the mold has the shape of the chosen weapon and 3 lines, the last one at the top. The player holds to pour and lets go at each line. The metal pours faster after every line. Going far past a line spills, which counts as a miss. A very short tap does nothing.
+- **Celestial Bellows.** Click or press Space to start. Tap once when each pair of lights meets at the ore. Four pairs cross in six seconds. A missed pair leaves a gap. The ore melts after the last pair.
+- **Gravity Casting.** Hold A/D, the arrow keys or either side of the mold to tilt toward the corresponding end. Release to coast and reverse to brake. The first tilt starts eight seconds of cooling. Each star scores on first contact. Fill every star or let the timer expire to move on.
 
 ## One weapon, all the way
 
@@ -71,7 +71,7 @@ The steps should feel like making one thing, not like separate games:
 
 **Assembly.** A weapon needs its head, at least one handle, and every part touching. It can hold 2 fittings, each a different one.
 
-**Quality.** Hammering is half. Heat and pour are a quarter each. Heat is the share of time spent in the gold zone, and 90% is already perfect. Pour is how close the metal stops to each line. For the hammer, it is the share of sparks linked in time, and each fake spark touched cancels one.
+**Quality.** Hammering is half. Heat and pour are a quarter each. Heat averages the timing grades of all pairs. Pour averages the speed grades at all stars. Slower arrivals score higher. Untouched stars and missed pairs earn zero. For the hammer, it is the share of sparks linked in time, and each fake spark touched cancels one.
 
 **Pay.** Half the score is the right power and traits, and half is quality. The customer pays that share of their full price. The wrong weapon earns a quarter of what it would have.
 

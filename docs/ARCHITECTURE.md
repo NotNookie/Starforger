@@ -45,8 +45,8 @@ Screens never open other screens. You can rebuild one completely, as long as it 
 | `PowerShape` | Which stars and lines make up this one power? |
 | `ShapePuzzle` | Which stars start in the wrong place? Which lines are right? |
 | `AssemblyGrid` | Does this part fit? Is the weapon finished, and if not, why? |
-| `HeatBalance` | How hot is the metal, where is the zone, and how long was it inside? |
-| `MoldPour` | How full is the mold, and how close did the metal stop to each line? |
+| `HeatBalance` | When do pulses meet, and how close was each tap? |
+| `MoldPour` | Where is the pool along the groove, how fast did it reach each star, and how much cooling time remains? |
 | `ForgeScoring` | How good was this, and how much does each step count? |
 | `SparkTrail` | Was the spark linked in time? Was a fake one touched? Where is the next one? |
 | `ForgedWeapon` | Which power, traits and quality does the finished weapon have? |
@@ -99,6 +99,10 @@ Saves from the first prototype (version 1) are ignored, because that game had no
 - **Do not `preload` a resource that contains typed lists into a `const`.** Godot mistypes its items and scripts stop compiling. Use a typed `var`, as `GameSession.library` does.
 - **Do not default an exported packed array to `[]`.** Write `PackedVector2Array()`. With `[]`, the contents vanish in exported games, although the game looks fine in the editor. A test checks this.
 - **Do not run two exports at once on the same computer.** They share a temporary file and damage each other.
+
+## Forge controls
+
+HeatBoard draws from the same clock that HeatBalance uses for timing. PourBoard maps normalized distance to a Curve2D built from the blueprint groove. MoldPour steps at 120 Hz, scoring crossings in either direction. Both boards send one finished score. HoldBoard clears input on focus loss. Resume with a fresh press.
 
 ## Tests
 

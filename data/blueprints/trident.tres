@@ -13,3 +13,4 @@ price = 0
 is_reward = true
 mold_shape = ExtResource("3")
 head = ExtResource("1")
+groove = PackedVector2Array(0.195, 0.16, 0.195, 0.43, 0.21, 0.51, 0.25, 0.57, 0.31, 0.61, 0.39, 0.625, 0.61, 0.625, 0.69, 0.61, 0.75, 0.57, 0.79, 0.51, 0.805, 0.43, 0.805, 0.16)

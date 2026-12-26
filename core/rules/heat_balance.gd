@@ -1,67 +1,54 @@
 class_name HeatBalance
 extends RefCounted
-## Rules for heating: hold to heat, let go to cool, and keep the metal inside a drifting zone.
-## Temperatures go from 0.0 (cold) to 1.0 (melting).
+## The opening tap starts the clock. Each following beat accepts one attempt.
 
-const HEATING: float = 0.5
-const COOLING: float = 0.42
-## How quickly the metal reacts to the fire. Lower feels heavier.
-const RESPONSE: float = 3.0
-const LOWEST_ZONE: float = 0.35
-const HIGHEST_ZONE: float = 0.82
-## Being in the zone this much of the time is already perfect.
-const PERFECT_SHARE: float = 0.9
-
-var temperature: float = 0.0
-var zone_center: float = 0.55
-var time_left: float
-## The clock waits until the metal is hot enough for the first time.
-var has_started: bool = false
-
-var _step: ForgeStepData
-var _random: RandomNumberGenerator
-var _change: float = 0.0
-var _zone_goal: float
-var _time_in_zone: float = 0.0
+var step: ForgeStepData
+var elapsed: float = 0.0
+var started: bool = false
+var scores: Array[float] = []
+var interval: float
+var window: float
 
 
-func _init(step: ForgeStepData, random: RandomNumberGenerator) -> void:
-	_step = step
-	_random = random
-	time_left = step.heat_seconds
-	_pick_zone_goal()
+func _init(settings: ForgeStepData) -> void:
+	step = settings
+	interval = step.heat_seconds / step.pairs
+	window = minf(step.tap_windows.z, interval * 0.4)
 
 
-func advance(delta: float, is_heating: bool) -> void:
-	if is_finished():
+func meeting(index: int) -> float:
+	return (index + 1) * interval - window
+
+
+func tap() -> void:
+	if not started:
+		started = true
 		return
-	_change = move_toward(_change, HEATING if is_heating else -COOLING, RESPONSE * delta)
-	temperature += _change * delta
-	if temperature <= 0.0 or temperature >= 1.0:
-		temperature = clampf(temperature, 0.0, 1.0)
-		_change = 0.0
-	has_started = has_started or is_in_zone()
-	if not has_started:
+	var index := scores.size()
+	if index >= step.pairs or elapsed < index * interval:
 		return
-	time_left = maxf(time_left - delta, 0.0)
-	if is_in_zone():
-		_time_in_zone += delta
-	zone_center = move_toward(zone_center, _zone_goal, _step.zone_speed * delta)
-	if is_equal_approx(zone_center, _zone_goal):
-		_pick_zone_goal()
+	var error := absf(elapsed - meeting(index))
+	if error <= step.tap_windows.x + 0.000001:
+		scores.append(1.0)
+	elif error <= step.tap_windows.y + 0.000001:
+		scores.append(0.75)
+	elif error <= window + 0.000001:
+		scores.append(0.4)
+	else:
+		scores.append(0.0)
 
 
-func is_in_zone() -> bool:
-	return absf(temperature - zone_center) <= _step.zone_half_width
+func advance(delta: float) -> void:
+	if not started or is_finished():
+		return
+	elapsed = minf(step.heat_seconds, elapsed + delta)
+	while scores.size() < step.pairs and elapsed >= (scores.size() + 1) * interval:
+		scores.append(0.0)
 
 
 func is_finished() -> bool:
-	return time_left <= 0.0
+	return elapsed >= step.heat_seconds
 
 
 func score() -> float:
-	return clampf(_time_in_zone / (_step.heat_seconds * PERFECT_SHARE), 0.0, 1.0)
-
-
-func _pick_zone_goal() -> void:
-	_zone_goal = _random.randf_range(LOWEST_ZONE, HIGHEST_ZONE)
+	return ForgeScoring.average(scores)

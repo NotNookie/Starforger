@@ -135,7 +135,7 @@ func _fill_order(blueprint: BlueprintData) -> bool:
 	var frames := 0
 	while GameSession.stage == GameSession.Stage.FORGE and frames < MAX_FORGE_FRAMES:
 		frames += 1
-		_hold_and_let_go()
+		_play_forge()
 		var sparks: SparkBoard = _find("SparkBoard")
 		if sparks.is_visible_in_tree() and not sparks.trail.is_finished():
 			_follow_sparks(sparks)
@@ -270,16 +270,22 @@ func _mouse_move(control: Control, local_position: Vector2) -> void:
 	get_viewport().push_input(event, true)
 
 
-## Plays the heat and pour boards with Space.
-func _hold_and_let_go() -> void:
+func _play_forge() -> void:
 	var heat_board: HeatBoard = _find("HeatBoard")
 	var pour_board: PourBoard = _find("PourBoard")
 	if heat_board.is_visible_in_tree():
 		var heat := heat_board.heat
-		_set_key(KEY_SPACE, heat.temperature + heat._change * 0.15 < heat.zone_center)
-	elif pour_board.is_visible_in_tree() and not pour_board.pour.is_finished():
+		var i := heat.scores.size()
+		if not heat.started or (i < heat.step.pairs and heat.elapsed >= heat.meeting(i)):
+			_set_key(KEY_SPACE, true)
+			_set_key(KEY_SPACE, false)
+	elif pour_board.is_visible_in_tree():
 		var pour := pour_board.pour
-		_set_key(KEY_SPACE, pour.level < pour.current_line())
+		var direction := -1 if pour.scores[0] == 0.0 else 1
+		var steer := direction if not pour.is_finished() and pour.velocity * direction < 0.24 else 0
+		if steer != pour_board.direction():
+			_set_key(KEY_LEFT, steer == -1)
+			_set_key(KEY_RIGHT, steer == 1)
 
 
 func _set_key(key: Key, is_pressed: bool) -> void:

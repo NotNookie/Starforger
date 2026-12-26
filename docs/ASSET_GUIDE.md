@@ -51,7 +51,7 @@ One for each weapon: the outline of its **forged part** (the axe head, not the h
 
 - **Plain white, with no shading or outline.** The game colours it: glowing hot, then the colour of the material.
 - Square, and the shape must touch the **top and bottom edges**, because the metal fills it from edge to edge.
-- Thick enough to see the metal rise. Very thin parts are hard to read.
+- Leave room for the glowing groove. Stars and trails are drawn by the game. Check the blueprint groove against the new silhouette after each swap.
 - Make it match the drawing of the weapon part, so it looks like the same thing.
 
 Placeholders are in `assets/art/molds/`. Put yours beside them, open the weapon in `data/blueprints/`, and drag it onto `mold_shape`.
@@ -100,7 +100,7 @@ Sound works now, with no code needed:
 | `star_linked` | A line is drawn on the sky map |
 | `star_fizzled` | A wrong link |
 | `picture_revealed` | A constellation is right and its picture appears |
-| `forge_struck` | Each linked spark, and each line poured to. Up to 20 in a row, so keep it short |
+| `forge_struck` | Each linked spark, and each newly filled casting star. Up to 20 in a row, so keep it short |
 | `fake_spark_touched` | The player goes for a fake spark |
 | `constellation_finished` | A constellation on the sky map is complete |
 | `part_placed` | A part lands on the grid |

@@ -15,3 +15,11 @@ extends Resource
 @export var mold_shape: Texture2D
 ## The part that comes out of the forge, ready for assembly.
 @export var head: PartData
+
+@export_group("Gravity Casting")
+## Texture coordinates in [0,1], ordered from the left control to the right.
+@export var groove: PackedVector2Array
+## Distances are fractions of the full length along the groove.
+@export var cavities: Array[float] = [0.1, 0.3, 0.7, 0.9]
+@export_range(0.0, 1.0) var inlet: float = 0.5
+@export_range(1.0, 30.0, 0.5) var cooling_seconds: float = 8.0

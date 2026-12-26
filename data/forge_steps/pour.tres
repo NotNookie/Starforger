@@ -5,17 +5,17 @@
 [resource]
 script = ExtResource("1_py0rn")
 id = &"pour"
-display_name = "Pour"
-instruction = "Hold the mouse button or Space to pour. Let go at each line."
+display_name = "Gravity Casting"
+instruction = "Tilt with A/D, arrows or either side of the mold. Reverse to slow down at each star."
 kind = 1
 quality_share = 1.0
-hits = 3
+hits = 1
 heat_seconds = 6.0
-zone_half_width = 0.12
-zone_speed = 0.16
-pour_speed = 0.25
-pour_speed_at_end = 0.5
-line_half_width = 0.02
+pairs = 4
+tap_windows = Vector3(0.1, 0.2, 0.3)
+acceleration = 1.5
+top_speed = 0.9
+friction = 0.55
 spark_seconds = 1.4
 spark_seconds_at_end = 0.8
 first_fork = 4

@@ -18,7 +18,8 @@ var _step_scores: Array[float] = []
 
 func _ready() -> void:
 	_heat_board.finished.connect(_finish_step)
-	_pour_board.line_poured.connect(_on_line_poured)
+	_heat_board.feedback.connect(_result_label.set_text)
+	_pour_board.star_filled.connect(_on_star_filled)
 	_pour_board.finished.connect(_finish_step)
 	_spark_board.changed.connect(_on_sparks_changed)
 	_spark_board.spark_linked.connect(EventBus.forge_struck.emit.bind(1.0))
@@ -52,11 +53,11 @@ func _begin_step() -> void:
 	_spark_board.visible = step.kind == ForgeStepData.Kind.SPARKS
 	match step.kind:
 		ForgeStepData.Kind.HEAT:
-			_result_label.text = "Take your time. The clock starts when you reach the gold zone."
+			_result_label.text = "Click or press Space to start."
 			_heat_board.start(step, _material.color)
 		ForgeStepData.Kind.POUR:
-			_result_label.text = "There are %d lines. The metal pours faster after each one." % step.hits
-			_pour_board.start(step, GameSession.blueprint.mold_shape)
+			_result_label.text = "The first tilt starts cooling."
+			_pour_board.start(step, GameSession.blueprint, _material.color)
 		ForgeStepData.Kind.SPARKS:
 			_result_label.text = "Take your time. It starts when you touch the first spark."
 			_spark_board.start(step, GameSession.blueprint.mold_shape, _material.color)
@@ -72,7 +73,7 @@ func _finish_step(score: float) -> void:
 		_begin_step()
 
 
-func _on_line_poured(score: float) -> void:
+func _on_star_filled(score: float) -> void:
 	_result_label.text = _describe(score)
 	EventBus.forge_struck.emit(score)
 

@@ -1,37 +1,66 @@
 class_name HoldBoard
 extends Control
-## A forge board that is played by holding and letting go, with the mouse or Space.
+## Shared forge presentation, focus and step transitions.
 
 signal finished(score: float)
 
 const FINISH_PAUSE: float = 0.8
+const GOLD := Color("ffda82")
+const FIRE := Color("ff8744")
+const STEEL := Color("7992bd")
+const INK := Color("10162d")
 
-var is_holding: bool = false
+var paused: bool = false
+var finishing: bool = false
+var remaining: float = 0.0
 
 
 func _ready() -> void:
 	set_process(false)
 
 
+func _begin() -> void:
+	paused = false
+	finishing = false
+	_clear_input()
+	set_process(true)
+	queue_redraw()
+
+
+func _clear_input() -> void:
+	pass
+
+
 func _notification(what: int) -> void:
-	# The key or button may be let go while another window is in front.
-	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
-		is_holding = false
-
-
-func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		is_holding = event.pressed
-
-
-func _unhandled_key_input(event: InputEvent) -> void:
-	# A held key keeps repeating. Ignoring that stops it from carrying over into the next step.
-	if is_visible_in_tree() and event.is_action(&"forge_strike") and not event.is_echo():
-		is_holding = event.is_pressed()
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT or (
+		what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree()
+	):
+		_clear_input()
+		paused = true
+		queue_redraw()
 
 
 func _finish(score: float) -> void:
-	set_process(false)
+	finishing = true
+	remaining = FINISH_PAUSE
+	_clear_input()
 	queue_redraw()
-	# A tween stops by itself if this screen is removed, unlike a scene tree timer.
 	create_tween().tween_callback(finished.emit.bind(score)).set_delay(FINISH_PAUSE)
+
+
+func _star(at: Vector2, radius: float, color: Color) -> void:
+	var points := PackedVector2Array()
+	for i in 8:
+		points.append(at + Vector2.UP.rotated(i * PI / 4) * radius * (1.0 if i % 2 == 0 else 0.38))
+	draw_circle(at, radius * 1.2, INK)
+	draw_colored_polygon(points, color)
+
+
+func _label(at: Vector2, message: String, color: Color = GOLD, pixels: int = 24) -> void:
+	draw_string(get_theme_default_font(), at - Vector2(150, 0), message,
+		HORIZONTAL_ALIGNMENT_CENTER, 300, pixels, color)
+
+
+func _glow(at: Vector2, radius: float, color: Color) -> void:
+	for i in range(6, 0, -1):
+		draw_circle(at, radius * i / 6.0, Color(color, 0.09))

@@ -1,86 +1,146 @@
 class_name PourBoard
 extends HoldBoard
-## A mold in the shape of the chosen weapon, filled with molten metal.
 
-signal line_poured(score: float)
+signal star_filled(score: float)
 
-const STONE_COLOR: Color = Color(0.129, 0.157, 0.302)
-const HOLLOW_COLOR: Color = Color(0.05, 0.06, 0.13)
-const METAL_COLOR: Color = Color(1.0, 0.6, 0.25)
-const LINE_COLOR: Color = Color(1.0, 0.95, 0.75)
-const BAND_COLOR: Color = Color(1.0, 0.847, 0.478)
-const OTHER_LINE_ALPHA: float = 0.25
-const MOLD_RECT: Rect2 = Rect2(410, 84, 380, 380)
-const STONE_EDGE: float = 16.0
-const STREAM_WIDTH: float = 26.0
-
-## Null until start() is called.
 var pour: MoldPour
+var _keys: Dictionary = {}
+var _mouse: int = 0
+var _path: Curve2D
+var _angle: float
+var _tilt: float = 0.0
+var _material: Color
+var _left: float
+var _right: float
+var _splash: float = 0.0
+var _impact: float
 
-var _step: ForgeStepData
-var _weapon_shape: Texture2D
+
+func start(step: ForgeStepData, blueprint: BlueprintData, material: Color) -> void:
+	pour = MoldPour.new(step, blueprint)
+	pour.filled.connect(_on_fill)
+	_material = material
+	_path = Curve2D.new()
+	for point in blueprint.groove:
+		_path.add_point((point - Vector2.ONE * 0.5) * 410.0)
+	_angle = -(_point(1.0) - _point(0.0)).angle()
+	_left = blueprint.inlet
+	_right = blueprint.inlet
+	_begin()
 
 
-func start(step: ForgeStepData, weapon_shape: Texture2D) -> void:
-	var random := RandomNumberGenerator.new()
-	random.randomize()
-	_step = step
-	_weapon_shape = weapon_shape
-	# Space or the mouse may still be held from the step before.
-	is_holding = false
-	pour = MoldPour.new(step, random)
-	set_process(true)
+func _point(distance: float) -> Vector2:
+	return _path.sample_baked(distance * _path.get_baked_length())
+
+
+func _on_fill(index: int, grade: float) -> void:
+	if grade < 1.0:
+		_impact = pour.layout.cavities[index]
+		_splash = 0.28
+	star_filled.emit(grade)
+
+
+func _clear_input() -> void:
+	_keys.clear()
+	_mouse = 0
+
+
+func direction() -> int:
+	if _mouse != 0:
+		return _mouse
+	var right := _keys.has(KEY_D) or _keys.has(KEY_RIGHT)
+	var left := _keys.has(KEY_A) or _keys.has(KEY_LEFT)
+	return int(right) - int(left)
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or finishing or not event is InputEventKey or event.echo:
+		return
+	var key: Key = event.keycode if event.keycode != KEY_NONE else event.physical_keycode
+	if key not in [KEY_A, KEY_D, KEY_LEFT, KEY_RIGHT]:
+		return
+	if event.pressed:
+		_keys[key] = true
+		paused = false
+	else:
+		_keys.erase(key)
+
+
+func _gui_input(event: InputEvent) -> void:
+	if finishing:
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		_mouse = 0
+		if event.pressed:
+			paused = false
+			_mouse = -1 if event.position.x < size.x / 2 else 1
+	elif event is InputEventMouseMotion and _mouse != 0:
+		_mouse = -1 if event.position.x < size.x / 2 else 1
 
 
 func _process(delta: float) -> void:
-	var poured := pour.scores.size()
-	pour.advance(delta, is_holding)
+	if paused:
+		return
+	_splash = maxf(0.0, _splash - delta)
+	_tilt = move_toward(_tilt, 0.15 * direction(), delta * 1.8)
+	if finishing:
+		remaining = maxf(0.0, remaining - delta)
+	else:
+		pour.advance(delta, direction())
+		_left = minf(_left, pour.distance)
+		_right = maxf(_right, pour.distance)
+		if pour.is_finished():
+			_finish(pour.score())
 	queue_redraw()
-	if pour.scores.size() > poured:
-		line_poured.emit(pour.scores.back())
-	if pour.is_finished():
-		_finish(pour.score())
 
 
 func _draw() -> void:
 	if pour == null:
 		return
-	var stone := MOLD_RECT.grow(STONE_EDGE)
-	draw_rect(stone, STONE_COLOR)
-	if is_holding and not pour.is_finished():
-		draw_rect(
-			Rect2(stone.get_center().x - STREAM_WIDTH / 2.0, 0.0, STREAM_WIDTH, stone.position.y), METAL_COLOR
-		)
-	if pour.level > 1.0:
-		# Spilled over the top.
-		var height := (pour.level - 1.0) * MOLD_RECT.size.y
-		draw_rect(Rect2(stone.position.x, stone.position.y - height, stone.size.x, height), METAL_COLOR)
-	if _weapon_shape != null:
-		draw_texture_rect(_weapon_shape, MOLD_RECT, false, HOLLOW_COLOR)
-		_draw_metal(minf(pour.level, 1.0))
-	for i in pour.lines.size():
-		var is_current := i == pour.scores.size()
-		_draw_line_mark(stone, pour.lines[i], 1.0 if is_current else OTHER_LINE_ALPHA)
-
-
-## The same shape again, but only up to the level of the metal.
-func _draw_metal(level: float) -> void:
-	var texture_size := _weapon_shape.get_size()
-	var target := Rect2(
-		MOLD_RECT.position.x, _level_y(level), MOLD_RECT.size.x, MOLD_RECT.size.y * level
-	)
-	var source := Rect2(0.0, texture_size.y * (1.0 - level), texture_size.x, texture_size.y * level)
-	draw_texture_rect_region(_weapon_shape, target, source, METAL_COLOR)
-
-
-func _draw_line_mark(stone: Rect2, line: float, alpha: float) -> void:
-	var y := _level_y(line)
-	var half_band := _step.line_half_width * MOLD_RECT.size.y
-	var left := stone.position.x - 30.0
-	var width := stone.size.x + 60.0
-	draw_rect(Rect2(left, y - half_band, width, half_band * 2.0), Color(BAND_COLOR, 0.3 * alpha))
-	draw_line(Vector2(left, y), Vector2(left + width, y), Color(LINE_COLOR, alpha), 4.0)
-
-
-func _level_y(level: float) -> float:
-	return lerpf(MOLD_RECT.end.y, MOLD_RECT.position.y, level)
+	var center := size / 2.0 - Vector2(0, 14)
+	var fraction := pour.time_left / pour.layout.cooling_seconds
+	var hot := _material.lerp(FIRE, 0.3 + fraction * 0.7)
+	var metal := Color("344265")
+	if finishing:
+		metal = metal.lerp(_material, 1.0 - remaining / FINISH_PAUSE)
+	draw_set_transform(center, _angle + _tilt)
+	draw_texture_rect(pour.layout.mold_shape, Rect2(-205, -205, 410, 410), false, metal)
+	draw_polyline(_path.get_baked_points(), INK, 17, true)
+	draw_polyline(_path.get_baked_points(), STEEL, 3, true)
+	if _left < _right:
+		var trail := PackedVector2Array()
+		for i in 97:
+			trail.append(_point(lerpf(_left, _right, i / 96.0)))
+		draw_polyline(trail, hot, 8, true)
+	for i in pour.scores.size():
+		var at := _point(pour.layout.cavities[i])
+		var grade := pour.scores[i]
+		if grade > 0:
+			_glow(at, 38 * grade, GOLD)
+			_star(at, 15, FIRE.lerp(GOLD, grade).darkened((1.0 - grade) * 0.55))
+		else:
+			_star(at, 16, STEEL)
+			_star(at, 8, INK)
+	if _splash > 0.0:
+		for i in 7:
+			var offset := Vector2.UP.rotated(i * TAU / 7) * (54 - _splash * 150)
+			draw_circle(_point(_impact) + offset, 14 * _splash, FIRE)
+	var pool := _point(pour.distance)
+	_glow(pool, 48, hot)
+	draw_circle(pool, 14, hot)
+	draw_circle(pool, 7, GOLD)
+	draw_set_transform(Vector2.ZERO)
+	for side in [-1, 1]:
+		var active: bool = side == direction()
+		var mark := GOLD if active else STEEL
+		var anchor := center + Vector2(side * 400, 0)
+		_label(anchor, "‹   A" if side < 0 else "D   ›", mark, 42)
+		_label(anchor + Vector2(0, 40), "Tilt left" if side < 0 else "Tilt right", mark)
+		var end := _point(0.0 if side < 0 else 1.0).rotated(_angle + _tilt)
+		draw_arc(center + end, 13, 0, TAU, 32, mark, 3, true)
+	var bar := Vector2(center.x - 220, size.y - 30)
+	draw_rect(Rect2(bar, Vector2(440, 8)), INK)
+	draw_rect(Rect2(bar, Vector2(440 * fraction, 8)), hot)
+	_label(bar + Vector2(530, 11), "%.1f s" % pour.time_left, GOLD)
+	if paused:
+		_label(bar - Vector2(140, -11), "Tilt to resume")
