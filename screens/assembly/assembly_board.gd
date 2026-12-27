@@ -45,6 +45,8 @@ var _drag_offset: Vector2 = Vector2.ZERO
 var _tray_part: PartData
 var _strokes: Array[Vector2] = []
 var _drag_initial_position: Vector2 = Vector2.ZERO
+var _drag_group: Array[Dictionary] = []
+var _drag_initial_positions: Array[Vector2] = []
 var _drag_moved: bool = false
 var _binding_progress: float = 0.0
 var _binding_reveal: bool = false
@@ -133,7 +135,7 @@ func _gui_input(event: InputEvent) -> void:
 			_zoom_at(event.position, 1.0 / 1.12)
 		elif event.button_index == MOUSE_BUTTON_LEFT:
 			if event.pressed:
-				_begin_left_action(event.position)
+				_begin_left_action(event.position, event.shift_pressed)
 			else:
 				_finish_drag()
 		elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
@@ -148,6 +150,8 @@ func _cancel_drag() -> void:
 	_drag_moved = false
 	_drag_kind = PieceKind.NONE
 	_drag_index = -1
+	_drag_group.clear()
+	_drag_initial_positions.clear()
 	queue_redraw()
 
 
@@ -188,7 +192,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if not is_visible_in_tree() or _assembly == null or _binding_reveal or _binding_held or event.echo:
 		return
 	if event.is_action_pressed(&"rotate_piece"):
-		_rotate_selected_piece()
+		_rotate_selected_piece(event.shift_pressed)
 	elif event is InputEventKey and event.pressed and event.physical_keycode == FLIP_KEY:
 		_flip_selected_head()
 	elif event.is_action_pressed(&"ui_cancel"):
@@ -431,7 +435,7 @@ func _draw_fitting_glyph(position: Vector2, color: Color, turns: int, selected: 
 	draw_set_transform(origin, 0.0, Vector2.ONE * _zoom)
 
 
-func _begin_left_action(screen_position: Vector2) -> void:
+func _begin_left_action(screen_position: Vector2, detach_connected: bool = false) -> void:
 	var world := _screen_to_world(screen_position)
 	if held_part != null:
 		_place_part_at(held_part, world)
@@ -447,56 +451,132 @@ func _begin_left_action(screen_position: Vector2) -> void:
 	_drag_index = piece.index
 	_drag_offset = _piece_position(piece.kind, piece.index) - world
 	_drag_initial_position = _piece_position(piece.kind, piece.index)
+	_drag_group.clear()
+	if detach_connected:
+		_drag_group.append({"kind": _component_kind(piece.kind), "index": piece.index})
+	else:
+		_drag_group = _assembly.connected_component(_component_kind(piece.kind), piece.index)
+	_drag_initial_positions.clear()
+	for component in _drag_group:
+		_drag_initial_positions.append(_component_position(component))
 	_drag_moved = false
 
 
 func _finish_drag() -> void:
-	if not _drag_moved:
-		_drag_kind = PieceKind.NONE
+	if _drag_kind == PieceKind.NONE:
 		return
-	_drag_moved = false
-	if _drag_kind == PieceKind.HEAD:
-		_snap_head(_drag_index)
-	elif _drag_kind == PieceKind.HANDLE:
-		_snap_handle(_drag_index)
-	elif _drag_kind == PieceKind.FITTING:
-		_snap_fitting(_drag_index)
-	if _piece_position(_drag_kind, _drag_index).distance_to(_drag_initial_position) > 0.1:
-		assembly_changed.emit()
+	if _drag_moved:
+		var before_snap := _piece_position(_drag_kind, _drag_index)
+		if _drag_kind == PieceKind.HEAD:
+			_snap_head(_drag_index)
+		elif _drag_kind == PieceKind.HANDLE:
+			_snap_handle(_drag_index)
+		elif _drag_kind == PieceKind.FITTING:
+			_snap_fitting(_drag_index)
+		var snap_offset := _piece_position(_drag_kind, _drag_index) - before_snap
+		if snap_offset.length_squared() > 0.001:
+			_move_other_group_parts(snap_offset)
+		if _drag_group_moved():
+			assembly_changed.emit()
 	_drag_kind = PieceKind.NONE
 	_drag_index = -1
+	_drag_group.clear()
+	_drag_initial_positions.clear()
+	_drag_moved = false
 	queue_redraw()
 
 
 func _move_dragged_piece(to: Vector2) -> void:
-	if _drag_kind == PieceKind.HEAD:
-		_assembly.heads[_drag_index].position = to
-	elif _drag_kind == PieceKind.HANDLE:
-		_assembly.move_handle(_drag_index, to, _assembly.handle_turns[_drag_index])
-	elif _drag_kind == PieceKind.FITTING:
-		_assembly.move_fitting(_drag_index, to)
+	var offset := to - _drag_initial_position
+	for component_index in _drag_group.size():
+		_set_component_position(
+			_drag_group[component_index],
+			_drag_initial_positions[component_index] + offset
+		)
 	_drag_moved = true
 
 
-func _rotate_selected_piece() -> void:
+func _move_other_group_parts(offset: Vector2) -> void:
+	for component in _drag_group:
+		if int(component.kind) == _component_kind(_drag_kind) and int(component.index) == _drag_index:
+			continue
+		_set_component_position(component, _component_position(component) + offset)
+
+
+func _drag_group_moved() -> bool:
+	for component_index in _drag_group.size():
+		if _component_position(_drag_group[component_index]).distance_to(
+			_drag_initial_positions[component_index]
+		) > 0.1:
+			return true
+	return false
+
+
+func _component_position(component: Dictionary) -> Vector2:
+	match int(component.kind):
+		WeaponAssembly.ComponentKind.HEAD:
+			return _assembly.heads[int(component.index)].position
+		WeaponAssembly.ComponentKind.HANDLE:
+			return _assembly.handle_positions[int(component.index)]
+		WeaponAssembly.ComponentKind.FITTING:
+			return _assembly.fitting_positions[int(component.index)]
+	return Vector2.ZERO
+
+
+func _set_component_position(component: Dictionary, at: Vector2) -> void:
+	match int(component.kind):
+		WeaponAssembly.ComponentKind.HEAD:
+			_assembly.heads[int(component.index)].position = at
+		WeaponAssembly.ComponentKind.HANDLE:
+			var index := int(component.index)
+			_assembly.move_handle(index, at, _assembly.handle_turns[index])
+		WeaponAssembly.ComponentKind.FITTING:
+			_assembly.move_fitting(int(component.index), at)
+
+
+func _component_kind(kind: PieceKind) -> int:
+	match kind:
+		PieceKind.HEAD:
+			return WeaponAssembly.ComponentKind.HEAD
+		PieceKind.HANDLE:
+			return WeaponAssembly.ComponentKind.HANDLE
+		PieceKind.FITTING:
+			return WeaponAssembly.ComponentKind.FITTING
+	return -1
+
+
+func _rotate_selected_piece(detach_connected: bool = false) -> void:
 	if held_part != null:
 		_quarter_turns = posmod(_quarter_turns + 1, 4)
-	elif _selected_kind == PieceKind.HEAD:
-		_assembly.heads[_selected_index].turn()
-		assembly_changed.emit()
-	elif _selected_kind == PieceKind.HANDLE and _selected_index >= 0:
-		_assembly.move_handle(
-			_selected_index,
-			_assembly.handle_positions[_selected_index],
-			_assembly.handle_turns[_selected_index] + 1
-		)
-		assembly_changed.emit()
-	elif _selected_kind == PieceKind.FITTING and _selected_index >= 0:
-		_assembly.fitting_turns[_selected_index] = posmod(
-			_assembly.fitting_turns[_selected_index] + 1, 4
-		)
+	elif _selected_kind != PieceKind.NONE:
+		var kind := _component_kind(_selected_kind)
+		var group: Array[Dictionary] = [{"kind": kind, "index": _selected_index}]
+		if not detach_connected:
+			group = _assembly.connected_component(kind, _selected_index)
+		_rotate_group(group, _piece_position(_selected_kind, _selected_index))
 		assembly_changed.emit()
 	queue_redraw()
+
+
+
+
+func _rotate_group(group: Array[Dictionary], pivot: Vector2) -> void:
+	for component in group:
+		var kind := int(component.kind)
+		var index := int(component.index)
+		match kind:
+			WeaponAssembly.ComponentKind.HEAD:
+				var head := _assembly.heads[index]
+				var target_socket := pivot + (head.socket() - pivot).rotated(PI * 0.5)
+				head.turn()
+				head.move_socket_to(target_socket)
+			WeaponAssembly.ComponentKind.HANDLE:
+				var target := pivot + (_assembly.handle_positions[index] - pivot).rotated(PI * 0.5)
+				_assembly.move_handle(index, target, _assembly.handle_turns[index] + 1)
+			WeaponAssembly.ComponentKind.FITTING:
+				var target := pivot + (_assembly.fitting_positions[index] - pivot).rotated(PI * 0.5)
+				_assembly.move_fitting(index, target)
+				_assembly.fitting_turns[index] = posmod(_assembly.fitting_turns[index] + 1, 4)
 
 
 func _flip_selected_head() -> void:

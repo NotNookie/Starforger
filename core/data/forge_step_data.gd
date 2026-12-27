@@ -34,12 +34,11 @@ enum Kind {
 ## Stars to fill at the easiest and at the hardest.
 @export_range(2, 6) var stars: int = 4
 @export_range(2, 6) var most_stars: int = 6
-## Cooling time at the hardest, as a share of the blueprint's own.
-@export_range(0.3, 1.5, 0.05) var hardest_cooling: float = 1.25
 ## Measured in groove lengths and seconds.
 @export_range(0.1, 6.0) var acceleration: float = 1.5
 @export_range(0.1, 2.0) var top_speed: float = 0.9
 @export_range(0.1, 2.0) var friction: float = 0.55
+@export_range(0.1, 8.0) var braking: float = 3.5
 
 @export_group("Sparks")
 ## How long the first spark lasts, for the easiest material.

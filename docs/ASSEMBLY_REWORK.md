@@ -4,7 +4,7 @@
 
 Use an open constellation workbench for Put It Together. Parts move across the board like the old grid workflow, while the grid itself becomes a faint field of guide stars. It gives players a sense of placement without assigning parts to cells or locking fittings to pre-authored sockets.
 
-The head, each handle segment and each fitting can be repositioned after placement. Handle endpoints snap to the head connector or another handle endpoint. Fittings snap anywhere along the head or a handle. Parts can sit loose while the player experiments, though every placed part must connect into one weapon before binding.
+Touching parts form one rigid assembly. Dragging or rotating any connected piece moves or turns that whole assembly. Hold Shift while dragging or rotating to work with one piece on its own, which disconnects it until it is snapped back on. The head, each handle segment and each fitting can be repositioned after placement. Handle endpoints snap to the head connector or another handle endpoint. Fittings snap anywhere along the head or a handle. Parts can sit loose while the player experiments, though every placed part must connect into one weapon before binding.
 
 ## Rules
 
@@ -18,7 +18,7 @@ The head, each handle segment and each fitting can be repositioned after placeme
 
 ## Bench interaction
 
-The left tray keeps the available short handle, long handle and owned fittings. Players can drag from the tray or select a part and place it anywhere. Clicking a placed piece starts a drag. The forged head can move too. R rotates the selected part in quarter turns, and F mirrors a head. Heads turn around their connector, so they stay joined. Right-click removes a handle, a fitting or an extra head. A removed head waits in the tray. Middle-drag pans, the wheel zooms, and Show whole weapon frames the current arrangement.
+The left tray keeps the available short handle, long handle and owned fittings. Players can drag from the tray or select a part and place it anywhere. Dragging a connected piece moves the rigid group. Hold Shift while dragging to pull one piece free. R rotates the connected group in quarter turns; Shift+R rotates one piece. F mirrors a head. Heads turn around their connector, so they stay joined. Right-click removes a handle, a fitting or an extra head. A removed head waits in the tray. Middle-drag pans, the wheel zooms, and Show whole weapon frames the current arrangement.
 
 The guide field is made from staggered constellation dots. It helps with visual spacing but does not constrain placement. When a handle endpoint comes within 28 workbench pixels of another compatible endpoint, it magnetically snaps into place. A fitting snaps to the nearest point on the head or a handle within the same range. Parts outside snap range remain visible and movable as loose pieces.
 

@@ -70,7 +70,7 @@ func test_every_uneven_beat_can_be_perfect() -> void:
 func test_grooves_fit_each_mask() -> void:
 	for bp in GameSession.library.blueprints:
 		var image := bp.mold_shape.get_image()
-		check(bp.groove.size() >= 2 and bp.cooling_seconds > 0, str(bp.id))
+		check(bp.groove.size() >= 2, str(bp.id))
 		var last := 0.0
 		check(bp.cavities.size() >= _step.most_stars, "%s has too few stars" % bp.id)
 		for star in bp.cavities:
@@ -91,7 +91,6 @@ func test_every_mold_can_be_perfect() -> void:
 			var pour := MoldPour.new(_step, bp, difficulty, _random)
 			while not pour.is_finished():
 				pour.advance(FRAME, _steer(pour))
-			check(pour.time_left > 0.0, "%s ran out of time at %.1f" % [bp.id, difficulty])
 			check_equal(pour.score(), 1.0, "%s at %.1f" % [bp.id, difficulty])
 
 
@@ -125,25 +124,67 @@ func test_pour_gets_more_stars_and_longer_routes() -> void:
 		check_equal(visited, range(hard.stars.size()), "every star once")
 
 
-func test_only_the_next_star_fills() -> void:
+func test_only_the_next_star_fills_and_the_pour_has_no_timeout() -> void:
 	var pour := MoldPour.new(_step, _simple_mold())
 	pour.route = [1, 0, 2, 3]
 	pour.advance(20.0, 0)
-	check_equal(pour.time_left, 8.0, "idle")
+	check_equal(pour.scores, [0.0, 0.0, 0.0, 0.0] as Array[float], "idle")
 	pour.advance(2.0, 1)
 	check_equal(pour.scores, [0.0, 0.0, 0.0, 0.0] as Array[float], "wrong side first")
 	pour.advance(2.5, -1)
 	check_equal(pour.scores, [0.4, 0.4, 0.0, 0.0] as Array[float], "fast crossing in order")
 	check_equal(pour.next_star(), 2, "next star")
-	pour.advance(8.0, 0)
-	check(pour.is_finished(), "timeout")
+	pour.advance(20.0, 0)
+	check(not pour.is_finished(), "slow player was forced to advance")
 	check_equal(pour.scores[3], 0.0, "unreached")
+	var frames := 0
+	while not pour.is_finished() and frames < 5000:
+		pour.advance(FRAME, _steer(pour))
+		frames += 1
+	check(pour.is_finished(), "player could not finish after waiting")
 
 
 func _simple_mold() -> BlueprintData:
 	var mold := BlueprintData.new()
 	mold.cavities = [0.1, 0.3, 0.7, 0.9]
 	return mold
+
+
+func test_star_capture_registers_nearby_passes_inside_the_ring() -> void:
+	var pour := MoldPour.new(_step, _simple_mold())
+	pour.route = [1, 0, 2, 3]
+	pour.started = true
+	pour.distance = pour.stars[1] + MoldPour.CAPTURE_RADIUS * 0.8
+	pour.advance(FRAME, 0)
+	check_equal(pour.scores[1], 1.0, "nearby star did not register")
+
+
+func test_star_capture_does_not_register_outside_the_ring() -> void:
+	var pour := MoldPour.new(_step, _simple_mold())
+	pour.route = [1, 0, 2, 3]
+	pour.started = true
+	pour.distance = pour.stars[1] + MoldPour.CAPTURE_RADIUS * 1.2
+	pour.advance(FRAME, 0)
+	check_equal(pour.scores[1], 0.0, "outside pass registered")
+
+
+func test_slower_arrival_grades_are_more_forgiving() -> void:
+	var pour := MoldPour.new(_step, GameSession.library.blueprints[0])
+	pour.velocity = pour.step.top_speed * 0.45
+	check_equal(pour.speed_grade(), 1.0, "slow arrival should be perfect")
+	pour.velocity = pour.step.top_speed * 0.85
+	check_equal(pour.speed_grade(), 0.75, "moderate arrival should be good")
+	pour.velocity = pour.step.top_speed * 0.86
+	check_equal(pour.speed_grade(), 0.4, "fast arrival should stay weak")
+
+
+func test_active_brake_stops_without_reversing() -> void:
+	var pour := MoldPour.new(_step, GameSession.library.blueprints[0])
+	pour.started = true
+	pour.velocity = -pour.step.top_speed
+	pour.advance(0.4, 1, true)
+	check_equal(pour.velocity, 0.0, "brake did not stop the metal")
+	check(pour.distance < pour.layout.inlet, "brake reversed the metal")
 
 
 func test_braking_and_neutral() -> void:
@@ -167,6 +208,35 @@ func test_revisit_keeps_first_grade_and_emits_once() -> void:
 	pour.advance(0.8, -1)
 	check_equal(hits, [2] as Array[int], "no second strike")
 	check_equal(pour.scores[2], 1.0, "fast return kept first score")
+
+
+func test_space_and_center_mouse_are_active_brakes() -> void:
+	var board := PourBoard.new()
+	add_child(board)
+	board.size = Vector2(1200, 480)
+	board.start(_step, GameSession.library.blueprints[0], Color.WHITE)
+	board.pour.started = true
+	board.pour.velocity = board.pour.step.top_speed
+	var space := InputEventKey.new()
+	space.keycode = KEY_SPACE
+	space.pressed = true
+	board._unhandled_key_input(space)
+	check(board.is_braking(), "space did not brake")
+	board._process(0.1)
+	check(board.pour.speed_fraction() < 1.0, "space did not lower speed")
+	space.pressed = false
+	board._unhandled_key_input(space)
+	check(not board.is_braking(), "space release stayed braking")
+	var mouse := InputEventMouseButton.new()
+	mouse.button_index = MOUSE_BUTTON_LEFT
+	mouse.position = Vector2(600, 180)
+	mouse.pressed = true
+	board._gui_input(mouse)
+	check(board.is_braking(), "center mouse did not brake")
+	mouse.pressed = false
+	board._gui_input(mouse)
+	check(not board.is_braking(), "mouse release stayed braking")
+	board.free()
 
 
 func test_mouse_bellows_and_focus() -> void:
@@ -223,10 +293,10 @@ func test_input_and_focus() -> void:
 	event.physical_keycode = KEY_LEFT
 	board._unhandled_key_input(event)
 	check_equal(board.direction(), 0, "opposing keys")
-	var before := board.pour.time_left
+	var before := board.pour.distance
 	board.notification(NOTIFICATION_WM_WINDOW_FOCUS_OUT)
 	board._process(2.0)
-	check_equal(board.pour.time_left, before, "focus loss")
+	check_equal(board.pour.distance, before, "focus loss")
 	var mouse := InputEventMouseButton.new()
 	mouse.button_index = MOUSE_BUTTON_LEFT
 	mouse.pressed = true

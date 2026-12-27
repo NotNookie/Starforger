@@ -2,6 +2,8 @@ class_name WeaponAssembly
 extends RefCounted
 ## A freeform arrangement of forged parts on one workbench. It can hold any number of parts.
 
+enum ComponentKind { HEAD, HANDLE, FITTING }
+
 const CONNECTION_RADIUS: float = 28.0
 const FITTING_RADIUS: float = 24.0
 const GAP_BESIDE_WEAPON: float = 40.0
@@ -193,6 +195,74 @@ func connections() -> Dictionary:
 		if nearest != Vector2.INF:
 			anchors[index] = nearest
 	return {"heads": joined_heads, "handles": joined_handles, "parents": parents, "fittings": anchors}
+
+
+## Returns every component rigidly joined to the selected component.
+func connected_component(kind: int, index: int) -> Array[Dictionary]:
+	if not _component_exists(kind, index):
+		return []
+	var components: Array[Dictionary] = []
+	for head_index in heads.size():
+		components.append({"kind": ComponentKind.HEAD, "index": head_index})
+	for handle_index in handles.size():
+		components.append({"kind": ComponentKind.HANDLE, "index": handle_index})
+	for fitting_index in fittings.size():
+		components.append({"kind": ComponentKind.FITTING, "index": fitting_index})
+
+	var start := {"kind": kind, "index": index}
+	var queue: Array[Dictionary] = [start]
+	var visited: Dictionary = {Vector2i(kind, index): true}
+	var result: Array[Dictionary] = []
+	while not queue.is_empty():
+		var current: Dictionary = queue.pop_front()
+		result.append(current)
+		for candidate in components:
+			var key := Vector2i(candidate.kind, candidate.index)
+			if visited.has(key):
+				continue
+			if _components_touch(
+				current.kind, current.index, candidate.kind, candidate.index
+			):
+				visited[key] = true
+				queue.append(candidate)
+	return result
+
+
+func _component_exists(kind: int, index: int) -> bool:
+	match kind:
+		ComponentKind.HEAD:
+			return index >= 0 and index < heads.size()
+		ComponentKind.HANDLE:
+			return index >= 0 and index < handles.size()
+		ComponentKind.FITTING:
+			return index >= 0 and index < fittings.size()
+	return false
+
+
+func _components_touch(first_kind: int, first: int, second_kind: int, second: int) -> bool:
+	if first_kind == ComponentKind.HEAD and second_kind == ComponentKind.HEAD:
+		return _heads_touch(first, second)
+	if first_kind == ComponentKind.HEAD and second_kind == ComponentKind.HANDLE:
+		return _handle_touches_head(second, first)
+	if first_kind == ComponentKind.HANDLE and second_kind == ComponentKind.HEAD:
+		return _handle_touches_head(first, second)
+	if first_kind == ComponentKind.HANDLE and second_kind == ComponentKind.HANDLE:
+		return _handles_touch(first, second)
+	if first_kind == ComponentKind.FITTING:
+		return _fitting_touches(first, second_kind, second)
+	if second_kind == ComponentKind.FITTING:
+		return _fitting_touches(second, first_kind, first)
+	return false
+
+
+func _fitting_touches(fitting: int, kind: int, index: int) -> bool:
+	if kind == ComponentKind.HEAD:
+		return heads[index].has_point(fitting_positions[fitting], FITTING_RADIUS)
+	if kind == ComponentKind.HANDLE:
+		return _distance_to_segment(
+			fitting_positions[fitting], handle_positions[index], handle_end(index)
+		) <= FITTING_RADIUS
+	return false
 
 
 ## Each pair is a separate stroke. Parents are discovered before their children,

@@ -8,6 +8,8 @@ const FAST := Color("ff665f")
 var pour: MoldPour
 var _keys: Dictionary = {}
 var _mouse: int = 0
+var _mouse_held: bool = false
+var _braking: bool = false
 var _path: Curve2D
 var _angle: float
 var _tilt: float = 0.0
@@ -16,7 +18,6 @@ var _left: float
 var _right: float
 var _splash: float = 0.0
 var _impact: float
-var _cooling_seconds: float
 ## Makes the next star breathe.
 var _pulse: float = 0.0
 
@@ -27,7 +28,6 @@ func start(
 	var random := RandomNumberGenerator.new()
 	random.randomize()
 	pour = MoldPour.new(step, blueprint, difficulty, random)
-	_cooling_seconds = pour.time_left
 	_pulse = 0.0
 	pour.filled.connect(_on_fill)
 	_material = material
@@ -54,20 +54,43 @@ func _on_fill(index: int, grade: float) -> void:
 func _clear_input() -> void:
 	_keys.clear()
 	_mouse = 0
+	_mouse_held = false
+	_braking = false
 
 
 func direction() -> int:
-	if _mouse != 0:
+	if _mouse_held:
 		return _mouse
 	var right := _keys.has(KEY_D) or _keys.has(KEY_RIGHT)
 	var left := _keys.has(KEY_A) or _keys.has(KEY_LEFT)
 	return int(right) - int(left)
 
 
+func is_braking() -> bool:
+	return _braking
+
+
+func _set_mouse_control(x: float) -> void:
+	if x < size.x / 3.0:
+		_mouse = -1
+		_braking = false
+	elif x > size.x * 2.0 / 3.0:
+		_mouse = 1
+		_braking = false
+	else:
+		_mouse = 0
+		_braking = true
+
+
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not is_visible_in_tree() or finishing or not event is InputEventKey or event.echo:
 		return
 	var key: Key = event.keycode if event.keycode != KEY_NONE else event.physical_keycode
+	if key == KEY_SPACE:
+		_braking = event.pressed
+		if event.pressed:
+			paused = false
+		return
 	if key not in [KEY_A, KEY_D, KEY_LEFT, KEY_RIGHT]:
 		return
 	if event.pressed:
@@ -81,12 +104,15 @@ func _gui_input(event: InputEvent) -> void:
 	if finishing:
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		_mouse = 0
+		_mouse_held = event.pressed
 		if event.pressed:
 			paused = false
-			_mouse = -1 if event.position.x < size.x / 2 else 1
-	elif event is InputEventMouseMotion and _mouse != 0:
-		_mouse = -1 if event.position.x < size.x / 2 else 1
+			_set_mouse_control(event.position.x)
+		else:
+			_mouse = 0
+			_braking = false
+	elif event is InputEventMouseMotion and _mouse_held:
+		_set_mouse_control(event.position.x)
 
 
 func _process(delta: float) -> void:
@@ -98,7 +124,7 @@ func _process(delta: float) -> void:
 	if finishing:
 		remaining = maxf(0.0, remaining - delta)
 	else:
-		pour.advance(delta, direction())
+		pour.advance(delta, direction(), _braking)
 		_left = minf(_left, pour.distance)
 		_right = maxf(_right, pour.distance)
 		if pour.is_finished():
@@ -110,11 +136,10 @@ func _draw() -> void:
 	if pour == null:
 		return
 	var center := size / 2.0 - Vector2(0, 14)
-	var fraction := pour.time_left / _cooling_seconds
-	var hot := _material.lerp(FIRE, 0.3 + fraction * 0.7)
-	var metal := Color("344265")
-	if finishing:
-		metal = metal.lerp(_material, 1.0 - remaining / FINISH_PAUSE)
+	var filled := pour.scores.size() - pour.scores.count(0.0)
+	var fraction := float(filled) / pour.scores.size()
+	var hot := _material.lerp(FIRE, 1.0 - fraction)
+	var metal := Color("344265").lerp(_material, fraction)
 	draw_set_transform(center, _angle + _tilt)
 	draw_texture_rect(pour.layout.mold_shape, Rect2(-205, -205, 410, 410), false, metal)
 	draw_polyline(_path.get_baked_points(), INK, 17, true)
@@ -139,6 +164,8 @@ func _draw() -> void:
 				draw_line(at + Vector2(-8, 8), at + Vector2(8, -8), FAST, 4, true)
 		elif i == next and not finishing:
 			_glow(at, 40.0 + 10.0 * sin(_pulse * 5.0), GOLD)
+			var capture_radius := maxf(22.0, MoldPour.CAPTURE_RADIUS * _path.get_baked_length())
+			draw_arc(at, capture_radius, 0, TAU, 48, Color(GOLD, 0.75), 3.0, true)
 			_star(at, 21, Color.WHITE)
 		else:
 			_star(at, 13, STEEL)
@@ -155,7 +182,7 @@ func _draw() -> void:
 			var point := _point(clampf(behind, 0.0, 1.0))
 			draw_circle(point, 13 - i, Color(tint, 1.0 - i * 0.1))
 			if grade < 0.5 and i % 2 == 0:
-				var spark := Vector2.UP.rotated(i * 2.4 + pour.time_left * 9.0)
+				var spark := Vector2.UP.rotated(i * 2.4 + _pulse * 9.0)
 				draw_line(point + spark * 17, point + spark * 27, FAST, 3, true)
 	_glow(pool, 48, tint)
 	draw_circle(pool, 14, tint)
@@ -165,8 +192,9 @@ func _draw() -> void:
 	_label(center + Vector2(-400, 145), "%d / %d filled" % [
 		pour.scores.size() - pour.scores.count(0.0), pour.scores.size()
 	])
+	_label(center + Vector2(0, 152), "HOLD SPACE  /  CENTER TO BRAKE", FAST, 18)
 	for side in [-1, 1]:
-		var active: bool = side == direction()
+		var active: bool = side == direction() and not _braking
 		var mark := GOLD if active else STEEL
 		var anchor := center + Vector2(side * 400, 0)
 		_label(anchor, "‹   A" if side < 0 else "D   ›", mark, 42)
@@ -176,7 +204,7 @@ func _draw() -> void:
 	var bar := Vector2(center.x - 220, size.y - 30)
 	draw_rect(Rect2(bar, Vector2(440, 8)), INK)
 	draw_rect(Rect2(bar, Vector2(440 * fraction, 8)), hot)
-	_label(bar + Vector2(530, 11), "%.1f s" % pour.time_left, GOLD)
+	_label(bar + Vector2(530, 11), "%d / %d stars" % [filled, pour.scores.size()], GOLD)
 	if paused:
 		_label(bar - Vector2(140, -11), "Tilt to resume")
 
@@ -205,13 +233,15 @@ func _draw_meter(at: Vector2, tint: Color) -> void:
 	draw_line(marker - Vector2(0, 6), marker + Vector2(0, 16), Color.WHITE, 4)
 	var cue := "Steady"
 	if finishing:
-		cue = "Cooled" if pour.time_left <= 0.0 else "Filled"
+		cue = "Pour complete"
 	elif paused:
 		cue = "Paused"
 	elif is_zero_approx(pour.velocity):
 		cue = "Tilt to move"
+	elif _braking:
+		cue = "Braking"
 	elif pour.speed_grade() < 0.5:
-		cue = "Reverse to brake"
+		cue = "Hold Space to brake"
 	elif pour.speed_grade() < 1.0:
 		cue = "Release to slow"
 	_label(at - Vector2(0, 18), cue, tint)

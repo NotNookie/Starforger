@@ -60,7 +60,7 @@ Create it in `data/materials/`, set its `sky` and `price`, and add it to `materi
 | What | Where |
 |---|---|
 | Heat | `data/forge_steps/heat.tres`. `pairs` and `beat_seconds` are for the easiest, `most_pairs` and `fastest_beat_seconds` for the hardest. `unevenness` is how irregular the beats get. `tap_windows` has the perfect, good and rough timing (seconds) |
-| Pour | `data/forge_steps/pour.tres`. Tune `acceleration`, `top_speed` and `friction` in groove lengths and seconds. `stars` and `most_stars` are how many to fill, and `hardest_cooling` is how much more time the hardest gets. Set `cooling_seconds` on each blueprint |
+| Pour | Tune acceleration, top speed, coast friction and active braking in groove lengths and seconds. Stars and most stars are how many to fill. Pour has no countdown |
 | What each rarity does | The numbers at the top of `core/rules/rarity_rules.gd`: difficulty, when requests start, and how picky customers are |
 | How rare a material is | `rarity` on the material in `data/materials/` |
 | How much each step counts | `quality_share` in `data/forge_steps/`. Hammer has 2, heat and pour have 1 each, so hammering is half |

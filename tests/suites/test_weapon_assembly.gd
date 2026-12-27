@@ -39,6 +39,17 @@ func test_side_snap_preview_matches_the_drop() -> void:
 	board.free()
 
 
+func test_connected_parts_form_one_movable_component() -> void:
+	var assembly := _axe_with_handle()
+	var fitting_position := assembly.handle_positions[0].lerp(assembly.handle_end(0), 0.5)
+	assembly.add_fitting(_library.fittings[0], fitting_position)
+	var component := assembly.connected_component(WeaponAssembly.ComponentKind.HANDLE, 0)
+	check_equal(component.size(), 3, "head, handle and attached fitting group")
+	assembly.move_fitting(0, Vector2(420, 260))
+	var loose := assembly.connected_component(WeaponAssembly.ComponentKind.FITTING, 0)
+	check_equal(loose.size(), 1, "loose fitting group")
+
+
 func test_freeform_handle_positions_can_be_reconnected() -> void:
 	var assembly := WeaponAssembly.new(_library.blueprints[0])
 	var short_handle: PartData = _library.handles.filter(
@@ -164,6 +175,62 @@ func _axe_with_handle() -> WeaponAssembly:
 	var assembly := WeaponAssembly.new(_library.blueprints[0], 1.0)
 	assembly.add_handle(_library.handles[0], assembly.head_handle_socket())
 	return assembly
+
+
+func test_dragging_a_connected_part_moves_the_whole_group() -> void:
+	var assembly := _axe_with_handle()
+	var board := AssemblyBoard.new()
+	board.size = Vector2(800, 700)
+	board.setup(assembly)
+	var head_before := assembly.heads[0].position
+	var handle_before := assembly.handle_positions[0]
+	var fitting_position := assembly.handle_positions[0].lerp(assembly.handle_end(0), 0.5)
+	assembly.add_fitting(_library.fittings[0], fitting_position)
+	var fitting_before := assembly.fitting_positions[0]
+	var point := board._world_to_screen(assembly.handle_end(0))
+	board._begin_left_action(point)
+	board._move_dragged_piece(board._screen_to_world(point) + Vector2(100, 50))
+	board._finish_drag()
+	var offset := assembly.heads[0].position - head_before
+	check(offset.length() > 90.0, "connected head did not move")
+	check((assembly.handle_positions[0] - handle_before).is_equal_approx(offset),
+		"handle moved separately from its head")
+	check((assembly.fitting_positions[0] - fitting_before).is_equal_approx(offset),
+		"attached fitting moved separately from its group")
+	check(assembly.is_finished(), "group drag broke the connection")
+	board.free()
+
+
+func test_shift_drag_disconnects_one_piece_from_its_group() -> void:
+	var assembly := _axe_with_handle()
+	var board := AssemblyBoard.new()
+	board.size = Vector2(800, 700)
+	board.setup(assembly)
+	var head_before := assembly.heads[0].position
+	var handle_before := assembly.handle_positions[0]
+	var point := board._world_to_screen(
+		assembly.handle_positions[0].lerp(assembly.handle_end(0), 0.5)
+	)
+	board._begin_left_action(point, true)
+	board._move_dragged_piece(board._screen_to_world(point) + Vector2(100, 50))
+	board._finish_drag()
+	check_equal(assembly.heads[0].position, head_before, "head moved while detaching")
+	check(assembly.handle_positions[0].distance_to(handle_before) > 90.0,
+		"selected handle did not move")
+	check(not assembly.is_finished(), "detached handle remained connected")
+	board.free()
+
+
+func test_rotating_connected_parts_keeps_the_group_joined() -> void:
+	var assembly := _axe_with_handle()
+	var board := AssemblyBoard.new()
+	board.setup(assembly)
+	board._selected_kind = AssemblyBoard.PieceKind.HANDLE
+	board._selected_index = 0
+	board._rotate_selected_piece()
+	check(assembly.is_finished(), "group rotation disconnected the handle")
+	check_equal(assembly.handle_turns[0], 1, "handle did not rotate with the group")
+	board.free()
 
 
 func test_middle_pan_cancels_a_handle_drag_without_moving_the_weapon() -> void:

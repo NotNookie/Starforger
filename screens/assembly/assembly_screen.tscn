@@ -33,7 +33,7 @@ horizontal_alignment = 1
 
 [node name="HintLabel" type="Label" parent="Margin/Column"]
 layout_mode = 2
-text = "Drag parts to join them.   R  Rotate     F  Flip head     Right-click  Remove     Wheel  Zoom     Middle-drag  Pan"
+text = "Connected parts move and rotate together. Shift-drag or Shift+R to free one part.   F  Flip head     Right-click  Remove     Wheel  Zoom     Middle-drag  Pan"
 horizontal_alignment = 1
 autowrap_mode = 3
 

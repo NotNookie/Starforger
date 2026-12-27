@@ -6,8 +6,10 @@ extends RefCounted
 signal filled(index: int, grade: float)
 
 const STEP: float = 1.0 / 120.0
-const PERFECT_LIMIT: float = 1.0 / 3.0
-const GOOD_LIMIT: float = 2.0 / 3.0
+const PERFECT_LIMIT: float = 0.45
+const GOOD_LIMIT: float = 0.85
+## Groove-distance tolerance around a star for registering a pour.
+const CAPTURE_RADIUS: float = 0.025
 
 ## All routes are sorted from short to long. This is how far down that list the hardest is.
 const HARDEST_ROUTE: float = 0.8
@@ -18,7 +20,6 @@ var layout: BlueprintData
 var step: ForgeStepData
 var distance: float
 var velocity: float = 0.0
-var time_left: float
 var started: bool = false
 ## Where the stars are along the groove, from left to right.
 var stars: Array[float] = []
@@ -40,7 +41,6 @@ func _init(
 	step = settings
 	layout = blueprint
 	distance = layout.inlet
-	time_left = layout.cooling_seconds * lerpf(1.0, step.hardest_cooling, difficulty)
 	if random == null:
 		random = RandomNumberGenerator.new()
 	_pick_stars(roundi(lerpf(step.stars, step.most_stars, difficulty)), random)
@@ -54,18 +54,14 @@ func next_star() -> int:
 	return route[_filled_count] if _filled_count < route.size() else -1
 
 
-func advance(delta: float, direction: int) -> void:
+func advance(delta: float, direction: int, braking: bool = false) -> void:
 	if is_finished() or (not started and direction == 0):
 		return
 	started = true
 	_pending += delta
-	while not is_finished() and _pending + 0.0000001 >= minf(STEP, time_left):
-		var dt := minf(STEP, time_left)
-		_pending -= dt
-		time_left = maxf(0.0, time_left - dt)
-		if time_left < 0.000001:
-			time_left = 0.0
-		_move(dt, direction)
+	while not is_finished() and _pending + 0.0000001 >= STEP:
+		_pending -= STEP
+		_move(STEP, direction, braking)
 
 
 func speed_fraction() -> float:
@@ -79,22 +75,27 @@ func speed_grade() -> float:
 	return 0.75 if speed <= GOOD_LIMIT else 0.4
 
 
-func _move(dt: float, direction: int) -> void:
-	var rate := step.friction if direction == 0 else step.acceleration
-	velocity = move_toward(velocity, direction * step.top_speed, rate * dt)
+func _move(dt: float, direction: int, braking: bool = false) -> void:
+	if braking:
+		velocity = move_toward(velocity, 0.0, step.braking * dt)
+	else:
+		var rate := step.friction if direction == 0 else step.acceleration
+		velocity = move_toward(velocity, direction * step.top_speed, rate * dt)
 	var previous := distance
 	distance = clampf(distance + velocity * dt, 0.0, 1.0)
 	var next := next_star()
-	if next != -1 and stars[next] >= minf(previous, distance) and stars[next] <= maxf(previous, distance):
-		scores[next] = speed_grade()
-		_filled_count += 1
-		filled.emit(next, scores[next])
+	if next != -1:
+		var closest := clampf(stars[next], minf(previous, distance), maxf(previous, distance))
+		if absf(stars[next] - closest) <= CAPTURE_RADIUS:
+			scores[next] = speed_grade()
+			_filled_count += 1
+			filled.emit(next, scores[next])
 	if distance == 0.0 or distance == 1.0:
 		velocity = 0.0
 
 
 func is_finished() -> bool:
-	return time_left <= 0.0 or next_star() == -1
+	return next_star() == -1
 
 
 func score() -> float:

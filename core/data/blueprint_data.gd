@@ -27,4 +27,3 @@ extends Resource
 ## Easy orders use only some of them, so give at least as many as the pour step can need.
 @export var cavities: Array[float] = [0.08, 0.22, 0.36, 0.64, 0.78, 0.92]
 @export_range(0.0, 1.0) var inlet: float = 0.5
-@export_range(1.0, 30.0, 0.5) var cooling_seconds: float = 8.0

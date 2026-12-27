@@ -18,7 +18,6 @@ unevenness = 0.35
 tap_windows = Vector3(0.1, 0.2, 0.3)
 stars = 4
 most_stars = 6
-hardest_cooling = 1.25
 acceleration = 1.5
 top_speed = 0.9
 friction = 0.55
