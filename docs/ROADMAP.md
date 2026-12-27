@@ -8,7 +8,7 @@
 - [x] Full loop playable with placeholder shapes
 - [x] Rearranging constellations for the power, hammering by linking sparks, and the sky map
 - [x] Four customers with 23 orders between them, as editable data
-- [x] Sidebar that is both shop and inventory, a shop room where customers walk in, and a forge room
+- [x] Sidebar that is both shop and inventory, a shop room where customers pop up behind a counter, and a forge room
 - [x] Days, rent and game over
 - [x] Money, supplies, saving, sound slots, automatic tests
 
@@ -19,6 +19,7 @@ Take **Orion's fire axe** all the way before touching the others. It shows us wh
 | Who | Task |
 |---|---|
 | Coder A | Customer reacts at the handover. Put in the real backgrounds |
+| Coder A | New chat bubble in the shop |
 | Coder A | Show the finished weapon at the handover |
 | Coder B | Draw `icon` pictures on weapon parts, including when turned |
 | Coder B | Replace the plain fire and metal lump in heat with pictures |

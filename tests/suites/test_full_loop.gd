@@ -173,7 +173,7 @@ func test_the_forge_waits_while_the_player_is_in_the_shop() -> void:
 	GameSession.choose_blueprint(order.accepted_blueprints[0])
 	await _click(_find("ShopTab"))
 	check_equal(GameSession.stage, GameSession.Stage.SHOP, "stage after leaving the picks")
-	check(_find("Bubble").visible, "the customer walked in again")
+	check(_find("Bubble").visible, "the customer popped up again")
 	await _click(_find("StartButton"))
 	check_equal(GameSession.blueprint, order.accepted_blueprints[0], "picked weapon")
 
@@ -422,18 +422,24 @@ func test_no_coins_for_the_rent_is_game_over() -> void:
 	GameSession.go_to_title()
 
 
-func test_the_customer_walks_in_and_out() -> void:
+func test_the_customer_pops_up_from_behind_the_counter() -> void:
 	var customer := GameSession.library.customers[0]
 	GameSession.start_visit(customer, customer.orders[0])
 	var room := _find("ShopRoom") as ShopRoom
-	check(not _find("Bubble").visible, "talking before they are inside")
+	var portrait := _find("CustomerPortrait")
+	check(not _find("Bubble").visible, "talking before they are up")
+	check(portrait.get_index() < _find("Counter").get_index(), "standing in front of the counter")
 	await room.arrived
+	# Measured here, because the room has no size until it is laid out.
+	var counter_top := room.size.y * ShopRoom.COUNTER_Y / ShopRoom.ROOM.y
+	check(portrait.position.y < counter_top, "still behind the counter")
 	check(_find("Bubble").visible, "they never spoke")
 	room.leave()
 	await room.left
+	check(portrait.position.y >= counter_top, "still visible after leaving")
 	GameSession.visit_sky_map()
 	GameSession.open_shop()
-	check(_find("Bubble").visible, "a waiting customer should not walk in again")
+	check(_find("Bubble").visible, "a waiting customer should not pop up again")
 	GameSession.go_to_title()
 
 

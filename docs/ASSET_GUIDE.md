@@ -11,6 +11,7 @@ We draw for a **1920 x 1080** screen. Export at the size it appears, or up to tw
 | Customers | 840 x 1120, transparent | `customers/` | Yes |
 | Power pictures | 1200 x 800 | `puzzles/` | Yes |
 | Shop background | 1920 x 1080 | `backgrounds/` | Yes |
+| Shop counter | 1920 x 1080, transparent | `backgrounds/` | Yes |
 | Forge background | 1360 x 1080 | `backgrounds/` | Yes |
 | Mold shapes | 512 x 512, transparent | `molds/` | Yes |
 | Weapon parts | Transparent pieces aligned to a shared connector pivot | `parts/` | Assembly currently draws procedural silhouettes |
@@ -33,6 +34,8 @@ We draw for a **1920 x 1080** screen. Export at the size it appears, or up to tw
 
 A coloured panel is shown until then.
 
+The counter hides the bottom 125 pixels of an 840 x 1120 picture, so customers can be almost half bodies. Still draw them down to the bottom edge, because they bounce a little when they pop up.
+
 **To see a character in the game right away:** open `tests/customer_preview.tscn`, pick the customer in the Inspector, and press **F6**. It does not touch your real save.
 
 ### Backgrounds
@@ -41,8 +44,11 @@ The shop fills the whole screen, so it is **1920 x 1080**. In the forge, the sid
 
 | Picture | Where to drag it in Godot | Notes |
 |---|---|---|
-| Shop | `background` in `components/shop_room/shop_room.tscn` | Paint the door and window into it. The game draws stars inside the window, so keep its glass **empty and dark**: 580 wide and 300 tall, with its top left corner at (1130, 124). The door stays shut. Customers come in from the left edge and stand at the bottom left, and what they say covers the bottom right. Buttons sit in both top corners |
+| Shop | `background` in `components/shop_room/shop_room.tscn` | Paint the door and window into it. The game draws stars inside the window, so keep its glass **empty and dark**: 580 wide and 300 tall, with its top left corner at (1130, 124). The door stays shut. The counter hides everything below 785 from the top. Customers stand at the left, and what they say covers the bottom right. Buttons sit in both top corners |
+| Counter | `texture` on `Counter` in `components/shop_room/shop_room.tscn` | 1920 x 1080, **transparent** above the counter. It is drawn in front of the customer. Its top edge is 785 from the top. If that moves, a coder has to change `COUNTER_Y` in `shop_room.gd` |
 | Forge | `background` in `components/forge_room/forge_room.tscn` | Keep the middle dark and calm, so the stars stand out |
+
+`forge_guide.png` in `art_source/` shows what covers the forge background. Put it on a layer above your drawing, and hide it before you export.
 
 ### Power pictures
 

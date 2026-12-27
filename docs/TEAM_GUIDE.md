@@ -2,11 +2,14 @@
 
 ## Who does what
 
+jush-ua is responsible for all the code, so they cover both coder rows. NotNookie makes the backgrounds.
+
 | Role | Owns | First job |
 |---|---|---|
 | Coder A, "Shop" | `screens/title`, `shop`, `handover`, `day_end`, `sky_map`, and `components/sidebar`, `shop_room` | Make a customer walking in feel alive |
 | Coder B, "Forge" | `screens/forge`, `power`, `assembly`, and `components/shape_view` | Try heat and pour, and tune how hard they are |
-| Artist 1, "Characters" | Customers, backgrounds | Orion and the shop background |
+| Backgrounds, NotNookie | Shop and forge backgrounds | The shop background |
+| Artist 1, "Characters" | Customers | Orion |
 | Artist 2, "Weapons" | Power pictures, weapon parts, icons, buttons | The flame picture and the axe head |
 | Music and playtest | `assets/audio`, `data/audio`, playtest notes | Shop music and the star link sound |
 

@@ -23,7 +23,7 @@ One customer comes at a time. There is no clock: a day is 5 filled orders, and t
 
 ## The shop and the sidebar
 
-- **The shop** fills the whole screen. Customers walk in from the left, stand at the counter, and walk out the same way once they have paid. **Start forging** leads to a darker forge room, where the weapon is made.
+- **The shop** fills the whole screen. Customers pop up from behind the counter, and duck down again once they have paid. **Start forging** leads to a darker forge room, where the weapon is made.
 - **Shop and Forge tabs** at the top left go back and forth between the two rooms. The weapon waits exactly as it was left, even a half-solved star puzzle. The tabs are gone while heating, pouring and hammering.
 - **The sidebar** is only there in the forge, on the right. It is both the supply shop and the inventory. It shows the coins and only what the current step needs: weapons, then materials, then fittings.
 - **One click buys and uses** a weapon or material. The price is on the button, and it is greyed out if the player cannot afford it. A bought fitting goes into the parts list of the assembly.

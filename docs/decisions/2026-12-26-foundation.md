@@ -17,8 +17,9 @@ What we chose and why. Add a row when we decide something new, and move old idea
 | Going between shop and forge | Two tabs at the top. Not there during the heating, pouring and hammering | - |
 | Buying | One click buys and uses. Everything just costs coins, with no extra unlocking | - |
 | Sidebar during minigames | It stays, but dimmed | - |
-| Rooms | The shop, where customers walk in, and a separate forge room while making the weapon | - |
-| Arriving | Customers walk in from the left edge. The door is only scenery | Compared side by side with walking through the door |
+| Rooms | The shop, where customers come in, and a separate forge room while making the weapon | - |
+| Shop layout | A counter across the front, with the customer behind it and a chat bubble, like in Good Coffee, Great Coffee. The door and window stay. **The new bubble is not built yet** | The character artist can draw almost half bodies |
+| Arriving | Customers pop up from below, behind the counter. The door is only scenery | Goes with the counter |
 | Heat and pour | Two different games: tap when two lights meet, then tilt the metal from star to star, in order (jush-ua's rework, see [FORGE_REWORK.md](../FORGE_REWORK.md)) | They were the same timing bar with one key press each |
 | Harder bellows and pour | Uneven beats that speed up. Stars filled one at a time, in different places per weapon. A rarer material makes both harder | The first two minigames were too easy |
 | Hammering | About 20 sparks in random spots, speeding up. Some jumps fork into a gold star and a fake blue dot. A miss lowers quality | Dragging from spark to spark is the most fun part, so it is longer and harder than the rest |
@@ -67,6 +68,7 @@ What we chose and why. Add a row when we decide something new, and move old idea
 | A broken ring to mark the fake spark | Too hard to spot. A gold star and a blue dot replaced it |
 | Losing the spark when letting go of the mouse | Not chosen. Letting go is free |
 | Separate screens for supplies and for picking a weapon | Replaced by the sidebar |
+| Customers walking in from the left | Replaced by popping up from behind the counter |
 | Customers coming in through the door | It worked, but walking in from the left was picked |
 | Drawing each earned line by hand on the sky map | Replaced by lines that draw themselves |
 | The same timing bar for heat and pour | One key press each, so both felt under-used |

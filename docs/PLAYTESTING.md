@@ -44,7 +44,7 @@ Play one order per mold in the browser and again on Windows. Include the trident
 - [ ] The mold has the shape of the weapon that was picked, for every weapon
 - [ ] The last sparks fly to the stars. Choosing a power very quickly also works
 - [ ] The reaction and the pay make sense for what was made
-- [ ] The customer walks in, talks, and walks out after paying
+- [ ] The customer pops up behind the counter, talks, and ducks down after paying
 - [ ] One click in the sidebar buys and uses an item. What costs too much is greyed out
 - [ ] The Shop and Forge tabs go back and forth, and nothing is lost: picks, star puzzle, parts on the bench. They are gone while heating, pouring and hammering
 - [ ] The sidebar only shows in the forge, and cannot be clicked during a minigame
