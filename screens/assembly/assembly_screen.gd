@@ -8,7 +8,11 @@ const PART_BUTTON_SCRIPT: Script = preload("res://screens/assembly/assembly_part
 var _buttons: Dictionary[PartData, Button] = {}
 var _spare_buttons: Dictionary[WeaponHead, Button] = {}
 var _binding_progress: float = 0.0
-var _binding_held: bool = false
+var _binding_held: bool = false:
+	set(value):
+		if value != _binding_held:
+			_binding_held = value
+			EventBus.binding_held.emit(value, _binding_progress)
 var _mouse_down: bool = false
 var _revealing: bool = false
 var _finishing: bool = false
@@ -41,6 +45,7 @@ func _ready() -> void:
 	_assembly_board.setup(GameSession.assembly)
 	_assembly_board.assembly_changed.connect(_on_assembly_changed)
 	_assembly_board.part_placed.connect(EventBus.part_placed.emit)
+	_assembly_board.part_removed.connect(EventBus.part_removed.emit)
 	_bind_button.button_down.connect(_begin_binding)
 	_bind_button.button_up.connect(_end_binding)
 	_bind_button.mouse_exited.connect(_pause_binding)
@@ -139,6 +144,7 @@ func _put_back(head: WeaponHead) -> void:
 	GameSession.assembly.put_back_head(head)
 	_assembly_board.show_whole_weapon()
 	_on_assembly_changed()
+	EventBus.part_placed.emit(head.part())
 
 
 func _hold(part: PartData) -> void:
@@ -187,6 +193,7 @@ func _begin_reveal() -> void:
 	_assembly_board.held_part = null
 	_assembly_board.set_binding_held(true)
 	_assembly_board.set_binding(1.0, true)
+	EventBus.weapon_bound.emit()
 	_refresh()
 
 

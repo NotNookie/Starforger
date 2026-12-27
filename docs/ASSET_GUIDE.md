@@ -87,35 +87,63 @@ Check the assembly preview, attached weapon, rotation and flipping. Keep the whi
 
 ## Music and sound
 
-Sound works now, with no code needed:
+### Get the sound effects first
+
+Our sounds come from **RPG Crafting & Gathering SFX** by REEBOO Labs. We may use them in the game, but the licence does not allow putting the files in a public repository, and ours is public. So they are **not on GitHub**, and Git ignores their folder. Everyone who wants to hear them does this once:
+
+1. Download the free sample from https://reeboolabs.itch.io/rpg-crafting-gathering-sfx-free-sample and unzip it.
+2. Copy its `OGG` folder into `assets/audio/sfx/`, so you get `assets/audio/sfx/OGG/smithing/anvil_strike_01.ogg` and so on.
+3. Open Godot and let it import them.
+
+Without them the game runs, but only the music plays. **Whoever exports the game for itch.io must have them**, or the uploaded game has no sound effects.
+
+### Add or replace a sound
 
 1. Put the file in `assets/audio/music/` or `assets/audio/sfx/`.
 2. In Godot, open `data/audio/audio_library.tres`.
 3. Drag the file onto its slot in the Inspector, save, and press F5.
 
+An empty sound slot plays its sound from the pack, listed in `core/data/audio_library.gd`. A file on the slot replaces it. **Never drag a file from the `OGG` folder onto a slot**: the game would not start for anyone who does not have it.
+
 | | Format | Notes |
 |---|---|---|
 | Music | OGG | Must loop cleanly. Select it, open the Import tab, turn on Loop, and press Reimport |
-| Sounds | WAV | Short, with no silence at the start |
+| Sounds | WAV or OGG | Short, with no silence at the start |
 
-| Slot | When it plays |
-|---|---|
-| `title_music` | Title screen |
-| `shop_music` | Shop, handover, sky map, end of the day |
-| `crafting_music` | From Start forging to assembly |
-| `customer_arrived` | A customer walks in |
-| `item_bought` | Something is bought |
-| `weapon_sold` | The customer pays |
-| `star_moved` | A star is dropped in the constellation puzzle |
-| `star_linked` | A new line lands in the customer's constellation |
-| `star_fizzled` | Nothing uses it now. No need to make this one |
-| `picture_revealed` | A constellation is right and its picture appears |
-| `forge_struck` | Each linked spark, and each newly filled casting star. Up to 20 in a row, so keep it short |
-| `fake_spark_touched` | The player goes for a fake spark |
-| `constellation_finished` | A customer hands over their blueprint, after the last line |
-| `shop_lost` | Game over, the rent could not be paid |
-| `part_placed` | A part lands on the bench |
+| Slot | When it plays | Sound from the pack |
+|---|---|---|
+| `title_music` | Title screen | |
+| `shop_music` | Shop, handover, sky map, end of the day | |
+| `crafting_music` | From Start forging to assembly, softer | |
+| `button_clicked` | Any button, very softly | chop_hardwood |
+| `book_opened` | The handbook opens | herb_pluck |
+| `customer_arrived` | A customer pops up | craft_progress |
+| `item_bought` | Something is bought, and when the rent is paid | bag_store |
+| `weapon_sold` | A happy customer pays | craft_masterwork |
+| `weapon_okay` | A customer finds it okay | craft_common |
+| `weapon_disliked` | A customer is unhappy, or got the wrong weapon | craft_fizzle |
+| `constellation_finished` | A customer hands over their blueprint, after the last line | build_complete |
+| `shop_lost` | Game over, the rent could not be paid | enchant_fail |
+| `weapon_picked` | A weapon is picked from the shelf | stone_block_place |
+| `material_picked` | A material is picked from the shelf | ore_vein_break |
+| `heat_hit`, `heat_missed` | Each pair in Heat | hammer_hot_metal, pick_stone |
+| `pour_started` | Pour begins | liquid_pour |
+| `star_filled` | Each star filled in Pour | ingredient_drop |
+| `forge_struck` | Each linked spark. Up to 20 in a row, so keep it short | anvil_strike |
+| `spark_missed` | A spark faded | brew_puff |
+| `fake_spark_touched` | The player goes for a fake spark | craft_fizzle |
+| `weapon_forged` | Hammer is done | quench_hiss |
+| `star_linked` | A new line lands in the customer's constellation | pick_crystal |
+| `picture_revealed` | A constellation is right and its picture appears | enchant_apply |
+| `handle_placed` | A handle lands on the bench | beam_hammer |
+| `part_placed` | A fitting or a head lands on the bench | pick_iron |
+| `part_removed` | A part is taken off the bench | log_split |
+| `stars_binding` | While the bind button is held. Goes on from the same spot after a pause | rune_charge |
+| `weapon_bound` | The weapon is finished | grindstone_sharpen |
+| `star_fizzled` | Nothing uses it now | craft_fizzle |
+
+`timber_fall`, `mortar_grind`, `berry_pick`, `bellows_pump` and the two loops are not used. Moving stars in the puzzle is silent on purpose, because the same sound on every star got annoying. The forge has no fire or bubbling on repeat, because it drowned out the music.
 
 Do not rely on Godot's reverb or other bus effects. They do not work in the browser, so put them in the file itself.
 
-**Keep a credits list.** If a font, sound or picture is not made by us, write down where it came from and its licence.
+**Keep the [credits list](CREDITS.md).** If a font, sound or picture is not made by us, write down where it came from and its licence.

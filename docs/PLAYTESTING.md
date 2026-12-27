@@ -5,6 +5,7 @@
 Play one order per mold in the browser and again on Windows. Include the trident and whip.
 
 - [ ] The game starts, and sound plays after the first click
+- [ ] Buttons, purchases and the forge steps all make a sound. If not, the export was made without the sound files
 - [ ] Dragging a star takes its lines along, and it stays where it is dropped
 - [ ] Both powers of a material can be finished, and they give the right power
 - [ ] Lines glow when they are right, and the shape finishes as soon as all of them glow

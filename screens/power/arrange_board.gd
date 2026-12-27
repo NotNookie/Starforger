@@ -4,7 +4,6 @@ extends ShapeView
 ## glow when they are right.
 
 signal connections_changed(matched: int, total: int)
-signal star_moved
 signal solved
 
 const NO_STAR: int = ShapePuzzle.NO_STAR
@@ -40,7 +39,6 @@ func shuffle(scrambled_count: int) -> void:
 	_hinted_star = NO_STAR
 	_scramble(scrambled_count)
 	_glide_to(_puzzle.stars).tween_callback(_show_puzzle)
-	star_moved.emit()
 
 
 func give_hint() -> void:
@@ -103,7 +101,6 @@ func _show_puzzle() -> void:
 
 ## The shape is only checked when a star is let go, so it never finishes mid-drag.
 func _check_shape() -> void:
-	star_moved.emit()
 	if not _puzzle.is_solved():
 		return
 	_is_solved = true

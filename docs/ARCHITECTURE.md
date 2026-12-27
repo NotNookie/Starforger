@@ -157,5 +157,7 @@ Always play the exported build before sharing it. Some problems only appear ther
 
 `Web` and `Windows` presets are ready in Project > Export. Install the 4.4 export templates first.
 
+**Get the [sound effects](ASSET_GUIDE.md#get-the-sound-effects-first) before you export.** They are not on GitHub, and without them the exported game only has music.
+
 - **Web:** export, then zip the **contents** of `build/web` so `index.html` is at the top. Upload to itch.io as an HTML project. SharedArrayBuffer is not needed.
 - **Windows:** the exe uses Godot's icon for now. To use ours, set up rcedit in Editor Settings and turn on Modify Resources in the preset.

@@ -11,6 +11,7 @@ const SUITES: Array[Script] = [
 	preload("res://tests/suites/test_progress.gd"),
 	preload("res://tests/suites/test_content.gd"),
 	preload("res://tests/suites/test_full_loop.gd"),
+	preload("res://tests/suites/test_audio.gd"),
 	preload("res://tests/suites/test_vault.gd"),
 ]
 const TEST_SAVE_PATH: String = "user://test_save.json"

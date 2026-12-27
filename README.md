@@ -9,6 +9,7 @@ A 2D game made in **Godot 4.4**, for the browser and Windows.
 1. Get **Godot 4.4 stable, standard version** (not .NET). Everyone must use the same version, because newer ones rewrite project files.
 2. Open Godot, choose Import, and pick `project.godot` in this folder.
 3. Press **F5** to play.
+4. Hear only music? The sound effects may not be on GitHub. [Get them here](docs/ASSET_GUIDE.md#get-the-sound-effects-first).
 
 The full loop is playable now with placeholder shapes instead of art.
 

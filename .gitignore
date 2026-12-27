@@ -24,3 +24,7 @@ desktop.ini
 
 # Personal Claude Code settings
 .claude/settings.local.json
+
+# Bought or free sound packs. Their licence does not allow public repositories.
+# docs/ASSET_GUIDE.md says how to get them.
+/assets/audio/sfx/OGG/

@@ -23,10 +23,12 @@ func _ready() -> void:
 	_heat_board.feedback.connect(func(_message: String) -> void:
 		_result_label.text = "Follow the ring. Tap as it closes."
 	)
+	_heat_board.tapped.connect(EventBus.heat_tapped.emit)
 	_pour_board.star_filled.connect(_on_star_filled)
 	_pour_board.finished.connect(_finish_step)
 	_spark_board.changed.connect(_on_sparks_changed)
 	_spark_board.spark_linked.connect(EventBus.forge_struck.emit.bind(1.0))
+	_spark_board.spark_missed.connect(EventBus.spark_missed.emit)
 	_spark_board.fake_spark_touched.connect(EventBus.fake_spark_touched.emit)
 	_spark_board.finished.connect(_finish_step)
 	GameSession.pick_made.connect(_on_pick_made)
@@ -74,11 +76,13 @@ func _begin_step() -> void:
 				step, GameSession.forging_blueprint().mold_shape, GameSession.material.color,
 				GameSession.difficulty()
 			)
+	EventBus.forge_step_started.emit(step.kind)
 
 
 func _finish_step(score: float) -> void:
 	var step := _current_step()
 	_step_scores.append(score)
+	EventBus.forge_step_finished.emit(step.kind)
 	_title.text = "%s   %d%%" % [step.display_name, roundi(score * 100.0)]
 	match step.kind:
 		ForgeStepData.Kind.HEAT:
@@ -124,7 +128,7 @@ func _advance_step() -> void:
 
 func _on_star_filled(score: float) -> void:
 	_result_label.text = "Last star - " + _describe(score)
-	EventBus.forge_struck.emit(score)
+	EventBus.mold_star_filled.emit(score)
 
 
 func _on_sparks_changed() -> void:

@@ -50,21 +50,9 @@ Use solid white silhouettes touching the top and bottom edges. Check the groove,
 - [ ] Flail
 - [ ] Mechanical crossbow
 
-## Sound effects · short WAV files
+## Sound effects
 
-All 11 active slots are empty in `data/audio/audio_library.tres`. Put files in `assets/audio/sfx/`. Keep repeated sounds short. The unused `star_fizzled` slot can wait.
-
-- [ ] `forge_struck` — Hammer strikes and Pour star fills
-- [ ] `fake_spark_touched` — Hammer decoy
-- [ ] `part_placed` — assembly placement
-- [ ] `star_moved` — move a power star
-- [ ] `picture_revealed` — solve a power constellation
-- [ ] `star_linked` — earn a customer constellation line
-- [ ] `constellation_finished` — unlock a blueprint
-- [ ] `customer_arrived` — customer entrance
-- [ ] `item_bought` — purchase
-- [ ] `weapon_sold` — payment
-- [ ] `shop_lost` — game over
+- [x] All slots have a sound. The files are not on GitHub, so [get them first](ASSET_GUIDE.md#get-the-sound-effects-first).
 
 ## Integration only
 
@@ -78,7 +66,7 @@ All 11 active slots are empty in `data/audio/audio_library.tres`. Put files in `
 - [ ] Custom font and final button styling
 - [ ] Game icon to replace the default Godot icon
 - [ ] itch.io cover and gameplay screenshots
-- [ ] Credits and licenses for art, fonts and audio
+- [ ] Credits and licenses for art and fonts. Sounds are in [CREDITS.md](CREDITS.md)
 
 Dedicated trait icons and custom spark or glow textures are optional. The game already draws effects and uses text for traits.
 

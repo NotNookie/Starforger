@@ -25,7 +25,7 @@ Take **Orion's fire axe** all the way before touching the others. It shows us wh
 | Coder B | Material art is in Heat. Replace the fire when available. |
 | Artist 1 | Orion, shop background, forge background |
 | Artist 2 | Flame picture, axe mold shape, axe head, handles, Jagged edge, finished axe |
-| Music | Shop and crafting music, star move, reveal, hammer and fake spark sounds |
+| Music | Listen to all the sounds in the game, and say which ones do not fit |
 | Playtest | Watch 3 people outside the team play |
 
 ## 2. All five customers

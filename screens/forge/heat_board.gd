@@ -2,6 +2,7 @@ class_name HeatBoard
 extends HoldBoard
 
 signal feedback(message: String)
+signal tapped(score: float)
 
 var heat: HeatBalance
 var _material: Color
@@ -47,6 +48,7 @@ func _report() -> void:
 	else:
 		_result = "Weak · Early" if heat.last_offset < 0.0 else "Weak · Late"
 	feedback.emit(_result)
+	tapped.emit(grade)
 
 
 func _gui_input(event: InputEvent) -> void:

@@ -35,6 +35,7 @@ func toggle(topic := "") -> void:
 			get_viewport().gui_cancel_drag()
 		get_tree().paused = true
 		show()
+		EventBus.book_opened.emit()
 		_show_topic(_current_topic() if topic.is_empty() else topic)
 		$Page/Heading/Close.grab_focus()
 

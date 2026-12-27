@@ -4,6 +4,7 @@ extends Control
 
 signal assembly_changed
 signal part_placed(part: PartData)
+signal part_removed
 
 enum PieceKind { NONE, HEAD, HANDLE, FITTING }
 
@@ -836,6 +837,7 @@ func _remove_near(world: Vector2) -> void:
 	_selected_index = -1
 	held_part = null
 	assembly_changed.emit()
+	part_removed.emit()
 	queue_redraw()
 
 

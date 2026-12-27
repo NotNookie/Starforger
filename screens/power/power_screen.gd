@@ -25,7 +25,6 @@ func _ready() -> void:
 	var views: Array[ShapeView] = []
 	for picture in sky.pictures:
 		views.append(_add_choice(PowerShape.from_sky(sky, picture)))
-	_arrange_board.star_moved.connect(EventBus.star_moved.emit)
 	_arrange_board.connections_changed.connect(func(matched: int, total: int) -> void:
 		_hint_label.text = "%d / %d lines matched   ·   Drag stars to match the pattern." % [matched, total]
 	)
