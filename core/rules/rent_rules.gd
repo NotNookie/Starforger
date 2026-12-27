@@ -4,9 +4,9 @@ extends RefCounted
 
 const ORDERS_PER_DAY: int = 5
 const FIRST_RENT: int = 100
-const RAISE_PER_DAY: int = 30
+const RAISE_PER_DAY: int = 25
 ## It stops here, so a decent player can keep the shop open for as long as they like.
-const HIGHEST_RENT: int = 220
+const HIGHEST_RENT: int = 200
 
 
 ## Days are counted from 1.

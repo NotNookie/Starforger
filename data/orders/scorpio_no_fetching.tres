@@ -16,4 +16,4 @@ accepted_blueprints = Array[ExtResource("1_adb0d")]([ExtResource("2_2x1yb")])
 wanted_power = ExtResource("4_jgkiq")
 wanted_traits = Array[ExtResource("5_5x2ih")]([ExtResource("6_vk0pf")])
 wanted_heads = Array[ExtResource("1_adb0d")]([])
-full_pay = 60
+full_pay = 70

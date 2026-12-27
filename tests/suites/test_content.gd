@@ -196,7 +196,8 @@ func test_rarer_requests_want_more_and_pay_more() -> void:
 	for order in _all_orders():
 		var rarity := GameSession.wanted_rarity(order)
 		var extras := order.wanted_traits.size() + maxi(order.wanted_heads.size() - 1, 0)
-		pays[rarity].append(order.full_pay)
+		# Compare base pay before the 20 coins per extra head.
+		pays[rarity].append(order.full_pay - 20 * maxi(order.wanted_heads.size() - 1, 0))
 		match rarity:
 			MaterialData.Rarity.COMMON:
 				check(extras <= 1, "%s wants a lot for a common material" % order.id)
@@ -207,10 +208,13 @@ func test_rarer_requests_want_more_and_pay_more() -> void:
 
 
 func test_forge_art_is_available_and_dagger_grip_fits() -> void:
+	for part in [preload("res://data/materials/emberstone.tres"), preload("res://data/parts/flail_ball.tres")]:
+		var icon := part.icon as AtlasTexture
+		check(icon != null and icon.atlas != null and Rect2(Vector2.ZERO, icon.atlas.get_size()).encloses(icon.region), "invalid icon bounds for %s" % part.id)
 	for item: Resource in _library.materials + _library.fittings + _library.handles:
 		check(item.get("icon") is Texture2D, "missing icon on %s" % item.resource_path)
 	for bp in _library.blueprints:
-		if bp.id in [&"axe", &"dagger", &"trident", &"hammer", &"bow", &"whip"]:
+		if bp.id in [&"axe", &"dagger", &"trident", &"hammer", &"bow", &"whip", &"flail"]:
 			check(bp.head.icon != null and bp.preview_texture() == bp.head.icon, "missing %s art" % bp.id)
 		if bp.id == &"dagger":
 			var assembly := WeaponAssembly.new(bp)

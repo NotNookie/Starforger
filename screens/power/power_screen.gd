@@ -76,6 +76,9 @@ func _fly_stars(from: PackedVector2Array, views: Array[ShapeView]) -> void:
 	# The views only know their size and place after the layout is done.
 	await get_tree().process_frame
 	if not views[0].is_visible_in_tree():
+		# The shop can hide the puzzle during the layout frame, before a tween exists.
+		for view in views:
+			view.show_stars = true
 		return
 	var to := PackedVector2Array()
 	for view in views:

@@ -2,11 +2,12 @@ class_name Sidebar
 extends PanelContainer
 ## The supply shop and the inventory in one. It is only there while a weapon is being made,
 ## and shows what the current step needs.
-## One click uses an item, and buys it first if the player has none.
+## Materials are bought on selection. Blueprint purchases require confirmation.
 
 ## Each entry updates one button.
 var collapsed := false
 var _refreshers: Array[Callable] = []
+var _pending_blueprint: BlueprintData
 
 @onready var _money_label: Label = %MoneyLabel
 @onready var _picks_label: Label = %PicksLabel
@@ -34,16 +35,39 @@ func _ready() -> void:
 
 
 func _add_blueprint(blueprint: BlueprintData) -> void:
-	var button := _add_button(_blueprint_list, GameSession.choose_blueprint.bind(blueprint))
+	var button := _add_button(_blueprint_list, _on_blueprint_pressed.bind(blueprint))
 	_refreshers.append(func() -> void:
 		var is_owned := SaveManager.progress.owns_blueprint(blueprint)
 		# Rewards are a surprise until the player has learned them.
 		button.visible = is_owned or not blueprint.is_reward
 		button.disabled = not _is_open() or not (is_owned or _can_afford(blueprint.price))
-		button.text = blueprint.display_name if is_owned else "%s (%d coins)" % [blueprint.display_name, blueprint.price]
-		button.tooltip_text = blueprint.description
+		if is_owned:
+			button.text = blueprint.display_name
+			button.tooltip_text = blueprint.description
+		else:
+			var is_pending := _pending_blueprint == blueprint
+			button.text = "%s %s · %d coins" % [
+				"Confirm" if is_pending else "Buy", blueprint.display_name, blueprint.price
+			]
+			button.tooltip_text = (
+				"Spend %d coins to unlock this blueprint. Choose your weapon afterward." % blueprint.price
+				if is_pending else "Click once to review the %d coin purchase." % blueprint.price
+			)
 		_set_icon(button, blueprint.preview_texture() if button.visible else null)
 	)
+
+
+func _on_blueprint_pressed(blueprint: BlueprintData) -> void:
+	if SaveManager.progress.owns_blueprint(blueprint):
+		_pending_blueprint = null
+		GameSession.choose_blueprint(blueprint)
+		return
+	if _pending_blueprint == blueprint:
+		_pending_blueprint = null
+		GameSession.purchase_blueprint(blueprint)
+	else:
+		_pending_blueprint = blueprint
+	_refresh()
 
 
 func _add_material(material: MaterialData) -> void:
@@ -116,6 +140,8 @@ func _refresh() -> void:
 	visible = GameSession.is_crafting(stage) and not collapsed
 	_money_label.text = "%d coins" % SaveManager.progress.money
 	_blueprint_list.visible = GameSession.blueprint == null
+	if not visible or not _blueprint_list.visible:
+		_pending_blueprint = null
 	_fitting_list.visible = stage == GameSession.Stage.ASSEMBLY
 	_head_list.visible = _fitting_list.visible
 	_material_list.visible = not _blueprint_list.visible and not _fitting_list.visible

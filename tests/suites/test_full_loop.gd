@@ -320,7 +320,27 @@ func test_every_weapon_fits_on_the_screen() -> void:
 	GameSession.go_to_title()
 
 
-func test_sidebar_buys_and_uses_in_one_click() -> void:
+func test_order_budget_and_recovery() -> void:
+	var progress := SaveManager.progress
+	progress.orders_filled = 5
+	var double_axe: OrderData = preload("res://data/orders/orion_both_ways.tres")
+	progress.money = 29
+	progress.stock[&"emberstone"] = 1
+	check(not GameSession._can_ask_for(double_axe), "missing second ingot and fitting")
+	progress.money = 30
+	check(GameSession._can_ask_for(double_axe), "exact budget with one stored ingot")
+	progress.money = 0
+	GameSession.call_next_customer()
+	check_equal(GameSession.order.id, &"recovery_axe_order", "empty wallet")
+	check_equal(GameSession._minimum_supply_cost(GameSession.order), 0, "free supplies")
+	progress.orders_today = RentRules.ORDERS_PER_DAY - 1
+	progress.money = 15
+	GameSession.call_next_customer()
+	check(GameSession.order.full_pay >= progress.rent() - progress.money, "rent recovery")
+	GameSession.go_to_title()
+
+
+func test_sidebar_confirms_blueprint_and_uses_material_in_one_click() -> void:
 	var library := GameSession.library
 	var progress := SaveManager.progress
 	var hammer: BlueprintData = library.blueprints.filter(
@@ -338,14 +358,22 @@ func test_sidebar_buys_and_uses_in_one_click() -> void:
 	await _settle()
 	await _click(_find("StartButton"))
 	check(_find("Sidebar").visible, "no sidebar in the forge")
-	await _click(_button_starting_with(_find("BlueprintList"), hammer.display_name))
+	check_equal(hammer.price, 45, "hammer price")
+	await _click(_button_starting_with(_find("BlueprintList"), "Buy Hammer"))
 	check(GameSession.blueprint == null, "got a weapon without enough coins")
 
 	progress.money = hammer.price + ember.price
 	GameSession.money_changed.emit(progress.money)
+	await _click(_button_starting_with(_find("BlueprintList"), "Buy Hammer"))
+	check_equal(progress.money, hammer.price + ember.price, "no charge before confirmation")
+	check(GameSession.blueprint == null, "selected before confirmation")
+	await _click(_button_starting_with(_find("BlueprintList"), "Confirm Hammer"))
+	check(progress.owns_blueprint(hammer), "confirmed blueprint not unlocked")
+	check(GameSession.blueprint == null, "purchase forced the wrong weapon for this order")
+	check_equal(progress.money, ember.price, "coins after the blueprint")
 	await _click(_button_starting_with(_find("BlueprintList"), hammer.display_name))
 	check_equal(GameSession.blueprint, hammer, "weapon being made")
-	check_equal(progress.money, ember.price, "coins after the blueprint")
+	check_equal(progress.money, ember.price, "charged twice for blueprint")
 	await _click(_button_starting_with(_find("MaterialList"), ember.display_name))
 	check_equal(GameSession.material, ember, "chosen material")
 	check_equal(progress.money, 0, "coins after the material")
@@ -394,6 +422,25 @@ func test_the_forge_waits_while_the_player_is_in_the_shop() -> void:
 	GameSession.start_visit(customer, order)
 	GameSession.enter_forge()
 	check_equal(GameSession.stage, GameSession.Stage.FORGE, "a new order must start from the beginning")
+	GameSession.go_to_title()
+
+
+func test_shop_during_star_flight_setup() -> void:
+	var customer := GameSession.library.customers[0]
+	var order := customer.orders[0]
+	GameSession.start_visit(customer, order)
+	GameSession.enter_forge()
+	GameSession.choose_blueprint(order.accepted_blueprints[0])
+	GameSession.choose_material(_material_for(order))
+	GameSession.finish_forging(1.0)
+	await _settle()
+	_button_starting_with(_find("Choices"), order.wanted_power.display_name).pressed.emit()
+	GameSession.visit_shop()
+	await _settle()
+	GameSession.enter_forge()
+	await _settle()
+	var board: ArrangeBoard = _find("ArrangeBoard")
+	check(board.can_change(), "stars stayed hidden after returning from the shop")
 	GameSession.go_to_title()
 
 
@@ -708,6 +755,9 @@ func _fill_order(blueprint: BlueprintData) -> bool:
 	await _find("ShopRoom").arrived
 	await _settle()
 	await _click(_find("StartButton"))
+	if not SaveManager.progress.owns_blueprint(blueprint):
+		await _click(_button_starting_with(_find("BlueprintList"), "Buy " + blueprint.display_name))
+		await _click(_button_starting_with(_find("BlueprintList"), "Confirm " + blueprint.display_name))
 	await _click(_button_starting_with(_find("BlueprintList"), blueprint.display_name))
 
 	var material := _material_for(order)

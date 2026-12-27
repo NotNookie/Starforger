@@ -7,6 +7,7 @@ extends Control
 @onready var _title: Label = %Title
 @onready var _reaction_label: Label = %ReactionLabel
 @onready var _pay_label: Label = %PayLabel
+@onready var _net_label: Label = %NetLabel
 @onready var _weapon_label: Label = %WeaponLabel
 @onready var _wishes_label: Label = %WishesLabel
 @onready var _line_label: Label = %LineLabel
@@ -24,6 +25,12 @@ func _ready() -> void:
 	_shop_room.show_customer(GameSession.customer)
 	_reaction_label.text = _reaction_to(verdict.mood)
 	_pay_label.text = "+%d coins" % verdict.pay
+	var supply_cost := GameSession.material.price * GameSession.assembly.forged_count()
+	for fitting: PartData in GameSession.assembly.fittings:
+		supply_cost += fitting.price
+	var net := verdict.pay - supply_cost
+	var net_text := "+%d" % net if net >= 0 else "-%d" % absi(net)
+	_net_label.text = "Supplies used: %d coins   ·   Net: %s coins" % [supply_cost, net_text]
 	_weapon_label.text = "%s with %s, forged at %d%%" % [
 		ForgedWeapon.title_of(weapon.heads), _names([weapon.power] + weapon.traits),
 		roundi(weapon.quality * 100.0)
@@ -60,7 +67,7 @@ func _hand_over_reward() -> void:
 	_reward_label.text = "You can now make a %s!" % (
 		customer.constellation_reward.display_name.to_lower()
 	)
-	for label: Label in [_weapon_label, _wishes_label, _line_label]:
+	for label: Label in [_weapon_label, _wishes_label, _line_label, _net_label]:
 		label.hide()
 	_reward.show()
 	_next_button.disabled = false

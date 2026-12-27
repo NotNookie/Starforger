@@ -9,6 +9,7 @@ enum PieceKind { NONE, HEAD, HANDLE, FITTING }
 
 const SNAP_RADIUS: float = WeaponAssembly.CONNECTION_RADIUS
 const HANDLE_WIDTH: float = 30.0
+const MIN_ZOOM := 0.05
 const GUIDE_SPACING: float = 52.0
 const JOINED := Color("79ecd5")
 const LOOSE := Color("ff997e")
@@ -100,7 +101,7 @@ func show_whole_weapon() -> void:
 		(size.x - 48.0) / maxf(bounds.size.x, 1.0),
 		(size.y - 48.0) / maxf(bounds.size.y, 1.0)
 	)
-	_zoom = clampf(_zoom, 0.05, 1.0)
+	_zoom = clampf(_zoom, MIN_ZOOM, 1.0)
 	_camera = bounds.get_center()
 	queue_redraw()
 
@@ -196,6 +197,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and event.physical_keycode == FLIP_KEY:
 		_flip_selected_head()
 	elif event.is_action_pressed(&"ui_cancel"):
+		_cancel_drag()
 		held_part = null
 		_selected_kind = PieceKind.NONE
 		_selected_index = -1
@@ -644,7 +646,15 @@ func _rotate_group(group: Array[Dictionary], pivot: Vector2) -> void:
 func _flip_selected_head() -> void:
 	if held_part != null or _selected_kind != PieceKind.HEAD:
 		return
-	_assembly.heads[_selected_index].flip()
+	var head := _assembly.heads[_selected_index]
+	var before := head.position
+	head.flip()
+	if _drag_kind == PieceKind.HEAD:
+		# Mirroring an off-center socket moves the head origin under the pointer.
+		var shift := head.position - before
+		_drag_offset += shift
+		_drag_initial_position += shift
+		_record_drag_positions()
 	assembly_changed.emit()
 	queue_redraw()
 
@@ -835,7 +845,7 @@ func _is_selected(kind: PieceKind, index: int) -> bool:
 
 func _zoom_at(screen_position: Vector2, factor: float) -> void:
 	var world_before := _screen_to_world(screen_position)
-	_zoom = clampf(_zoom * factor, 0.3, 1.5)
+	_zoom = clampf(_zoom * factor, MIN_ZOOM, 1.5)
 	_camera = world_before - (screen_position - size * 0.5) / _zoom
 
 

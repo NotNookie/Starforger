@@ -52,13 +52,23 @@ func _ready() -> void:
 
 
 func quit_game() -> void:
+	await shutdown(0)
+
+
+func shutdown(exit_code: int) -> void:
 	if _quitting:
 		return
 	_quitting = true
+	if _music_fade != null:
+		_music_fade.kill()
 	_music_player.stop()
+	for player in _sfx_players:
+		player.stop()
 	# Give the audio mixer time to release the looping MP3 before teardown.
-	await get_tree().create_timer(0.15, true, false, true).timeout
-	get_tree().quit()
+	var deadline := Time.get_ticks_msec() + 150
+	while Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+	get_tree().quit(exit_code)
 
 
 func is_music_muted() -> bool:

@@ -19,6 +19,7 @@ const MOST_SCRAMBLED_STARS: int = 12
 const HINT_PRICE: int = 5
 ## New players only get orders for weapons with one head.
 const EXTRA_HEADS_AFTER_ORDERS: int = 3
+const NO_AFFORDABLE_ORDER: int = 1000000
 
 ## A variable, not a constant: Godot 4.4 mistypes items read from a constant resource.
 var library: ContentLibrary = preload("res://data/content_library.tres")
@@ -76,7 +77,12 @@ func call_next_customer() -> void:
 	if SaveManager.progress.is_rent_due():
 		_change_stage(Stage.DAY_END)
 		return
+	var progress := SaveManager.progress
 	var visits := _possible_visits()
+	var rent_recovery := progress.orders_left_today() == 1 and progress.money < progress.rent()
+	if visits.is_empty() or rent_recovery:
+		start_visit(_recovery_customer(), _recovery_order(rent_recovery))
+		return
 	var is_first_order := SaveManager.progress.orders_filled == 0 and customer == null
 	var visit: Array = visits.front() if is_first_order else visits.pick_random()
 	start_visit(visit[0], visit[1])
@@ -135,13 +141,19 @@ func can_leave_forge() -> bool:
 	return stage in [Stage.POWER, Stage.ASSEMBLY] or (stage == Stage.FORGE and material == null)
 
 
-## Buys the blueprint first if the player does not own it yet.
+## Selects an owned blueprint for the current order.
 func choose_blueprint(chosen: BlueprintData) -> void:
 	var progress := SaveManager.progress
-	if not progress.owns_blueprint(chosen) and not _finish_purchase(progress.buy_blueprint(chosen)):
+	if not progress.owns_blueprint(chosen):
 		return
 	blueprint = chosen
 	pick_made.emit()
+
+
+## Purchases a blueprint after the player confirms its price.
+func purchase_blueprint(chosen: BlueprintData) -> void:
+	if stage == Stage.FORGE and blueprint == null and material == null:
+		_finish_purchase(SaveManager.progress.buy_blueprint(chosen))
 
 
 ## Buys the material first if there is none in stock. It is only used up at the handover.
@@ -311,7 +323,74 @@ func _can_ask_for(candidate: OrderData) -> bool:
 	return (
 		candidate.accepted_blueprints.any(progress.owns_blueprint)
 		and candidate.wanted_heads.all(progress.owns_blueprint)
+		and _minimum_supply_cost(candidate) <= progress.money
 	)
+
+
+## Minimum cash needed to make this order from owned blueprints and current stock.
+func _minimum_supply_cost(candidate: OrderData) -> int:
+	var best_cost := NO_AFFORDABLE_ORDER
+	var required_material := library.material_with(candidate.wanted_power)
+	if required_material == null:
+		return best_cost
+
+	for accepted: BlueprintData in candidate.accepted_blueprints:
+		if not SaveManager.progress.owns_blueprint(accepted):
+			continue
+		var head_count := 1 + WeaponJudge.extra_heads(candidate, accepted).size()
+		var needed_materials := maxi(
+			head_count - SaveManager.progress.stock.get(required_material.id, 0), 0
+		)
+		var cost := needed_materials * required_material.price
+		var stock_left := SaveManager.progress.stock.duplicate()
+		for wanted: TraitData in candidate.wanted_traits:
+			var options: Array[PartData] = []
+			for fitting: PartData in library.fittings:
+				if fitting.granted_trait == wanted:
+					options.append(fitting)
+			if options.is_empty():
+				cost = NO_AFFORDABLE_ORDER
+				break
+			options.sort_custom(func(a: PartData, b: PartData) -> bool: return a.price < b.price)
+			var stocked_option: PartData
+			for option: PartData in options:
+				if option.price == 0 or stock_left.get(option.id, 0) > 0:
+					stocked_option = option
+					break
+			if stocked_option != null:
+				if stocked_option.price > 0:
+					stock_left[stocked_option.id] -= 1
+			else:
+				cost += options.front().price
+			if cost >= NO_AFFORDABLE_ORDER:
+				break
+		best_cost = mini(best_cost, cost)
+	return best_cost
+
+
+func _recovery_customer() -> CustomerData:
+	for candidate: CustomerData in library.customers:
+		if candidate.id == &"orion":
+			return candidate
+	return library.customers.front()
+
+
+## A free-iron starter order keeps the shop playable when other orders are out of reach.
+func _recovery_order(is_rent_recovery: bool) -> OrderData:
+	var recovery := OrderData.new()
+	recovery.id = &"recovery_axe_order"
+	recovery.reminder = "A sturdy iron axe. Iron is free."
+	recovery.message = "I can use a sturdy iron axe for everyday work. I'll pay on delivery."
+	var accepted_blueprints: Array[BlueprintData] = []
+	accepted_blueprints.append(load("res://data/blueprints/axe.tres") as BlueprintData)
+	recovery.accepted_blueprints = accepted_blueprints
+	recovery.wanted_power = load("res://data/traits/sturdy.tres") as TraitData
+	if is_rent_recovery:
+		var shortfall := SaveManager.progress.rent() - SaveManager.progress.money
+		recovery.full_pay = maxi(70, shortfall * 2)
+	else:
+		recovery.full_pay = 70
+	return recovery
 
 
 func _has_material_for(head_count: int) -> bool:

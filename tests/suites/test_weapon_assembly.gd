@@ -292,6 +292,37 @@ func test_r_key_rotates_connected_group_when_shift_is_not_held() -> void:
 	board.free()
 
 
+func test_flip_during_drag_keeps_whip_connected() -> void:
+	var assembly := WeaponAssembly.new(preload("res://data/blueprints/whip.tres"))
+	assembly.add_handle(_library.handles[0], assembly.head_handle_socket())
+	var board := AssemblyBoard.new()
+	add_child(board)
+	board.setup(assembly)
+	var grab := assembly.heads[0].position
+	board._begin_left_action(board._world_to_screen(grab))
+	board._flip_selected_head()
+	var motion := InputEventMouseMotion.new()
+	motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+	motion.position = board._world_to_screen(grab + Vector2(20, 10))
+	board._gui_input(motion)
+	check(assembly.is_finished(), "drag separated the flipped whip from its handle")
+	board._finish_drag()
+
+
+func test_zoom_out_after_fitting_long_weapon() -> void:
+	var board := AssemblyBoard.new()
+	add_child(board)
+	board.size = Vector2(600, 400)
+	var assembly := _axe_with_handle()
+	for i in 20:
+		assembly.add_handle(_library.handles[0], assembly.handle_end(i))
+	board.setup(assembly)
+	board.show_whole_weapon()
+	var before := board._zoom
+	board._zoom_at(board.size / 2.0, 1.0 / 1.12)
+	check(board._zoom <= before, "zooming out enlarged the weapon")
+
+
 func test_rotating_while_dragging_keeps_the_rotated_pose_on_mouse_motion() -> void:
 	for grab_handle in [false, true]:
 		var assembly := _axe_with_handle()

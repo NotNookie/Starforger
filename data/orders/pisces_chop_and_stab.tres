@@ -17,4 +17,4 @@ accepted_blueprints = Array[ExtResource("s_blueprint")]([ExtResource("b_axe"), E
 wanted_power = ExtResource("t_frozen")
 wanted_traits = Array[ExtResource("s_trait")]([ExtResource("t_stun")])
 wanted_heads = Array[ExtResource("s_blueprint")]([ExtResource("b_axe"), ExtResource("b_dagger")])
-full_pay = 140
+full_pay = 160

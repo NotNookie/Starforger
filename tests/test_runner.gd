@@ -41,4 +41,4 @@ func _ready() -> void:
 	if FileAccess.file_exists(TEST_SAVE_PATH):
 		DirAccess.remove_absolute(TEST_SAVE_PATH)
 	print("%d tests, %d failed" % [test_count, failed_count])
-	get_tree().quit(1 if failed_count > 0 else 0)
+	await AudioManager.shutdown(1 if failed_count > 0 else 0)
