@@ -11,6 +11,32 @@ func _all_orders() -> Array[OrderData]:
 	return orders
 
 
+func test_room_art_and_customer_window() -> void:
+	var shop: ShopRoom = preload("res://components/shop_room/shop_room.tscn").instantiate()
+	var forge: ForgeRoom = preload("res://components/forge_room/forge_room.tscn").instantiate()
+	add_child(shop)
+	shop.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	add_child(forge)
+	check_equal(shop.background.get_size(), ShopRoom.ROOM, "shop background")
+	check_equal(forge.background.get_size(), ShopRoom.ROOM, "forge background")
+	var portrait: CustomerPortrait = shop.get_node("CustomerPortrait")
+	var stars: ConstellationView = shop.get_node("ConstellationView")
+	for customer in _library.customers:
+		shop.show_customer(customer)
+		if customer.id in [&"aquarius", &"taurus", &"pisces"]:
+			check(portrait.texture != null and portrait.material is ShaderMaterial, "missing portrait or mask for %s" % customer.id)
+			check(not portrait.texture.resource_path.ends_with("pisces_test.png"), "test portrait still in use")
+		else:
+			check(portrait.material == null, "paper mask carried over")
+		for room_size in [Vector2(1920, 1080), Vector2(2560, 1080)]:
+			shop.size = room_size
+			for i in customer.constellation_stars.size():
+				var point := (stars.position + stars.star_position(i)) * ShopRoom.ROOM / shop.size
+				check(Rect2(1156, 150, 217, 224).grow(-11).has_point(point), "star outside window for %s" % customer.id)
+	shop.free()
+	forge.free()
+
+
 func test_every_sky_can_be_solved() -> void:
 	for material in _library.materials:
 		var sky := material.sky

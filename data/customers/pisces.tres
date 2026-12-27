@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://d4jn8ohf5bor4" path="res://core/data/customer_data.gd" id="1"]
 [ext_resource type="Script" uid="uid://c60xugwrx4dj3" path="res://core/data/order_data.gd" id="2"]
-[ext_resource type="Texture2D" uid="uid://cux1rsplf8f3e" path="res://assets/art/customers/pisces_test.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/art/customers/Pisces.png" id="3"]
 [ext_resource type="Resource" path="res://data/blueprints/trident.tres" id="4"]
 [ext_resource type="Resource" path="res://data/orders/pisces_deep_water.tres" id="5"]
 [ext_resource type="Resource" path="res://data/orders/pisces_two_minds.tres" id="6"]
@@ -17,6 +17,7 @@ id = &"pisces"
 display_name = "Pisces"
 color = Color(0.35, 0.65, 0.75, 1)
 portrait = ExtResource("3")
+portrait_on_white = true
 orders = Array[ExtResource("2")]([ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("o_pisces_chop_and_stab"), ExtResource("o_pisces_sunk_dagger")])
 constellation_stars = PackedVector2Array(0.36, 0.08, 0.28, 0.4, 0.14, 0.88, 0.42, 0.74, 0.68, 0.66, 0.9, 0.46)
 constellation_links = Array[Vector2i]([Vector2i(0, 1), Vector2i(1, 2), Vector2i(2, 3), Vector2i(3, 4), Vector2i(4, 5)])

@@ -1,5 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
+[ext_resource type="Texture2D" path="res://assets/art/backgrounds/forge_bg.png" id="room"]
 [ext_resource type="Script" path="res://components/forge_room/forge_room.gd" id="1"]
 
 [node name="ForgeRoom" type="Control"]
@@ -9,3 +10,4 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("1")
+background = ExtResource("room")

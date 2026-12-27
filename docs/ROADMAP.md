@@ -31,9 +31,9 @@ Take **Orion's fire axe** all the way before touching the others. It shows us wh
 ## 2. All five customers
 
 - [x] Aquarius, six experiments and Mechanical Crossbow reward
-- [ ] Aquarius portrait to replace the teal placeholder, plus finished crossbow art
-- [ ] Final Pisces picture: 840 x 1120 with a transparent background. `pisces_test.png` is a rough cut-out of the sketch
-- [ ] Art for Taurus and Scorpio, and the other pictures and parts
+- [x] Aquarius, Pisces and Taurus portraits with white paper masked in-game
+- [x] Shop and forge backgrounds and shop window alignment
+- [ ] Orion and Scorpio portraits
 - [x] Material and fitting icons, short and long handles, dagger grip, axe, dagger, hammer and trident heads, bow limbs and whip lash
 - [ ] Finished flail and crossbow head icons
 - [ ] Our own font and button style in `ui/theme/game_theme.tres`

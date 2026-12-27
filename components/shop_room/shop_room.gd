@@ -11,7 +11,7 @@ signal line_drawn
 ## Every position below is measured on a room of this size.
 const ROOM: Vector2 = Vector2(1920, 1080)
 const DOORWAY: Rect2 = Rect2(640, 140, 301, 690)
-const WINDOW: Rect2 = Rect2(1130, 124, 580, 300)
+const WINDOW: Rect2 = Rect2(1156, 150, 217, 224)
 const WINDOW_MARGIN: float = 30.0
 const FLOOR_Y: float = 830.0
 const PORTRAIT_SIZE: Vector2 = Vector2(570, 760)
@@ -49,7 +49,6 @@ var _tween: Tween
 
 
 func _ready() -> void:
-	_portrait.size = PORTRAIT_SIZE
 	_constellation.line_drawn.connect(line_drawn.emit)
 	_portrait.visible = not is_empty
 	_rent_label.visible = not is_empty
@@ -75,6 +74,7 @@ func draw_newest_line() -> void:
 
 
 func _fit() -> void:
+	_portrait.size = PORTRAIT_SIZE * (size.y / ROOM.y)
 	var stars := WINDOW.grow(-WINDOW_MARGIN)
 	_constellation.position = stars.position * size / ROOM
 	_constellation.size = stars.size * size / ROOM

@@ -12,13 +12,13 @@ Checked against the local game, including the latest uncommitted artwork. Start 
 
 Export portraits as transparent 840 × 1120 PNGs. Leave the bottom 125 pixels clear of important details. For each weapon part, make the handle attachment point easy to identify. Coder B can reuse the same art for the shelf, assembly, handbook and unlock preview.
 
-## Existing files that need preparation
+## Customer portraits in use
 
-All three source portraits below are 1754 × 2480 with fully opaque backgrounds. Check the drawings with the artist before exporting transparent portraits.
+The source drawings retain their white paper. Disable the portrait_on_white shader option when switching to transparent exports.
 
-- [ ] Aquarius — prepare `aquarius.png` and assign the portrait.
-- [ ] Taurus — prepare `taurus.png` and assign the portrait.
-- [ ] Pisces — prepare `Pisces.png` and replace the current `pisces_test.png` reference.
+- [x] Aquarius
+- [x] Taurus
+- [x] Pisces replaces the test portrait
 
 ## Placeholder replacements
 
@@ -68,8 +68,8 @@ All 11 active slots are empty in `data/audio/audio_library.tres`. Put files in `
 
 ## Integration only
 
-- [ ] Assign `shop_bg.png` in the shop scene. Set the star window to 217 × 224 at (1156, 150) and check it against the counter.
-- [ ] Assign `forge_bg.png` in the forge scene. Check both shelf positions.
+- [x] Shop background and right-side star window at (1156, 150), size 217 × 224
+- [x] Forge background fills the room with the shelf open or closed
 - [ ] Connect the remaining weapon and portrait resources as the final files arrive.
 
 ## Handover, polish and release

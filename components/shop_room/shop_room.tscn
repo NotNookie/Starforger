@@ -1,5 +1,6 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
+[ext_resource type="Texture2D" path="res://assets/art/backgrounds/shop_bg.png" id="room"]
 [ext_resource type="Script" path="res://components/shop_room/shop_room.gd" id="1"]
 [ext_resource type="PackedScene" path="res://components/customer_portrait/customer_portrait.tscn" id="2"]
 [ext_resource type="Script" path="res://components/constellation_view/constellation_view.gd" id="3"]
@@ -14,6 +15,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("1")
+background = ExtResource("room")
 
 [node name="ConstellationView" type="Control" parent="."]
 unique_name_in_owner = true

@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="CustomerData" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="CustomerData" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://core/data/customer_data.gd" id="1"]
 [ext_resource type="Script" path="res://core/data/order_data.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/art/customers/aquarius.png" id="3"]
 [ext_resource type="Resource" path="res://data/blueprints/mechanical_crossbow.tres" id="4"]
 [ext_resource type="Resource" path="res://data/orders/aquarius_lumberjack.tres" id="5"]
 [ext_resource type="Resource" path="res://data/orders/aquarius_supper.tres" id="6"]
@@ -15,6 +16,8 @@ script = ExtResource("1")
 id = &"aquarius"
 display_name = "Aquarius"
 color = Color(0.18, 0.81, 0.77, 1)
+portrait = ExtResource("3")
+portrait_on_white = true
 orders = Array[ExtResource("2")]([ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10")])
 constellation_stars = PackedVector2Array(0.13, 0.44, 0.30, 0.12, 0.61, 0.27, 0.47, 0.55, 0.76, 0.64, 0.88, 0.91)
 constellation_links = Array[Vector2i]([Vector2i(0, 1), Vector2i(1, 2), Vector2i(2, 3), Vector2i(3, 4), Vector2i(4, 5)])

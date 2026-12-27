@@ -7,6 +7,8 @@ extends Resource
 @export var color: Color = Color.WHITE
 ## The character drawing. A coloured panel is shown while this is empty.
 @export var portrait: Texture2D
+## Enable only for drawings supplied on opaque white paper.
+@export var portrait_on_white := false
 @export var orders: Array[OrderData] = []
 
 @export_group("Constellation")

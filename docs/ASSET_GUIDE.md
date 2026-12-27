@@ -12,7 +12,7 @@ We draw for a **1920 x 1080** screen. Export at the size it appears, or up to tw
 | Power pictures | 1200 x 800 | `puzzles/` | Yes |
 | Shop background | 1920 x 1080 | `backgrounds/` | Yes |
 | Shop counter | 1920 x 1080, transparent | `backgrounds/` | Yes |
-| Forge background | 1360 x 1080 | `backgrounds/` | Yes |
+| Forge background | 1920 x 1080 | `backgrounds/` | Yes |
 | Mold shapes | 512 x 512, transparent | `molds/` | Yes |
 | Weapon parts | Transparent pieces aligned to a shared connector pivot | `parts/` | Assembly, parts tray, shelf and handbook |
 | Finished weapons | about 800 x 800, transparent | `weapons/` | Not yet |
@@ -32,7 +32,7 @@ We draw for a **1920 x 1080** screen. Export at the size it appears, or up to tw
 2. In Godot, open the customer in `data/customers/`.
 3. Drag the picture onto `portrait`, save, and press F5.
 
-A coloured panel is shown until then.
+A coloured panel is shown until then. The current Aquarius, Pisces and Taurus drawings use portrait_on_white to hide white paper. Disable this option for transparent exports.
 
 The counter hides the bottom 125 pixels of an 840 x 1120 picture, so customers can be almost half bodies. Still draw them down to the bottom edge, because they bounce a little when they pop up.
 
@@ -40,17 +40,18 @@ The counter hides the bottom 125 pixels of an 840 x 1120 picture, so customers c
 
 ### Backgrounds
 
-The shop fills the whole screen, so it is **1920 x 1080**. In the forge, the sidebar covers the right side, so that one is **1360 x 1080**.
+The shop fills the whole screen, so it is **1920 x 1080**. In the forge, the sidebar covers the right side, so the **1920 x 1080** picture fits a **1360 x 1080** area while the shelf is open.
 
 | Picture | Where to drag it in Godot | Notes |
 |---|---|---|
-| Shop | `background` in `components/shop_room/shop_room.tscn` | Paint the door and window into it. The game draws stars inside the window, so keep its glass **empty and dark**: 580 wide and 300 tall, with its top left corner at (1130, 124). The door stays shut. The counter hides everything below 785 from the top. Customers stand at the left, and what they say covers the bottom right. Buttons sit in both top corners |
+| Shop | `background` in `components/shop_room/shop_room.tscn` | Paint the door and window into it. The game draws stars inside the window, so keep its glass **empty and dark**: 217 wide and 224 tall, with its top left corner at (1156, 150). The door stays shut. The counter hides everything below 785 from the top. Customers stand at the left, and what they say covers the bottom right. Buttons sit in both top corners |
 | Counter | `texture` on `Counter` in `components/shop_room/shop_room.tscn` | 1920 x 1080, **transparent** above the counter. It is drawn in front of the customer. Its top edge is 785 from the top. If that moves, a coder has to change `COUNTER_Y` in `shop_room.gd` |
 | Forge | `background` in `components/forge_room/forge_room.tscn` | Keep the middle dark and calm, so the stars stand out |
 
 **About `shop_bg.png`:** the bottom of the picture is rough **on purpose**. The counter is drawn on top of it and hides everything below 785, so it does not need fixing.
 
-**Ready, but not in the game yet:** `shop_bg.png` and `forge_bg.png`. Both are 1920 x 1080. The forge one gets squeezed to fit, and that is fine. The right window in `shop_bg.png` is smaller than the placeholder, so `WINDOW` in `shop_room.gd` has to change with it: the glass is 217 wide and 224 tall, with its top left corner at (1156, 150).
+Both backgrounds are connected. Keep WINDOW in shop_room.gd aligned with the right window if the artwork changes.
+
 
 `forge_guide.png` in `art_source/` shows what covers the forge background. Put it on a layer above your drawing, and hide it before you export.
 
