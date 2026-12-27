@@ -230,6 +230,19 @@ func test_every_order_can_be_filled_perfectly() -> void:
 	GameSession.go_to_title()
 
 
+func _check_nameplate() -> void:
+	var bubble := _find("Bubble")
+	var panel := bubble.get_global_rect()
+	var plate := bubble.get_node("NameOverlay/Title") as Label
+	var bounds := plate.get_global_rect()
+	check_equal(plate.text, GameSession.customer.display_name, "customer name")
+	check(bounds.position.y < panel.position.y and bounds.end.y > panel.position.y,
+		"nameplate should overlap the upper edge")
+	check(bounds.position.x >= panel.position.x and bounds.end.x < panel.get_center().x,
+		"nameplate should sit on the left")
+	check(bounds.end.y <= bubble.get_node("Talk").global_position.y, "nameplate covers dialogue")
+
+
 func test_a_happy_customer_draws_the_line_and_the_last_one_teaches_the_reward() -> void:
 	var customer := GameSession.library.customers[0]
 	var progress := SaveManager.progress
@@ -240,6 +253,8 @@ func test_a_happy_customer_draws_the_line_and_the_last_one_teaches_the_reward() 
 		var is_last := i == line_total - 1
 		check_equal(_find("NextButton").disabled, is_last, "waiting for the reward")
 		await _find("ShopRoom").line_drawn
+		await _settle()
+		_check_nameplate()
 		check(not _find("NextButton").disabled, "stuck at the handover")
 		check_equal(_find("Reward").visible, is_last, "reward shown at line %d" % (i + 1))
 	check(progress.owns_blueprint(customer.constellation_reward), "reward was not learned")
@@ -617,6 +632,8 @@ func test_the_customer_pops_up_from_behind_the_counter() -> void:
 	var counter_top := room.size.y * ShopRoom.COUNTER_Y / ShopRoom.ROOM.y
 	check(portrait.position.y < counter_top, "still behind the counter")
 	check(_find("Bubble").visible, "they never spoke")
+	await _settle()
+	_check_nameplate()
 	room.leave()
 	await room.left
 	check(portrait.position.y >= counter_top, "still visible after leaving")

@@ -292,6 +292,50 @@ func test_r_key_rotates_connected_group_when_shift_is_not_held() -> void:
 	board.free()
 
 
+func test_rotating_while_dragging_keeps_the_rotated_pose_on_mouse_motion() -> void:
+	for grab_handle in [false, true]:
+		var assembly := _axe_with_handle()
+		assembly.add_handle(_library.handles[0], assembly.handle_end(0))
+		assembly.add_fitting(_library.fittings[0], assembly.handle_end(1))
+		var board := AssemblyBoard.new()
+		add_child(board)
+		board.size = Vector2(1000, 1000)
+		board.setup(assembly)
+		var grab := assembly.heads[0].position
+		if grab_handle:
+			grab = assembly.handle_positions[0].lerp(assembly.handle_end(0), 0.5)
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = true
+		click.position = board._world_to_screen(grab)
+		board._gui_input(click)
+		var motion := InputEventMouseMotion.new()
+		motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+		motion.position = click.position + Vector2(25, 15)
+		board._gui_input(motion)
+		var key := InputEventKey.new()
+		key.keycode = KEY_R
+		key.physical_keycode = KEY_R
+		key.pressed = true
+		for turn in 4:
+			board._unhandled_key_input(key)
+			var socket := assembly.head_handle_socket()
+			var end := assembly.handle_end(1)
+			var shift := Vector2(7, -3)
+			motion.position += shift
+			board._gui_input(motion)
+			check_equal(assembly.handle_turns[1], (turn + 1) % 4, "outer handle turn")
+			check(assembly.head_handle_socket().is_equal_approx(socket + shift), "socket jumped")
+			check(assembly.handle_end(1).is_equal_approx(end + shift), "handle jumped")
+			check(assembly.fitting_positions[0].is_equal_approx(end + shift), "fitting jumped")
+			check(assembly.is_finished(), "mouse motion broke the rotated group")
+		click.position = motion.position
+		click.pressed = false
+		board._gui_input(click)
+		check(assembly.is_finished(), "release broke the rotated group")
+		board.free()
+
+
 func test_middle_pan_cancels_a_handle_drag_without_moving_the_weapon() -> void:
 	var assembly := _axe_with_handle()
 	var board := AssemblyBoard.new()

@@ -184,7 +184,7 @@ func test_forge_art_is_available_and_dagger_grip_fits() -> void:
 	for item: Resource in _library.materials + _library.fittings + _library.handles:
 		check(item.get("icon") is Texture2D, "missing icon on %s" % item.resource_path)
 	for bp in _library.blueprints:
-		if bp.id in [&"axe", &"dagger", &"trident", &"hammer"]:
+		if bp.id in [&"axe", &"dagger", &"trident", &"hammer", &"bow", &"whip"]:
 			check(bp.head.icon != null and bp.preview_texture() == bp.head.icon, "missing %s art" % bp.id)
 		if bp.id == &"dagger":
 			var assembly := WeaponAssembly.new(bp)

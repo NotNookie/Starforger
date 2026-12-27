@@ -61,7 +61,7 @@ func _step_lesson(index: int) -> void:
 	_step = index
 	var tips := [
 		"Click or press Space when the lights meet in the ring.",
-		"Drag left or right to tilt. Return to center to slow down before each star.",
+		"Hold the mold and drag sideways. Return to the gold ring to brake.",
 		"Hold and trace the gold stars. Avoid the round blue sparks."
 	]
 	_bar.show_tip("step%d" % index, tips[index])

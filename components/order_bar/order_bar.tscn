@@ -18,7 +18,7 @@ theme_override_constants/separation = 14
 
 [node name="TabSpace" type="Control" parent="Stack/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(266, 0)
+custom_minimum_size = Vector2(378, 0)
 layout_mode = 2
 mouse_filter = 2
 

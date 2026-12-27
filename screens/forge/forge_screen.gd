@@ -52,7 +52,7 @@ func _begin_step() -> void:
 		ForgeStepData.Kind.HEAT:
 			_instruction_label.text = "Tap when the lights meet."
 		ForgeStepData.Kind.POUR:
-			_instruction_label.text = "Drag sideways or use A / D to tilt. Center the mouse or hold Space to brake."
+			_instruction_label.text = "Hold and drag the mold to tilt. Release to level it. A / D tilt, Space brakes."
 		ForgeStepData.Kind.SPARKS:
 			_instruction_label.text = "Hold and follow the gold stars. Avoid blue circles."
 	step_started.emit(_step_scores.size())

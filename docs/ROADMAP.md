@@ -34,8 +34,8 @@ Take **Orion's fire axe** all the way before touching the others. It shows us wh
 - [ ] Aquarius portrait to replace the teal placeholder, plus finished crossbow art
 - [ ] Final Pisces picture: 840 x 1120 with a transparent background. `pisces_test.png` is a rough cut-out of the sketch
 - [ ] Art for Taurus and Scorpio, and the other pictures and parts
-- [x] Material and fitting icons, short and long handles, dagger grip, axe, dagger, hammer and trident heads
-- [ ] Finished bow, whip, flail and crossbow head icons
+- [x] Material and fitting icons, short and long handles, dagger grip, axe, dagger, hammer and trident heads, bow limbs and whip lash
+- [ ] Finished flail and crossbow head icons
 - [ ] Our own font and button style in `ui/theme/game_theme.tres`
 - [ ] Second playtest, then adjust prices and forge timing
 

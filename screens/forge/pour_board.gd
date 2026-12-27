@@ -6,15 +6,19 @@ signal star_filled(score: float)
 const FAST := Color("ff665f")
 const MAX_TILT := 0.10
 const TILT_RATE := 0.55
-# Fractions of the distance from the board center to either edge.
-const BRAKE_ZONE := 0.12
-const FULL_TILT_ZONE := 0.94
+const MOLD_RECT := Rect2(-205, -205, 410, 410)
+const GRAB_RADIUS := 26.0
+const BRAKE_DISTANCE := 16.0
+const FULL_TILT_DISTANCE := 370.0
 
 var pour: MoldPour
 var _keys: Dictionary = {}
 var _mouse: float = 0.0
 var _mouse_held: bool = false
+var _grab_origin := Vector2.ZERO
+var _drag_distance := 0.0
 var _path: Curve2D
+var _silhouette := BitMap.new()
 var _angle: float
 var _tilt: float = 0.0
 var _material: Color
@@ -38,6 +42,7 @@ func start(
 	_pulse = 0.0
 	pour.filled.connect(_on_fill)
 	_material = material
+	_silhouette.create_from_image_alpha(blueprint.mold_shape.get_image())
 	_path = Curve2D.new()
 	for point in blueprint.groove:
 		_path.add_point((point - Vector2.ONE * 0.5) * 410.0)
@@ -62,8 +67,14 @@ func _on_fill(index: int, grade: float) -> void:
 
 func _clear_input() -> void:
 	_keys.clear()
+	_release_mold()
+
+
+func _release_mold() -> void:
 	_mouse = 0
 	_mouse_held = false
+	_drag_distance = 0.0
+	mouse_default_cursor_shape = CURSOR_ARROW
 
 
 func direction() -> int:
@@ -78,10 +89,26 @@ func is_braking() -> bool:
 	return _keys.get(KEY_SPACE, false) or (_mouse_held and _mouse == 0)
 
 
+func _mold_center() -> Vector2:
+	return size / 2.0 - Vector2(0, 14)
+
+
+func _can_grab(at: Vector2) -> bool:
+	var local := (at - _mold_center()).rotated(-_angle - _tilt)
+	# Keep thin grooves and stars easy to grab even outside the silhouette.
+	if local.distance_to(_path.get_closest_point(local)) <= GRAB_RADIUS:
+		return true
+	if not MOLD_RECT.has_point(local):
+		return false
+	var uv := (local - MOLD_RECT.position) / MOLD_RECT.size
+	return _silhouette.get_bitv(Vector2i(uv * Vector2(_silhouette.get_size())))
+
+
 func _set_mouse_control(x: float) -> void:
-	var offset := 2.0 * x / maxf(size.x, 1.0) - 1.0
-	var strength := inverse_lerp(BRAKE_ZONE, FULL_TILT_ZONE, absf(offset))
-	_mouse = signf(offset) * clampf(strength, 0.0, 1.0)
+	_drag_distance = clampf(x - _grab_origin.x, -FULL_TILT_DISTANCE, FULL_TILT_DISTANCE)
+	var strength := maxf(0.0, inverse_lerp(BRAKE_DISTANCE, FULL_TILT_DISTANCE, absf(_drag_distance)))
+	# Small adjustments near the grab point should barely tilt the mold.
+	_mouse = signf(_drag_distance) * strength * strength
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -103,17 +130,24 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if finishing:
+	if finishing or pour == null:
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		_mouse_held = event.pressed
-		if event.pressed:
+		if not event.pressed:
+			_release_mold()
+		elif _can_grab(event.position):
+			_grab_origin = event.position
+			_mouse_held = true
 			paused = false
 			_set_mouse_control(event.position.x)
+			mouse_default_cursor_shape = CURSOR_DRAG
+	elif event is InputEventMouseMotion:
+		if _mouse_held and not (event.button_mask & MOUSE_BUTTON_MASK_LEFT):
+			_release_mold()
+		if _mouse_held:
+			_set_mouse_control(event.position.x)
 		else:
-			_mouse = 0
-	elif event is InputEventMouseMotion and _mouse_held:
-		_set_mouse_control(event.position.x)
+			mouse_default_cursor_shape = CURSOR_POINTING_HAND if _can_grab(event.position) else CURSOR_ARROW
 
 
 func _process(delta: float) -> void:
@@ -139,13 +173,13 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if pour == null:
 		return
-	var center := size / 2.0 - Vector2(0, 14)
+	var center := _mold_center()
 	var filled := pour.scores.size() - pour.scores.count(0.0)
 	var fraction := float(filled) / pour.scores.size()
 	var hot := _material.lerp(FIRE, 1.0 - fraction)
 	var metal := Color("344265").lerp(_material, fraction)
 	draw_set_transform(center, _angle + _tilt)
-	draw_texture_rect(pour.layout.mold_shape, Rect2(-205, -205, 410, 410), false, metal)
+	draw_texture_rect(pour.layout.mold_shape, MOLD_RECT, false, metal)
 	draw_polyline(_path.get_baked_points(), INK, 17, true)
 	draw_polyline(_path.get_baked_points(), STEEL, 3, true)
 	if _left < _right:
@@ -206,9 +240,15 @@ func _draw() -> void:
 	_label(center + Vector2(-400, 145), "%d / %d filled" % [
 		pour.scores.size() - pour.scores.count(0.0), pour.scores.size()
 	])
-	var prompt := "DRAG TO TILT  /  CENTER TO BRAKE"
+	var prompt := "HOLD THE MOLD AND DRAG"
 	if _mouse_held:
+		var tip := _grab_origin + Vector2(_drag_distance, 0)
+		draw_line(_grab_origin, tip, Color(GOLD, 0.65), 2, true)
+		draw_arc(_grab_origin, BRAKE_DISTANCE, 0, TAU, 32, GOLD, 3, true)
+		draw_circle(tip, 5, Color.WHITE)
 		prompt = "BRAKING" if is_braking() else "TILT  %d%%" % roundi(absf(_mouse) * 100)
+	elif finishing:
+		prompt = ""
 	_label(center + Vector2(0, 152), prompt, GOLD, 18)
 	for side in [-1, 1]:
 		var active: bool = side == direction() and not is_braking()
@@ -257,7 +297,7 @@ func _draw_meter(at: Vector2, tint: Color) -> void:
 	elif is_braking():
 		cue = "Braking"
 	elif pour.speed_grade() < 0.5:
-		cue = "Drag to center" if _mouse_held else "Hold Space to brake"
+		cue = "Return to the ring" if _mouse_held else "Hold Space to brake"
 	elif pour.speed_grade() < 1.0:
 		cue = "Release to slow"
 	_label(at - Vector2(0, 18), cue, tint)

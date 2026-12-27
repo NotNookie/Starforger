@@ -54,7 +54,9 @@ func _on_line_drawn() -> void:
 func _hand_over_reward() -> void:
 	var customer := GameSession.customer
 	_reaction_label.text = customer.reward_line
-	_reward_picture.texture = customer.constellation_reward.mold_shape
+	_reward_picture.texture = customer.constellation_reward.preview_texture()
+	if _reward_picture.texture == customer.constellation_reward.mold_shape:
+		_reward_picture.modulate = _reward_label.get_theme_color("font_color")
 	_reward_label.text = "You can now make a %s!" % (
 		customer.constellation_reward.display_name.to_lower()
 	)

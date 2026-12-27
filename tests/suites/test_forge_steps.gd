@@ -318,11 +318,58 @@ func test_input_and_focus() -> void:
 	mouse.pressed = true
 	mouse.position = Vector2(30, 50)
 	board._gui_input(mouse)
-	check(not board.paused and board.direction() == -1, "resume left")
+	check(board.paused and board.direction() == 0, "empty space resumed Pour")
+	mouse.pressed = false
+	board._gui_input(mouse)
+	mouse.position = board._mold_center() + board._point(0.2).rotated(board._angle)
+	mouse.pressed = true
+	board._gui_input(mouse)
+	check(not board.paused and board.direction() == 0, "grab should resume level")
+	var drag := InputEventMouseMotion.new()
+	drag.button_mask = MOUSE_BUTTON_MASK_LEFT
+	drag.position = mouse.position - Vector2(90, 0)
+	board._gui_input(drag)
+	check_equal(board.direction(), -1, "drag left from grab point")
 	mouse.position = Vector2(1500, 50)
 	mouse.pressed = false
 	board._gui_input(mouse)
 	check_equal(board.direction(), 0, "outside release")
+
+
+func test_grab_tilt_is_relative_and_requires_a_held_mold() -> void:
+	for blueprint in GameSession.library.blueprints:
+		var board := PourBoard.new()
+		add_child(board)
+		board.size = Vector2(1200, 480)
+		board.start(_step, blueprint, Color.WHITE)
+		var mouse := InputEventMouseButton.new()
+		mouse.button_index = MOUSE_BUTTON_LEFT
+		mouse.pressed = true
+		mouse.position = Vector2(20, 80)
+		board._gui_input(mouse)
+		var drag := InputEventMouseMotion.new()
+		drag.button_mask = MOUSE_BUTTON_MASK_LEFT
+		drag.position = board._mold_center()
+		board._gui_input(drag)
+		check(not board._mouse_held, "dragging in from outside grabbed %s" % blueprint.id)
+		mouse.pressed = false
+		board._gui_input(mouse)
+		board._tilt = 0.08
+		mouse.position = board._mold_center() + board._point(0.05).rotated(board._angle + board._tilt)
+		mouse.pressed = true
+		board._gui_input(mouse)
+		check(board.is_braking(), "off-center grab tilted %s" % blueprint.id)
+		drag.position = mouse.position + Vector2(80, 20)
+		board._gui_input(drag)
+		check_equal(board.direction(), 1, "relative drag on %s" % blueprint.id)
+		drag.position = mouse.position + Vector2(-5, 50)
+		board._gui_input(drag)
+		check(board.is_braking(), "grab point should brake")
+		drag.button_mask = 0
+		drag.position.x += 200
+		board._gui_input(drag)
+		check(not board._mouse_held and board.direction() == 0, "lost release left tilt active")
+		board.free()
 
 
 func test_mouse_drag_controls_tilt_and_speed() -> void:

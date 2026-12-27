@@ -494,10 +494,16 @@ func _begin_left_action(screen_position: Vector2, detach_connected: bool = false
 		_drag_group.append({"kind": _component_kind(piece.kind), "index": piece.index})
 	else:
 		_drag_group = _assembly.connected_component(_component_kind(piece.kind), piece.index)
+	_record_drag_positions()
+	_drag_moved = false
+
+
+func _record_drag_positions() -> void:
+	# Keep the original drag origin for cancellation, but use the current pose.
+	var translation := _piece_position(_drag_kind, _drag_index) - _drag_initial_position
 	_drag_initial_positions.clear()
 	for component in _drag_group:
-		_drag_initial_positions.append(_component_position(component))
-	_drag_moved = false
+		_drag_initial_positions.append(_component_position(component) - translation)
 
 
 func _finish_drag() -> void:
@@ -576,12 +582,14 @@ func _rotate_selected_piece(detach_connected: bool = false) -> void:
 		var kind := _component_kind(_selected_kind)
 		var group: Array[Dictionary] = [{"kind": kind, "index": _selected_index}]
 		if not detach_connected:
-			group = _assembly.connected_component(kind, _selected_index)
+			# A nearby loose part is not joined until the drag ends.
+			group = _drag_group if _drag_kind != PieceKind.NONE else _assembly.connected_component(kind, _selected_index)
 		_rotate_group(group, _piece_position(_selected_kind, _selected_index))
+		if _drag_kind != PieceKind.NONE:
+			_drag_group = group
+			_record_drag_positions()
 		assembly_changed.emit()
 	queue_redraw()
-
-
 
 
 func _rotate_group(group: Array[Dictionary], pivot: Vector2) -> void:

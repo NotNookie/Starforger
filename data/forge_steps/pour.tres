@@ -6,7 +6,7 @@
 script = ExtResource("1_py0rn")
 id = &"pour"
 display_name = "Pour"
-instruction = "Hold left click and drag sideways. Move farther from center to go faster, or return to center to brake. Keyboard: A/D or arrows to tilt, Space to brake."
+instruction = "Hold the left mouse button on the mold and drag sideways. Drag farther to speed up, return to the gold ring to brake, or release to level the mold. A/D or arrow keys tilt. Space brakes."
 kind = 1
 quality_share = 1.0
 hits = 1

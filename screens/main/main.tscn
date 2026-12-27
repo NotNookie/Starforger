@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid="uid://cegg1f8kvcvig"]
+[gd_scene load_steps=8 format=3 uid="uid://cegg1f8kvcvig"]
 
 [ext_resource type="Script" uid="uid://bh4g37w7ninck" path="res://screens/main/main.gd" id="1"]
 [ext_resource type="PackedScene" path="res://components/order_bar/order_bar.tscn" id="2"]
@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://components/sidebar/sidebar.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://screens/handbook/handbook.tscn" id="book"]
 [ext_resource type="PackedScene" path="res://components/room_tabs/room_tabs.tscn" id="tabs"]
+
+[ext_resource type="Texture2D" path="res://assets/art/ui/handbook.png" id="handbook"]
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -74,6 +76,8 @@ offset_top = 16.0
 [node name="ShopBook" type="Button" parent="Row/Room/RoomTabs"]
 layout_mode = 2
 focus_mode = 0
+icon = ExtResource("handbook")
+theme_override_constants/icon_max_width = 31
 text = "Handbook [H]"
 
 [node name="Sidebar" parent="Row" instance=ExtResource("4")]
