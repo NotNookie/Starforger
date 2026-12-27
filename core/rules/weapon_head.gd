@@ -60,6 +60,38 @@ func nearest_point(to: Vector2) -> Vector2:
 	return to_bench(to_local(to).clamp(-SIZE / 2.0, SIZE / 2.0))
 
 
+## The stars of a weapon with its own grip, on the bench. Empty for the others.
+func stars() -> Array[Vector2]:
+	var points: Array[Vector2] = []
+	var joint := (blueprint.handle_socket - Vector2.ONE * 0.5) * SIZE
+	for star in blueprint.own_stars:
+		var on_art := (star - part().art_socket) * part().art_size()
+		points.append(to_bench(joint + on_art.rotated(part().art_turns * PI / 2.0)))
+	return points
+
+
+## The lines that binding draws over the head itself, as pairs of points.
+func strokes() -> Array[Vector2]:
+	var points := stars()
+	if points.is_empty():
+		return [position, socket()]
+	var lines: Array[Vector2] = []
+	for i in points.size() - 1:
+		lines.append_array([points[i], points[i + 1]])
+	return lines
+
+
+## Where the line to a fitting starts.
+func nearest_star(to: Vector2) -> Vector2:
+	var nearest := position
+	var best := INF
+	for star in stars():
+		if star.distance_to(to) < best:
+			best = star.distance_to(to)
+			nearest = star
+	return nearest
+
+
 ## The space it takes up on the bench.
 func bounds() -> Rect2:
 	var turned := SIZE if turns % 2 == 0 else Vector2(SIZE.y, SIZE.x)

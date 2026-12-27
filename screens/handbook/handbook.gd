@@ -93,7 +93,7 @@ func _show_topic(topic: String) -> void:
 		"Materials", "Fittings":
 			var materials := topic == "Materials"
 			if not materials:
-				_entry("At the bench", "Join a handle to the head. Drag fittings onto the shaft or head. Shift-drag to detach. Hold to bind when ready.")
+				_entry("At the bench", "Join a handle to the head. Bows and crossbows need none. Drag fittings onto the shaft or head. Shift-drag to detach. Hold to bind when ready.")
 			var items: Array = library.materials if materials else library.fittings
 			for item in items:
 				var known: bool = String(item.id) in progress.journal[topic.to_lower()]

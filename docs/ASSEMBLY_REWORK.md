@@ -9,7 +9,7 @@ Touching parts form one rigid assembly. Dragging or rotating any connected piece
 ## Rules
 
 - Handle segments are unlimited and never cost gold.
-- A weapon requires a forged head and at least one handle. More heads can be forged and joined on. The first one stays on the bench.
+- A weapon requires a forged head and at least one handle. The bow and the crossbow have their own grip and need no handle, unless a head that needs one is joined on. More heads can be forged and joined on. The first one stays on the bench.
 - Every handle must connect to a head, or to another handle by its endpoints. A head joins anywhere along a handle, or to the connector of another head.
 - Each fitting must touch the head or a handle. There is no limit, and the same fitting can be used more than once.
 - Moving a part can disconnect it. The build is incomplete until the player reconnects or removes the loose part.

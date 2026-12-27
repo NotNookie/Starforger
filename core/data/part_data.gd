@@ -4,7 +4,7 @@ extends Resource
 
 enum Kind {
 	HEAD, ## The forged metal part. Comes from the blueprint.
-	HANDLE, ## Every weapon needs at least one.
+	HANDLE, ## Every weapon without its own grip needs at least one.
 	FITTING, ## Bought in the supply shop. Adds an extra trait.
 }
 
@@ -30,9 +30,19 @@ enum Kind {
 @export var art_length: float = 48.0
 ## Only for fittings that go around a handle. The share of the image, from the top, that is behind it.
 @export_range(0.0, 1.0) var art_front: float = 0.0
+## Only for fittings with teeth at the bottom of the image. They go along the edge of a head.
+@export var art_on_edge: bool = false
 
 
 func art_size() -> Vector2:
 	var pixels := icon.get_size()
 	var length := segment_length if kind == Kind.HANDLE else art_length
 	return pixels * (length / maxf(pixels.x, pixels.y))
+
+
+## The space a fitting takes up on the bench.
+func footprint(at: Vector2, turns: int) -> Rect2:
+	if icon == null:
+		return Rect2(at - Vector2.ONE * 16.0, Vector2.ONE * 32.0)
+	var extent := art_size()
+	return Transform2D((turns + art_turns) * PI / 2.0, at) * Rect2(-art_socket * extent, extent)

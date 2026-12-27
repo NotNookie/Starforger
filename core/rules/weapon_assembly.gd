@@ -138,8 +138,15 @@ func is_finished() -> bool:
 	return problem().is_empty()
 
 
+## A bow has its own grip. Anything joined to it can still need a handle.
+func is_missing_handle() -> bool:
+	return handles.is_empty() and heads.any(
+		func(head: WeaponHead) -> bool: return head.blueprint.needs_handle()
+	)
+
+
 func problem() -> String:
-	if handles.is_empty():
+	if is_missing_handle():
 		return "Add a handle segment."
 	var joined := connections()
 	for index in handles.size():
@@ -266,7 +273,7 @@ func _fitting_owner(fitting: int) -> Dictionary:
 		for i in heads.size():
 			var distance := at.distance_to(heads[i].position)
 			if heads[i].has_point(at, FITTING_RADIUS) and distance < best:
-				owner = {"kind": ComponentKind.HEAD, "index": i, "point": heads[i].position}
+				owner = {"kind": ComponentKind.HEAD, "index": i, "point": heads[i].nearest_star(at)}
 				best = distance
 	return owner
 
@@ -274,7 +281,7 @@ func _fitting_owner(fitting: int) -> Dictionary:
 ## Each pair is a separate stroke. Parents are discovered before their children,
 ## so a new branch always starts on a piece that has already lit up.
 func binding_strokes(joined: Dictionary) -> Array[Vector2]:
-	var strokes: Array[Vector2] = [heads[0].position, heads[0].socket()]
+	var strokes := heads[0].strokes()
 	for child: int in joined.parents:
 		var parent: int = joined.parents[child]
 		if child >= 0:
@@ -282,7 +289,11 @@ func binding_strokes(joined: Dictionary) -> Array[Vector2]:
 			var source := heads[parent].socket() if parent >= 0 else Geometry2D.get_closest_point_to_segment(
 				socket, handle_positions[-parent - 1], handle_end(-parent - 1)
 			)
-			strokes.append_array([source, socket, socket, heads[child].position])
+			strokes.append_array([source, socket])
+			if heads[child].blueprint.needs_handle():
+				strokes.append_array([socket, heads[child].position])
+			else:
+				strokes.append_array(heads[child].strokes())
 		else:
 			var a := handle_positions[-child - 1]
 			var b := handle_end(-child - 1)

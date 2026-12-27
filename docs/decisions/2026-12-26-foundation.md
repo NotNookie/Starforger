@@ -34,6 +34,7 @@ What we chose and why. Add a row when we decide something new, and move old idea
 | One weapon | The chosen weapon is the mold, then lies behind the sparks, and the last sparks become the stars | The minigames should blend, not feel random |
 | Assembly | A freeform bench instead of the grid (jush-ua's rework, see [ASSEMBLY_REWORK.md](../ASSEMBLY_REWORK.md)) | - |
 | Parts per weapon | No limit to heads, handles or fittings. The same fitting twice gives its trait once | Building a double axe is fun, and orders can be more flexible |
+| Bow and crossbow | Finished without a handle. One can still be added | - |
 | Extra heads | Each one is forged with all three minigames. Any weapon the player owns can be mixed in, and the first head decides what weapon it is | - |
 | Orders for extras | Only some orders ask for them and pay more. The others ignore extras | - |
 | Constellation lines | A happy order adds a line. It draws itself in the shop window | Ties the theme to the customers and gives a goal |

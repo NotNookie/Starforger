@@ -17,6 +17,6 @@ price = 0
 icon = SubResource("icon")
 segment_length = 90.0
 color = Color(0.623529, 0.705882, 0.847059, 1)
-art_socket = Vector2(0.03, 0.45)
+art_socket = Vector2(0.281, 0.74)
 art_turns = 0
 art_length = 194.0

@@ -8,10 +8,15 @@ signal part_removed
 
 enum PieceKind { NONE, HEAD, HANDLE, FITTING }
 
-const SNAP_RADIUS: float = WeaponAssembly.CONNECTION_RADIUS
+## Pieces jump together from further away than they need to be to count as joined.
+const SNAP_RADIUS: float = WeaponAssembly.CONNECTION_RADIUS + 20.0
 const HANDLE_WIDTH: float = 30.0
 const MIN_ZOOM := 0.05
 const GUIDE_SPACING: float = 52.0
+## A free spot for a fitting is searched along a handle in steps of this size.
+const SLIDE_STEP: float = 4.0
+const OVERLAP_PENALTY: float = 220.0
+const FLASH_SECONDS: float = 0.4
 const JOINED := Color("79ecd5")
 const LOOSE := Color("ff997e")
 const GOLD := Color("ffda82")
@@ -53,6 +58,13 @@ var _drag_moved: bool = false
 var _binding_progress: float = 0.0
 var _binding_reveal: bool = false
 var _binding_held: bool = false
+var _flash_at: Vector2 = Vector2.INF
+## From 1 to 0 after two pieces join.
+var _flash: float = 0.0:
+	set(value):
+		_flash = value
+		queue_redraw()
+var _flash_tween: Tween
 
 
 func _ready() -> void:
@@ -220,6 +232,8 @@ func _draw() -> void:
 	else:
 		_draw_connections()
 		_draw_fittings()
+		_draw_joint_stars()
+		_draw_flash()
 	if not _is_panning and not _binding_held and not _binding_reveal and Rect2(Vector2.ZERO, size).has_point(_hover):
 		if _tray_part != null or held_part != null:
 			_draw_held_preview(_tray_part if _tray_part != null else held_part)
@@ -322,38 +336,66 @@ func _draw_connector(position: Vector2, selected: bool = false) -> void:
 
 func _draw_connections() -> void:
 	var joined := _assembly.connections()
-	for index in _assembly.heads.size():
-		var socket := _assembly.heads[index].socket()
-		if index == 0:
-			_draw_star(socket, GOLD, 16.0)
-		else:
-			_draw_status(socket, index in joined.heads)
 	for index in _assembly.handles.size():
 		var start := _assembly.handle_positions[index]
 		var finish := _assembly.handle_end(index)
 		var linked: bool = index in joined.handles
 		draw_line(start, finish, Color(JOINED if linked else LOOSE, 0.38), 2.0, true)
-		_draw_status(start.lerp(finish, 0.5), linked)
+		if not linked:
+			_draw_loose_mark(start.lerp(finish, 0.5))
 	for index in _assembly.fittings.size():
-		var part := _assembly.fittings[index]
-		var is_joined: bool = index in joined.fittings
-		# A fitting that sits well needs no ring. Only point out the loose ones.
-		if part.icon == null or not is_joined:
-			var radius := part.art_length * 0.5 + 3.0 if part.icon != null else 19.0
-			_draw_status(_assembly.fitting_positions[index], is_joined, radius)
+		if index not in joined.fittings:
+			var part := _assembly.fittings[index]
+			_draw_loose_mark(
+				_assembly.fitting_positions[index], part.art_length * 0.5 + 3.0 if part.icon != null else 19.0
+			)
 
 
-func _draw_status(at: Vector2, linked: bool, radius: float = 10.0) -> void:
-	if linked:
-		draw_arc(at, radius, 0, TAU, 32, JOINED, 2.5, true)
-		if radius < 19.0:
-			_draw_star(at, JOINED, 7.0)
-	else:
-		for side in [0.0, PI]:
-			draw_arc(at, radius + 3, side + 0.35, side + PI - 0.35, 20, LOOSE, 3.5, true)
-		if radius < 19.0:
-			draw_circle(at, 6.0, DARK)
-			draw_line(at - Vector2(3, 0), at + Vector2(3, 0), LOOSE, 2.5, true)
+## On top of the fittings, so a wrap never hides half a star.
+func _draw_joint_stars() -> void:
+	var joined := _assembly.connections()
+	for index in _assembly.heads.size():
+		var socket := _assembly.heads[index].socket()
+		if index == 0 or index in joined.heads:
+			_draw_star(socket, GOLD, 16.0 if index == 0 else 12.0)
+		else:
+			_draw_loose_mark(socket)
+
+
+## Joined pieces need no mark, so the weapon stays easy to see. Only the loose ones get one.
+func _draw_loose_mark(at: Vector2, radius: float = 10.0) -> void:
+	for side in [0.0, PI]:
+		draw_arc(at, radius + 3, side + 0.35, side + PI - 0.35, 20, LOOSE, 3.5, true)
+	if radius < 19.0:
+		draw_circle(at, 6.0, DARK)
+		draw_line(at - Vector2(3, 0), at + Vector2(3, 0), LOOSE, 2.5, true)
+
+
+## A star lights up where two pieces join.
+func _flash_join(at: Vector2) -> void:
+	if at == Vector2.INF or not is_inside_tree():
+		return
+	if _flash_tween != null:
+		_flash_tween.kill()
+	_flash_at = at
+	_flash = 1.0
+	_flash_tween = create_tween()
+	_flash_tween.tween_property(self, "_flash", 0.0, FLASH_SECONDS) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+func _draw_flash() -> void:
+	if _flash <= 0.0:
+		return
+	var spread := 1.0 - _flash
+	draw_arc(_flash_at, 14.0 + 40.0 * spread, 0.0, TAU, 40, Color(GOLD, _flash), 4.0 * _flash + 0.5, true)
+	for i in 8:
+		var ray := Vector2.UP.rotated((i + 0.5) * PI / 4.0)
+		draw_line(
+			_flash_at + ray * (20.0 + 34.0 * spread), _flash_at + ray * (30.0 + 42.0 * spread),
+			Color(LIGHT, _flash), 3.0, true
+		)
+	_draw_star(_flash_at, Color(GOLD, _flash), 12.0 + 16.0 * _flash)
 
 
 func _draw_star(at: Vector2, color: Color, radius: float) -> void:
@@ -424,7 +466,7 @@ func _group_snap() -> Dictionary:
 			WeaponAssembly.ComponentKind.FITTING:
 				if _drag_group.size() == 1:
 					var at := _assembly.fitting_positions[index]
-					var snap := _nearest_surface_point(at, _assembly.fittings[index])
+					var snap := _nearest_surface_point(at, _assembly.fittings[index], index)
 					if snap.found:
 						target = snap.position
 						offset = target - at
@@ -442,11 +484,11 @@ func _draw_target(target: Vector2) -> void:
 	var verb := "Click" if _tray_part == null and held_part != null else "Release"
 	var caption := verb + (" to snap" if valid else " to place loose")
 	var font := get_theme_default_font()
-	var box := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 17) + Vector2(24, 12)
+	var box := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 24) + Vector2(24, 12)
 	var corner := (_hover - Vector2(box.x * 0.5, box.y + 34)).clamp(Vector2.ZERO, size - box)
 	draw_rect(Rect2(corner, box), DARK)
-	draw_string(font, corner + Vector2(12, 6 + font.get_ascent(17)), caption,
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 17, JOINED if valid else LOOSE)
+	draw_string(font, corner + Vector2(12, 6 + font.get_ascent(24)), caption,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 24, JOINED if valid else LOOSE)
 
 
 func _draw_held_preview(part: PartData) -> void:
@@ -481,8 +523,7 @@ func _draw_fitting_glyph(position: Vector2, part: PartData, turns: int, selected
 		draw_line(position + Vector2(0, -12), position + Vector2(0, 12), Color(color, 0.75), 5.0, true)
 		draw_circle(position, 4.0, LIGHT)
 	if selected:
-		var radius := part.art_length * 0.5 + 6.0 if part.icon != null else 21.0
-		draw_arc(position, radius, 0.0, TAU, 48, GOLD, 2.0, true)
+		draw_rect(part.footprint(position, turns).grow(4.0), GOLD, false, 2.0)
 
 
 ## Leaves out the part of the picture above "from", a share of its height.
@@ -538,9 +579,11 @@ func _finish_drag() -> void:
 	if _drag_kind == PieceKind.NONE:
 		return
 	if _drag_moved:
-		var offset: Vector2 = _group_snap().offset
+		var snap := _group_snap()
 		for member in _drag_group:
-			_set_component_position(member, _component_position(member) + offset)
+			_set_component_position(member, _component_position(member) + snap.offset)
+		if snap.target != Vector2.INF:
+			_flash_join(snap.target)
 		if _drag_kind == PieceKind.FITTING and _drag_group.size() == 1:
 			_snap_fitting(_drag_index)
 		if _drag_group_moved():
@@ -692,10 +735,10 @@ func _place_part_at(part: PartData, world: Vector2) -> void:
 		return
 	if part.kind == PartData.Kind.HANDLE:
 		_assembly.add_handle(part, world, _quarter_turns)
-		_snap_handle(_assembly.handles.size() - 1)
+		_flash_join(_snap_handle(_assembly.handles.size() - 1))
 	elif part.kind == PartData.Kind.FITTING:
 		_assembly.add_fitting(part, world, _quarter_turns)
-		_snap_fitting(_assembly.fittings.size() - 1, _quarter_turns)
+		_flash_join(_snap_fitting(_assembly.fittings.size() - 1, _quarter_turns))
 	else:
 		return
 	var installed_part := part
@@ -705,14 +748,16 @@ func _place_part_at(part: PartData, world: Vector2) -> void:
 	queue_redraw()
 
 
-func _snap_handle(index: int) -> void:
+## Returns where the handle joined, or Vector2.INF.
+func _snap_handle(index: int) -> Vector2:
 	if index < 0 or index >= _assembly.handles.size():
-		return
+		return Vector2.INF
 	var start := _assembly.handle_positions[index]
 	var finish := _assembly.handle_end(index)
 	var snap := _nearest_handle_snap(start, finish, index)
 	if snap.found:
 		_assembly.move_handle(index, snap.start, _assembly.handle_turns[index])
+	return snap.target
 
 
 func _nearest_handle_snap(start: Vector2, finish: Vector2, except_index: int) -> Dictionary:
@@ -753,36 +798,78 @@ func _nearest_handle_snap(start: Vector2, finish: Vector2, except_index: int) ->
 	return {"found": target != Vector2.INF, "target": target, "start": best_start, "finish": best_start + (finish - start)}
 
 
-func _snap_fitting(index: int, extra_turns: int = 0) -> void:
+## Returns where the fitting joined, or Vector2.INF.
+func _snap_fitting(index: int, extra_turns: int = 0) -> Vector2:
 	if index < 0 or index >= _assembly.fittings.size():
-		return
-	var result := _nearest_surface_point(_assembly.fitting_positions[index], _assembly.fittings[index])
-	if result.found:
-		_assembly.move_fitting(index, result.position)
-		# Follow the shaft or the blade. R still turns the fitting from there.
-		_assembly.fitting_turns[index] = posmod(result.turns + extra_turns, 4)
+		return Vector2.INF
+	var result := _nearest_surface_point(
+		_assembly.fitting_positions[index], _assembly.fittings[index], index
+	)
+	if not result.found:
+		return Vector2.INF
+	_assembly.move_fitting(index, result.position)
+	# Follow the shaft or the blade. R still turns the fitting from there.
+	_assembly.fitting_turns[index] = posmod(result.turns + extra_turns, 4)
+	return result.position
 
 
 ## Where a fitting would sit, and the quarter turns of the piece it sits on.
-func _nearest_surface_point(world: Vector2, fitting: PartData) -> Dictionary:
+## It moves over a little when another fitting is in the way.
+func _nearest_surface_point(world: Vector2, fitting: PartData, own_index: int = -1) -> Dictionary:
 	var best := {"found": false, "position": world, "turns": 0}
-	var best_distance := SNAP_RADIUS
+	var best_cost := INF
+	var crowding := _crowding.bind(fitting, own_index)
 	for index in _assembly.handles.size():
-		var closest := _closest_point_on_segment(
-			world, _assembly.handle_positions[index], _assembly.handle_end(index)
-		)
-		var distance := world.distance_to(closest)
-		if distance < best_distance:
-			best_distance = distance
-			best = {"found": true, "position": closest, "turns": _assembly.handle_turns[index]}
+		var start := _assembly.handle_positions[index]
+		var finish := _assembly.handle_end(index)
+		if _distance_to_segment(world, start, finish) >= SNAP_RADIUS:
+			continue
+		var turns := _assembly.handle_turns[index]
+		# Keep the whole fitting on the shaft, if it is short enough.
+		var length := start.distance_to(finish)
+		var space := fitting.footprint(Vector2.ZERO, 0)
+		var first := -space.position.y
+		var last := length - space.end.y
+		if first > last:
+			first = clampf((first + last) / 2.0, 0.0, length)
+			last = first
+		var along := (finish - start) / length
+		var wanted := clampf((world - start).dot(along), first, last)
+		var steps := ceili((last - first) / SLIDE_STEP)
+		for step in range(-1, steps + 1):
+			var at := start + along * (wanted if step < 0 else minf(first + step * SLIDE_STEP, last))
+			var cost := world.distance_to(at)
+			if cost < best_cost:
+				cost += crowding.call(at, turns)
+			if cost < best_cost:
+				best_cost = cost
+				best = {"found": true, "position": at, "turns": turns}
 	for head in _assembly.heads:
-		var place := HeadSurface.find_place(head, world, fitting)
-		var distance := world.distance_to(place.position)
 		# Anywhere around a head counts as touching it, so pull the fitting onto the metal.
-		if distance < best_distance or (not best.found and head.has_point(world, SNAP_RADIUS)):
-			best_distance = distance
+		if not head.has_point(world, SNAP_RADIUS):
+			continue
+		var place := HeadSurface.find_place(head, world, fitting, crowding)
+		if place.cost < best_cost:
+			best_cost = place.cost
 			best = {"found": true, "position": place.position, "turns": place.turns}
 	return best
+
+
+## How far a fitting should rather move than cover the others, in bench units.
+func _crowding(at: Vector2, turns: int, fitting: PartData, own_index: int) -> float:
+	var space := fitting.footprint(at, turns)
+	var cost := 0.0
+	for index in _assembly.fittings.size():
+		if index == own_index:
+			continue
+		var other := _assembly.fittings[index].footprint(
+			_assembly.fitting_positions[index], _assembly.fitting_turns[index]
+		)
+		var shared := space.intersection(other).get_area() / minf(space.get_area(), other.get_area())
+		# The corners of the pictures are empty, so a small overlap looks fine.
+		if shared > 0.12:
+			cost += OVERLAP_PENALTY * shared
+	return cost
 
 
 ## Joins the end of a handle or another head if one is close, or else anywhere along a handle.
@@ -820,8 +907,9 @@ func _piece_at(world: Vector2) -> Dictionary:
 	for index in range(_assembly.fittings.size() - 1, -1, -1):
 		var part := _assembly.fittings[index]
 		var offset := world - _assembly.fitting_positions[index]
-		var local := offset.rotated(-_assembly.fitting_turns[index] * PI * 0.5)
-		var on_art := part.icon != null and Rect2(-part.art_size() / 2.0, part.art_size()).has_point(local)
+		var on_art := part.footprint(
+			_assembly.fitting_positions[index], _assembly.fitting_turns[index]
+		).grow(3.0).has_point(world)
 		if on_art or offset.length() <= WeaponAssembly.FITTING_RADIUS:
 			return {"kind": PieceKind.FITTING, "index": index}
 	var best_handle := -1

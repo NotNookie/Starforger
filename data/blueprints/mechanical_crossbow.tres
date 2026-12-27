@@ -14,6 +14,7 @@ is_reward = true
 mold_shape = ExtResource("4_mold")
 head = ExtResource("1_ecbr6")
 handle_socket = Vector2(0.5, 0.88)
+own_stars = PackedVector2Array(0.025, 0.65, 0.32, 0.48, 0.64, 0.31, 0.94, 0.24)
 groove = PackedVector2Array(0.06, 0.43, 0.15, 0.36, 0.29, 0.30, 0.5, 0.27, 0.71, 0.30, 0.85, 0.36, 0.94, 0.43)
 cavities = Array[float]([0.08, 0.22, 0.36, 0.64, 0.78, 0.92])
 inlet = 0.5

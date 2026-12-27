@@ -231,7 +231,7 @@ func _refresh() -> void:
 		_problem_label.text = "Keep holding to connect the stars. Release to pause."
 	elif _binding_progress > 0.0:
 		_problem_label.text = "Paused. Hold to resume. Changing the weapon restarts binding."
-	elif assembly.handles.is_empty():
+	elif assembly.is_missing_handle():
 		_problem_label.text = "Drag a handle end to the gold star on the head."
 	elif not assembly.is_finished():
 		_problem_label.text = assembly.problem() + " Look for the broken rings."

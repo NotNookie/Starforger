@@ -445,3 +445,69 @@ func test_fittings_sit_on_the_metal_and_follow_it() -> void:
 						fitting.display_name, blueprint.display_name
 					])
 				head.turn()
+
+
+func test_fittings_make_room_and_can_be_grabbed() -> void:
+	var assembly := _axe_with_handle()
+	var board := AssemblyBoard.new()
+	board.size = Vector2(800, 700)
+	board.setup(assembly)
+	var at := assembly.heads[0].socket() + Vector2(90, 0)
+	for fitting in _library.fittings:
+		assembly.add_fitting(fitting, at)
+		board._snap_fitting(assembly.fittings.size() - 1)
+	check(assembly.is_finished(), "a fitting that made room came loose")
+	for first in assembly.fittings.size():
+		var space := assembly.fittings[first].footprint(
+			assembly.fitting_positions[first], assembly.fitting_turns[first]
+		)
+		for second in first:
+			var other := assembly.fittings[second].footprint(
+				assembly.fitting_positions[second], assembly.fitting_turns[second]
+			)
+			var shared := space.intersection(other).get_area() / minf(space.get_area(), other.get_area())
+			check(shared < 0.4, "%s covers %s" % [
+				assembly.fittings[first].display_name, assembly.fittings[second].display_name
+			])
+	var last := assembly.fittings.size() - 1
+	var center := assembly.fittings[last].footprint(
+		assembly.fitting_positions[last], assembly.fitting_turns[last]
+	).get_center()
+	check_equal(board._piece_at(center).kind, AssemblyBoard.PieceKind.FITTING, "cannot grab a fitting")
+	board.free()
+
+
+func test_only_weapons_with_their_own_grip_need_no_handle() -> void:
+	for blueprint in _library.blueprints:
+		var assembly := WeaponAssembly.new(blueprint)
+		var has_grip := blueprint.id in [&"bow", &"mechanical_crossbow"]
+		check_equal(assembly.is_finished(), has_grip, "%s without a handle" % blueprint.display_name)
+		var strokes := assembly.binding_strokes(assembly.connections())
+		var length := 0.0
+		for i in range(0, strokes.size(), 2):
+			length += strokes[i].distance_to(strokes[i + 1])
+		if has_grip:
+			check(length > 200.0, "%s has almost no line to bind" % blueprint.display_name)
+			assembly.add_head(WeaponHead.new(_library.blueprints[0], 1.0))
+			check(assembly.is_missing_handle(), "an axe on a %s needs no handle" % blueprint.display_name)
+
+
+func test_rings_and_wraps_go_around_a_bow() -> void:
+	for blueprint in _library.blueprints:
+		if blueprint.needs_handle():
+			continue
+		var head := WeaponHead.new(blueprint, 1.0)
+		head.turn()
+		var lines := head.strokes()
+		for fitting in _library.fittings:
+			if fitting.art_front <= 0.0:
+				continue
+			for star in head.stars():
+				var place := HeadSurface.find_place(head, star + Vector2(30, 20), fitting)
+				var gap := INF
+				for i in range(0, lines.size(), 2):
+					gap = minf(gap, place.position.distance_to(
+						Geometry2D.get_closest_point_to_segment(place.position, lines[i], lines[i + 1])
+					))
+				check(gap < 0.1, "%s is beside the %s" % [fitting.display_name, blueprint.display_name])
+				check(place.cost < INF, "%s has no room" % fitting.display_name)

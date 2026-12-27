@@ -88,7 +88,7 @@ The steps should feel like making one thing, not like separate games:
 
 **Requests.** Some customers name the weapon and hint at the rest. Others only describe a need, and more than one weapon may do. They never name the power, material or fitting.
 
-**Assembly.** A weapon needs a forged head and at least one handle segment. Beyond that there is no limit to heads, handles or fittings. Two fittings of the same kind give their trait once. Every part must be connected to the same assembly. Material and fitting stock is consumed only after binding completes.
+**Assembly.** A weapon needs a forged head and at least one handle segment. The bow and the crossbow have their own grip, so they need no handle. Beyond that there is no limit to heads, handles or fittings. Two fittings of the same kind give their trait once. Every part must be connected to the same assembly. Material and fitting stock is consumed only after binding completes.
 
 **Extra heads.** "Forge another head" in the sidebar goes back through heating, pouring and hammering for one more head, from the same material. Any weapon the player owns can be mixed in. The new head lies beside the weapon until it is joined to a handle or another head. F flips it, so two axe heads make a double axe. It gets the power the weapon already has. The first head decides what kind of weapon it is.
 

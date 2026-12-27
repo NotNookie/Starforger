@@ -20,6 +20,7 @@ Play one order per mold in the browser and again on Windows. Include the trident
 - [ ] Buying takes the right amount of money, and items show up when crafting
 - [ ] The dotted bench has no cell restrictions. Head, handles and fittings can be dragged to different positions
 - [ ] Handle ends snap together when close, and fittings attach anywhere on the head or handle
+- [ ] A bow and a crossbow can be bound without a handle, and the line follows the weapon
 - [ ] Forge a second axe head, flip it with F and join it on. It should look like a double axe, and be easy to work out without help
 - [ ] Right-click an extra head: it goes to the parts list and can be put back
 - [ ] Buy the same fitting twice and use both. Try a silly amount of heads, handles and fittings

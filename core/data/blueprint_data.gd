@@ -21,6 +21,9 @@ extends Resource
 @export var grip: PartData
 ## Handle connector position in normalized coordinates on the head silhouette.
 @export var handle_socket: Vector2 = Vector2(0.5, 0.82)
+## Only for weapons with their own grip, which are finished without a handle.
+## Binding draws a line through these points, given as fractions of the head's picture.
+@export var own_stars: PackedVector2Array
 
 @export_group("Pour")
 ## Texture coordinates in [0,1], ordered from the left control to the right.
@@ -29,6 +32,10 @@ extends Resource
 ## Easy orders use only some of them, so give at least as many as the pour step can need.
 @export var cavities: Array[float] = [0.08, 0.22, 0.36, 0.64, 0.78, 0.92]
 @export_range(0.0, 1.0) var inlet: float = 0.5
+
+
+func needs_handle() -> bool:
+	return own_stars.is_empty()
 
 
 func preview_texture() -> Texture2D:
