@@ -17,7 +17,7 @@ We draw for a **1920 x 1080** screen. Export at the size it appears, or up to tw
 | Weapon parts | Transparent pieces aligned to a shared connector pivot | `parts/` | Assembly, parts tray, shelf and handbook |
 | Finished weapons | about 800 x 800, transparent | `weapons/` | Not yet |
 | Icons for materials, fittings, traits, blueprints | Transparent PNG | `icons/` | Materials appear in Heat, the shelf and the handbook |
-| Buttons, panels | as needed | `ui/` | Through the theme |
+| Buttons, panels | 220x90 and 480x360 | `ui/` | Draw over `paper_button_*.png`, `wood_button_*.png` or `paper_panel.png` with the same name and size. The corners stay as drawn and the middle stretches |
 | Sparks, glows | up to 512 x 512 | `vfx/` | Not yet |
 
 "Not yet" means the coders still have to make the screen draw it. See the [roadmap](ROADMAP.md).

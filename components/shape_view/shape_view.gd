@@ -8,6 +8,8 @@ const GRID_COLOR: Color = Color(1.0, 1.0, 1.0, 0.07)
 const LINE_COLOR: Color = Color(1.0, 0.82, 1.0, 0.9)
 const GLOW_COLOR: Color = Color(1.0, 0.8, 0.3)
 const STAR_COLOR: Color = Color(1.0, 0.98, 1.0)
+const FRAME_COLOR: Color = Color("5a3220")
+const FRAME_INK: Color = Color("1b1210")
 const GRID_STEP: float = 100.0
 const STAR_SIZE: float = 26.0
 
@@ -62,6 +64,10 @@ func _margin() -> Vector2:
 func _draw() -> void:
 	# From here on, everything is in board units.
 	draw_set_transform(_margin(), 0.0, Vector2.ONE * _pixels_per_unit())
+	# A wooden window frame, like the ones in the shop.
+	draw_rect(Rect2(Vector2.ZERO, PowerShape.BOARD).grow(22.0), FRAME_INK)
+	draw_rect(Rect2(Vector2.ZERO, PowerShape.BOARD).grow(16.0), FRAME_COLOR)
+	draw_rect(Rect2(Vector2.ZERO, PowerShape.BOARD).grow(4.0), FRAME_INK)
 	draw_rect(Rect2(Vector2.ZERO, PowerShape.BOARD), NIGHT_COLOR)
 	for i in range(1, int(PowerShape.BOARD.x / GRID_STEP)):
 		draw_line(Vector2(i * GRID_STEP, 0.0), Vector2(i * GRID_STEP, PowerShape.BOARD.y), GRID_COLOR, 2.0)

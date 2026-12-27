@@ -426,3 +426,22 @@ func test_snap_from_the_far_end_of_a_group() -> void:
 	check_equal(assembly.heads[0].position, head + Vector2(130, 0), "head left behind")
 	check(assembly.is_finished(), "joined groups cannot bind")
 	board.free()
+
+
+func test_fittings_sit_on_the_metal_and_follow_it() -> void:
+	for blueprint in GameSession.library.blueprints:
+		var head := WeaponHead.new(blueprint, 1.0)
+		var spots := HeadSurface._spots(blueprint.head)
+		check(not spots.is_empty(), "%s has metal to sit on" % blueprint.display_name)
+		for fitting in GameSession.library.fittings:
+			for turns in 4:
+				var beside := head.socket() + Vector2(90.0, -90.0).rotated(turns * PI / 2.0)
+				var place := HeadSurface.find_place(head, beside, fitting)
+				check(head.has_point(place.position, 0.5), "%s stays joined to the %s" % [
+					fitting.display_name, blueprint.display_name
+				])
+				if fitting.art_front > 0.0:
+					check(place.turns == head.turns, "%s follows the %s" % [
+						fitting.display_name, blueprint.display_name
+					])
+				head.turn()

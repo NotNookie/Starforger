@@ -6,27 +6,29 @@
 [ext_resource type="Texture2D" path="res://assets/art/ui/anvil.png" id="anvil"]
 
 [node name="RoomTabs" type="HBoxContainer"]
-theme_override_constants/separation = 6
+theme_override_constants/separation = 18
 script = ExtResource("1")
 
 [node name="ShopTab" type="Button" parent="."]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(186, 72)
-theme_override_font_sizes/font_size = 23
+custom_minimum_size = Vector2(76, 76)
 layout_mode = 2
+tooltip_text = "Shop"
 focus_mode = 0
+theme_type_variation = &"IconButton"
+theme_override_constants/icon_max_width = 70
 toggle_mode = true
 icon = ExtResource("money_bag")
-theme_override_constants/icon_max_width = 35
-text = "Shop"
+icon_alignment = 1
 
 [node name="ForgeTab" type="Button" parent="."]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(186, 72)
-theme_override_font_sizes/font_size = 23
+custom_minimum_size = Vector2(100, 76)
 layout_mode = 2
+tooltip_text = "Forge"
 focus_mode = 0
+theme_type_variation = &"IconButton"
+theme_override_constants/icon_max_width = 98
 toggle_mode = true
 icon = ExtResource("anvil")
-theme_override_constants/icon_max_width = 51
-text = "Forge"
+icon_alignment = 1

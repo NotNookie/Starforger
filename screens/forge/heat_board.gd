@@ -105,7 +105,7 @@ func _draw() -> void:
 		draw_colored_polygon(ore, hot)
 		draw_circle(center - Vector2(6, 7), 14, Color(Color.WHITE, 0.22))
 	var active := heat.current_beat()
-	var cue := "SPACE  /  CLICK"
+	var cue := "Space or click"
 	if heat.started and active >= heat.scores.size() and not paused:
 		var until := heat.meeting(active) - heat.elapsed
 		var t := until / (heat.beats[active] - heat.window(active))
@@ -132,14 +132,14 @@ func _draw() -> void:
 			var ray := Vector2.UP.rotated(i * TAU / 12)
 			draw_line(center + ray * (135 - 85 * fade), center + ray * (145 - 65 * fade),
 				Color(GOLD, fade), 4, true)
-	_label(Vector2(190, 216), "HITS", STEEL)
+	_label(Vector2(190, 216), "Hits", STEEL)
 	var hits := heat.scores.size() - heat.scores.count(0.0)
-	_label(Vector2(190, 267), "%d / %d" % [hits, heat.beats.size()], GOLD, 36)
+	_label(Vector2(190, 267), "%d / %d" % [hits, heat.beats.size()], GOLD, 42)
 	if paused:
 		cue = "Tap to resume"
 	elif finishing:
 		cue = "Molten"
-	_label(Vector2(size.x - 190, 247), cue, Color.WHITE if cue == "Tap now" else GOLD, 32)
+	_label(Vector2(size.x - 190, 247), cue, Color.WHITE if cue == "Tap now" else GOLD, 38)
 	if not _result.is_empty():
 		_label(Vector2(190, 311), _result, GOLD if _result == "Perfect" else FIRE)
 

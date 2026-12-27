@@ -31,7 +31,7 @@ theme_override_constants/separation = 16
 
 [node name="Title" type="Label" parent="Margin/Column/Tools"]
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 46
+theme_override_font_sizes/font_size = 48
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
 text = "Put it together"
@@ -50,7 +50,7 @@ text = "Weapon stats"
 
 [node name="HintLabel" type="Label" parent="Margin/Column"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 23
+theme_override_font_sizes/font_size = 27
 text = "Drag to move   ·   R rotate   ·   Wheel zoom   ·   Middle-drag pan"
 horizontal_alignment = 1
 autowrap_mode = 3
@@ -145,7 +145,7 @@ unique_name_in_owner = true
 layout_mode = 2
 autowrap_mode = 3
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 25
+theme_override_font_sizes/font_size = 29
 horizontal_alignment = 1
 
 [node name="ContinueButton" type="Button" parent="Margin/Column/Actions"]

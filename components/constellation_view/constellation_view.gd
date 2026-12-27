@@ -8,10 +8,15 @@ const STAR_COLOR: Color = Color(1.0, 0.95, 0.85)
 const LINE_COLOR: Color = Color(1.0, 0.847, 0.478)
 const CLUE_COLOR: Color = Color(0.6, 0.68, 0.95, 0.45)
 const STAR_SIZE: float = 11.0
+## How long the points of a star are, compared with STAR_SIZE.
+const STAR_POINTS: float = 1.9
 const LINE_WIDTH: float = 6.0
 const WAIT_SECONDS: float = 0.7
 const DRAW_SECONDS: float = 0.9
 const FADE_SECONDS: float = 0.8
+
+## The sky map has room for bigger stars.
+var star_scale: float = 0.8
 
 var _customer: CustomerData
 ## How far the newest line has got, from 0 to 1.
@@ -61,7 +66,9 @@ func _draw() -> void:
 		elif i == newest:
 			_draw_newest(from, from.lerp(to, _growth))
 	for star in _customer.constellation_stars.size():
-		draw_circle(star_position(star), STAR_SIZE, STAR_COLOR, true, -1.0, true)
+		var at := star_position(star)
+		draw_circle(at, STAR_SIZE * 1.7 * star_scale, Color(LINE_COLOR, 0.16), true, -1.0, true)
+		draw_colored_polygon(StarShape.points(at, STAR_SIZE * STAR_POINTS * star_scale), STAR_COLOR)
 
 
 func _draw_newest(from: Vector2, tip: Vector2) -> void:

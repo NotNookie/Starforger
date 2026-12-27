@@ -63,7 +63,7 @@ Use solid white silhouettes touching the top and bottom edges. Check the groove,
 ## Handover, polish and release
 
 - [ ] Decide whether to render the assembled weapon at handover or use finished illustrations. If illustrated, start with the axe and use transparent images around 800 × 800. The other seven weapon types would also need pictures.
-- [ ] Custom font and final button styling
+- [x] Custom font and button styling. Artists can redraw the buttons, see [CREDITS.md](CREDITS.md)
 - [ ] Game icon to replace the default Godot icon
 - [ ] itch.io cover and gameplay screenshots
 - [ ] Credits and licenses for art and fonts. Sounds are in [CREDITS.md](CREDITS.md)

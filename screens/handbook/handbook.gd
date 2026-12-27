@@ -2,6 +2,7 @@ extends ColorRect
 
 const TOPICS := ["Controls", "Forging", "Materials", "Powers", "Fittings", "Blueprints"]
 const GOLD := Color("ffda82")
+const INK := Color("8c3d0d")
 var _previous_focus: Control
 @onready var _entries: VBoxContainer = $Page/BookScroll/Entries
 
@@ -139,10 +140,10 @@ func _entry(title: String, note: String, tint: Color = GOLD, art: Texture2D = nu
 	var heading := Label.new()
 	heading.text = title
 	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	heading.add_theme_color_override("font_color", tint.lerp(Color.WHITE, 0.3))
+	heading.add_theme_color_override("font_color", INK if tint == GOLD else tint.darkened(0.6))
 	column.add_child(heading)
 	var body := Label.new()
 	body.text = note
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	body.add_theme_font_size_override("font_size", 25)
+	body.add_theme_font_size_override("font_size", 29)
 	column.add_child(body)

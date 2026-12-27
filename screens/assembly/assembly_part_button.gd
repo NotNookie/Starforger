@@ -9,6 +9,6 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 		return null
 	var preview := Label.new()
 	preview.text = part.display_name
-	preview.add_theme_font_size_override("font_size", 18)
+	preview.add_theme_font_size_override("font_size", 28)
 	set_drag_preview(preview)
 	return part

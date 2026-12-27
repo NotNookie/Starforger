@@ -19,7 +19,6 @@ Take **Orion's fire axe** all the way before touching the others. It shows us wh
 | Who | Task |
 |---|---|
 | Coder A | Customer reacts at the handover. Put in the real backgrounds |
-| Coder A | New chat bubble in the shop |
 | Coder A | Show the finished weapon at the handover |
 | Coder B | Weapon art rotates on the bench. Add the remaining heads when available. |
 | Coder B | Material art is in Heat. Replace the fire when available. |
@@ -36,7 +35,7 @@ Take **Orion's fire axe** all the way before touching the others. It shows us wh
 - [ ] Orion and Scorpio portraits
 - [x] Material and fitting icons, short and long handles, dagger grip, axe, dagger, hammer and trident heads, bow limbs and whip lash
 - [ ] Finished flail and crossbow head icons
-- [ ] Our own font and button style in `ui/theme/game_theme.tres`
+- [x] Our own font and button style in `ui/theme/game_theme.tres`
 - [ ] Second playtest, then adjust prices and forge timing
 
 ## 3. Ready for itch.io

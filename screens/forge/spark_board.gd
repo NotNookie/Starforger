@@ -12,13 +12,13 @@ const SPARK_COLOR: Color = Color(1.0, 0.86, 0.36)
 const FAKE_COLOR: Color = Color(0.36, 0.66, 1.0)
 const LINE_COLOR: Color = Color(1.0, 0.72, 0.35)
 const BRANCH_ALPHA: float = 0.3
-const METAL_COLOR: Color = Color(0.2, 0.13, 0.16)
+const INK := Color("1b1210")
 ## Older lines fade, so the newest ones stay easy to see.
 const OLD_LINE_ALPHA: float = 0.12
 const WEAPON_RECT: Rect2 = Rect2(360, 40, 480, 480)
 const HOT_COLOR: Color = Color(1.0, 0.45, 0.2)
-## Faint, so the sparks always stand out.
-const WEAPON_ALPHA: float = 0.28
+## See-through, so the anvil shows and the sparks stand out.
+const WEAPON_ALPHA: float = 0.5
 const SPARK_SIZE: float = 32.0
 ## The last sparks stay behind, and become the stars of the next step.
 const KEPT_SPARKS: int = 12
@@ -102,7 +102,6 @@ func _update_trail(action: Callable) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), METAL_COLOR)
 	if trail == null:
 		return
 	if _weapon_shape != null:
@@ -121,11 +120,13 @@ func _draw() -> void:
 		draw_line(trail.fork_start, trail.spark, Color(SPARK_COLOR, BRANCH_ALPHA), 6.0, true)
 		draw_line(trail.fork_start, trail.fake_spark, Color(FAKE_COLOR, BRANCH_ALPHA), 6.0, true)
 		_draw_ring(trail.fake_spark, FAKE_COLOR)
+		draw_circle(trail.fake_spark, 23.0, Color(INK, 0.8 * _spark_alpha()))
 		draw_circle(trail.fake_spark, 18.0, Color(FAKE_COLOR, _spark_alpha()))
 	_draw_ring(trail.spark, SPARK_COLOR)
 	_draw_star(trail.spark, Color(SPARK_COLOR, _spark_alpha()))
 	if not is_processing():
-		draw_string(get_theme_default_font(), Vector2(20, 32), "Click to resume", 0, -1, 22)
+		draw_string_outline(get_theme_default_font(), Vector2(20, 32), "Click to resume", 0, -1, 30, 10, INK)
+		draw_string(get_theme_default_font(), Vector2(20, 32), "Click to resume", 0, -1, 30)
 	if trail.has_started:
 		draw_circle(trail.anchor, 12.0, LINE_COLOR)
 		draw_arc(trail.anchor, 21.0, 0, TAU, 32, SPARK_COLOR, 3.0, true)
@@ -144,4 +145,5 @@ func _draw_ring(at: Vector2, color: Color) -> void:
 
 ## Real sparks are stars and fake ones are round, for players who cannot tell the colours apart.
 func _draw_star(at: Vector2, color: Color) -> void:
+	draw_circle(at, SPARK_SIZE * 0.8, Color(INK, 0.8 * color.a))
 	draw_colored_polygon(StarShape.points(at, SPARK_SIZE), color)

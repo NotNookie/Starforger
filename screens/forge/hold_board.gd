@@ -7,7 +7,7 @@ signal finished(score: float)
 const FINISH_PAUSE: float = 0.8
 const GOLD := Color("ffda82")
 const FIRE := Color("ff8744")
-const STEEL := Color("7992bd")
+const STEEL := Color("b9cbea")
 const INK := Color("10162d")
 
 var paused: bool = false
@@ -56,8 +56,11 @@ func _star(at: Vector2, radius: float, color: Color) -> void:
 	draw_colored_polygon(points, color)
 
 
-func _label(at: Vector2, message: String, color: Color = GOLD, pixels: int = 24) -> void:
-	draw_string(get_theme_default_font(), at - Vector2(150, 0), message,
+func _label(at: Vector2, message: String, color: Color = GOLD, pixels: int = 30) -> void:
+	var font := get_theme_default_font()
+	draw_string_outline(font, at - Vector2(150, 0), message,
+		HORIZONTAL_ALIGNMENT_CENTER, 300, pixels, 10, INK)
+	draw_string(font, at - Vector2(150, 0), message,
 		HORIZONTAL_ALIGNMENT_CENTER, 300, pixels, color)
 
 

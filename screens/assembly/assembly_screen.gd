@@ -259,7 +259,7 @@ func _update_meter() -> void:
 
 
 func _set_icon(button: Button, part: PartData) -> void:
-	button.add_theme_font_size_override("font_size", 21)
+	button.add_theme_font_size_override("font_size", 27)
 	if part.icon == null:
 		return
 	button.icon = part.icon

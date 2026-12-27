@@ -18,7 +18,10 @@ What we chose and why. Add a row when we decide something new, and move old idea
 | Buying | One click buys and uses. Everything just costs coins, with no extra unlocking | - |
 | Sidebar during minigames | It stays, but dimmed | - |
 | Rooms | The shop, where customers come in, and a separate forge room while making the weapon | - |
-| Shop layout | A counter across the front, with the customer behind it and a chat bubble, like in Good Coffee, Great Coffee. The door and window stay. **The new bubble is not built yet** | The character artist can draw almost half bodies |
+| Shop layout | A counter across the front, with the customer behind it and a chat bubble, like in Good Coffee, Great Coffee. The door and window stay. The bubble sits beside the customer, with its tail pointing at them. The shop, forge and handbook buttons are only icons, with no text or border | The character artist can draw almost half bodies |
+| Look | Cream paper and brown wood with thick dark outlines, instead of dark blue boxes | The blue boxes looked like they were made with AI |
+| Fonts | Fondamento for titles and names, Patrick Hand for everything else | - |
+| Art | No generative AI art | Our strict rule |
 | Arriving | Customers pop up from below, behind the counter. The door is only scenery | Goes with the counter |
 | Heat and pour | Two different games: tap when two lights meet, then tilt the metal from star to star, in order (jush-ua's rework, see [FORGE_REWORK.md](../FORGE_REWORK.md)) | They were the same timing bar with one key press each |
 | Harder bellows and pour | Uneven beats that speed up. Stars filled one at a time, in different places per weapon. A rarer material makes both harder | The first two minigames were too easy |

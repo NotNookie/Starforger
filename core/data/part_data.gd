@@ -22,12 +22,14 @@ enum Kind {
 @export var color: Color = Color.GRAY
 
 @export_group("Assembly artwork")
-## Normalized point on a head image that meets the blueprint socket.
+## Normalized point on the image: where a head meets the blueprint socket, or where a fitting sits.
 @export var art_socket := Vector2(0.5, 1.0)
 ## Quarter turns that orient the source image before the player rotates it.
 @export var art_turns: int = 0
 ## Longest side on the bench. Handles use segment_length instead.
 @export var art_length: float = 48.0
+## Only for fittings that go around a handle. The share of the image, from the top, that is behind it.
+@export_range(0.0, 1.0) var art_front: float = 0.0
 
 
 func art_size() -> Vector2:

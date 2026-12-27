@@ -5,11 +5,11 @@
 [ext_resource type="PackedScene" path="res://components/forge_room/forge_room.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://components/sidebar/sidebar.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://screens/handbook/handbook.tscn" id="book"]
+[ext_resource type="Texture2D" uid="uid://u2wh7nftxqk0" path="res://assets/art/ui/handbook.png" id="handbook"]
 [ext_resource type="PackedScene" path="res://components/room_tabs/room_tabs.tscn" id="tabs"]
 
-[ext_resource type="Texture2D" path="res://assets/art/ui/handbook.png" id="handbook"]
-
 [node name="Main" type="Control"]
+texture_filter = 4
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -74,11 +74,14 @@ offset_left = 40.0
 offset_top = 16.0
 
 [node name="ShopBook" type="Button" parent="Row/Room/RoomTabs"]
+custom_minimum_size = Vector2(66, 76)
 layout_mode = 2
+tooltip_text = "Handbook [H]"
 focus_mode = 0
+theme_type_variation = &"IconButton"
+theme_override_constants/icon_max_width = 62
 icon = ExtResource("handbook")
-theme_override_constants/icon_max_width = 31
-text = "Handbook [H]"
+icon_alignment = 1
 
 [node name="Sidebar" parent="Row" instance=ExtResource("4")]
 layout_mode = 2

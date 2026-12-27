@@ -211,6 +211,7 @@ func _draw() -> void:
 	var origin := size * 0.5 - _camera * _zoom
 	draw_set_transform(origin, 0.0, Vector2.ONE * _zoom)
 	_draw_guide_field()
+	_draw_fitting_backs()
 	_draw_heads()
 	_draw_handles()
 	if _binding_progress > 0.0 and not _drag_moved:
@@ -305,6 +306,14 @@ func _draw_fittings() -> void:
 		)
 
 
+## The far side of rings and wraps goes behind the weapon, so they look like they go around it.
+func _draw_fitting_backs() -> void:
+	for index in _assembly.fittings.size():
+		var part := _assembly.fittings[index]
+		if part.icon != null and part.art_front > 0.0:
+			_draw_fitting_art(_assembly.fitting_positions[index], part, _assembly.fitting_turns[index], 0.0)
+
+
 func _draw_connector(position: Vector2, selected: bool = false) -> void:
 	var color := GOLD if selected else LIGHT
 	draw_circle(position, 9.0 if selected else 6.0, DARK)
@@ -327,8 +336,11 @@ func _draw_connections() -> void:
 		_draw_status(start.lerp(finish, 0.5), linked)
 	for index in _assembly.fittings.size():
 		var part := _assembly.fittings[index]
-		var radius := part.art_length * 0.5 + 3.0 if part.icon != null else 19.0
-		_draw_status(_assembly.fitting_positions[index], index in joined.fittings, radius)
+		var is_joined: bool = index in joined.fittings
+		# A fitting that sits well needs no ring. Only point out the loose ones.
+		if part.icon == null or not is_joined:
+			var radius := part.art_length * 0.5 + 3.0 if part.icon != null else 19.0
+			_draw_status(_assembly.fitting_positions[index], is_joined, radius)
 
 
 func _draw_status(at: Vector2, linked: bool, radius: float = 10.0) -> void:
@@ -412,7 +424,7 @@ func _group_snap() -> Dictionary:
 			WeaponAssembly.ComponentKind.FITTING:
 				if _drag_group.size() == 1:
 					var at := _assembly.fitting_positions[index]
-					var snap := _nearest_surface_point(at)
+					var snap := _nearest_surface_point(at, _assembly.fittings[index])
 					if snap.found:
 						target = snap.position
 						offset = target - at
@@ -453,26 +465,39 @@ func _draw_held_preview(part: PartData) -> void:
 		_draw_connector(finish, false)
 		_draw_target(snap.target)
 	else:
-		var snap := _nearest_surface_point(position)
+		var snap := _nearest_surface_point(position, part)
 		var preview_position: Vector2 = snap.position if snap.found else position
-		_draw_fitting_glyph(preview_position, part, _quarter_turns, true)
+		_draw_fitting_glyph(preview_position, part, _quarter_turns + int(snap.turns), true)
 		_draw_target(preview_position if snap.found else Vector2.INF)
 
 
 func _draw_fitting_glyph(position: Vector2, part: PartData, turns: int, selected: bool) -> void:
-	var origin := size * 0.5 - _camera * _zoom
-	draw_set_transform(origin + position * _zoom, float(turns) * PI * 0.5, Vector2.ONE * _zoom)
 	if part.icon != null:
-		var extent := part.art_size()
-		draw_texture_rect(part.icon, Rect2(-extent / 2.0, extent), false)
+		_draw_fitting_art(position, part, turns, part.art_front)
 	else:
 		var color := part.color
-		draw_circle(Vector2.ZERO, 16.0, DARK)
-		draw_line(Vector2(-12, 0), Vector2(12, 0), Color(color, 0.75), 5.0, true)
-		draw_line(Vector2(0, -12), Vector2(0, 12), Color(color, 0.75), 5.0, true)
-		draw_circle(Vector2.ZERO, 4.0, LIGHT)
+		draw_circle(position, 16.0, DARK)
+		draw_line(position + Vector2(-12, 0), position + Vector2(12, 0), Color(color, 0.75), 5.0, true)
+		draw_line(position + Vector2(0, -12), position + Vector2(0, 12), Color(color, 0.75), 5.0, true)
+		draw_circle(position, 4.0, LIGHT)
 	if selected:
-		draw_arc(Vector2.ZERO, 21.0, 0.0, TAU, 36, GOLD, 2.0, true)
+		var radius := part.art_length * 0.5 + 6.0 if part.icon != null else 21.0
+		draw_arc(position, radius, 0.0, TAU, 48, GOLD, 2.0, true)
+
+
+## Leaves out the part of the picture above "from", a share of its height.
+func _draw_fitting_art(position: Vector2, part: PartData, turns: int, from: float) -> void:
+	var origin := size * 0.5 - _camera * _zoom
+	var extent := part.art_size()
+	var pixels := part.icon.get_size()
+	var target := Rect2(Vector2(0.0, from) * extent - part.art_socket * extent, extent * Vector2(1.0, 1.0 - from))
+	var source := Rect2(Vector2(0.0, from) * pixels, pixels * Vector2(1.0, 1.0 - from))
+	var angle := (turns + part.art_turns) * PI * 0.5
+	# A short shadow under it, so it does not look like a sticker.
+	draw_set_transform(origin + (position + Vector2(2.0, 4.0)) * _zoom, angle, Vector2.ONE * _zoom)
+	draw_texture_rect_region(part.icon, target, source, Color(0.0, 0.0, 0.0, 0.35))
+	draw_set_transform(origin + position * _zoom, angle, Vector2.ONE * _zoom)
+	draw_texture_rect_region(part.icon, target, source)
 	draw_set_transform(origin, 0.0, Vector2.ONE * _zoom)
 
 
@@ -516,6 +541,8 @@ func _finish_drag() -> void:
 		var offset: Vector2 = _group_snap().offset
 		for member in _drag_group:
 			_set_component_position(member, _component_position(member) + offset)
+		if _drag_kind == PieceKind.FITTING and _drag_group.size() == 1:
+			_snap_fitting(_drag_index)
 		if _drag_group_moved():
 			assembly_changed.emit()
 	_drag_kind = PieceKind.NONE
@@ -668,7 +695,7 @@ func _place_part_at(part: PartData, world: Vector2) -> void:
 		_snap_handle(_assembly.handles.size() - 1)
 	elif part.kind == PartData.Kind.FITTING:
 		_assembly.add_fitting(part, world, _quarter_turns)
-		_snap_fitting(_assembly.fittings.size() - 1)
+		_snap_fitting(_assembly.fittings.size() - 1, _quarter_turns)
 	else:
 		return
 	var installed_part := part
@@ -726,35 +753,36 @@ func _nearest_handle_snap(start: Vector2, finish: Vector2, except_index: int) ->
 	return {"found": target != Vector2.INF, "target": target, "start": best_start, "finish": best_start + (finish - start)}
 
 
-func _snap_fitting(index: int) -> void:
+func _snap_fitting(index: int, extra_turns: int = 0) -> void:
 	if index < 0 or index >= _assembly.fittings.size():
 		return
-	var result := _nearest_surface_point(_assembly.fitting_positions[index])
+	var result := _nearest_surface_point(_assembly.fitting_positions[index], _assembly.fittings[index])
 	if result.found:
 		_assembly.move_fitting(index, result.position)
+		# Follow the shaft or the blade. R still turns the fitting from there.
+		_assembly.fitting_turns[index] = posmod(result.turns + extra_turns, 4)
 
 
-func _nearest_surface_point(world: Vector2) -> Dictionary:
-	var best_position := world
+## Where a fitting would sit, and the quarter turns of the piece it sits on.
+func _nearest_surface_point(world: Vector2, fitting: PartData) -> Dictionary:
+	var best := {"found": false, "position": world, "turns": 0}
 	var best_distance := SNAP_RADIUS
-	var found := false
-	for head in _assembly.heads:
-		var head_point := head.nearest_point(world)
-		var head_distance := world.distance_to(head_point)
-		if head_distance < best_distance:
-			best_distance = head_distance
-			best_position = head_point
-			found = true
 	for index in _assembly.handles.size():
-		var start := _assembly.handle_positions[index]
-		var finish := _assembly.handle_end(index)
-		var closest := _closest_point_on_segment(world, start, finish)
+		var closest := _closest_point_on_segment(
+			world, _assembly.handle_positions[index], _assembly.handle_end(index)
+		)
 		var distance := world.distance_to(closest)
 		if distance < best_distance:
 			best_distance = distance
-			best_position = closest
-			found = true
-	return {"found": found, "position": best_position}
+			best = {"found": true, "position": closest, "turns": _assembly.handle_turns[index]}
+	for head in _assembly.heads:
+		var place := HeadSurface.find_place(head, world, fitting)
+		var distance := world.distance_to(place.position)
+		# Anywhere around a head counts as touching it, so pull the fitting onto the metal.
+		if distance < best_distance or (not best.found and head.has_point(world, SNAP_RADIUS)):
+			best_distance = distance
+			best = {"found": true, "position": place.position, "turns": place.turns}
+	return best
 
 
 ## Joins the end of a handle or another head if one is close, or else anywhere along a handle.

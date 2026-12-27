@@ -3,7 +3,7 @@ extends HoldBoard
 
 signal star_filled(score: float)
 
-const FAST := Color("ff665f")
+const FAST := Color("ff8f86")
 const MAX_TILT := 0.10
 const TILT_RATE := 0.55
 const MOLD_RECT := Rect2(-205, -205, 410, 410)
@@ -240,16 +240,16 @@ func _draw() -> void:
 	_label(center + Vector2(-400, 145), "%d / %d filled" % [
 		pour.scores.size() - pour.scores.count(0.0), pour.scores.size()
 	])
-	var prompt := "HOLD THE MOLD AND DRAG"
+	var prompt := "Hold the mold and drag"
 	if _mouse_held:
 		var tip := _grab_origin + Vector2(_drag_distance, 0)
 		draw_line(_grab_origin, tip, Color(GOLD, 0.65), 2, true)
 		draw_arc(_grab_origin, BRAKE_DISTANCE, 0, TAU, 32, GOLD, 3, true)
 		draw_circle(tip, 5, Color.WHITE)
-		prompt = "BRAKING" if is_braking() else "TILT  %d%%" % roundi(absf(_mouse) * 100)
+		prompt = "Braking" if is_braking() else "Tilt  %d%%" % roundi(absf(_mouse) * 100)
 	elif finishing:
 		prompt = ""
-	_label(center + Vector2(0, 152), prompt, GOLD, 18)
+	_label(center + Vector2(0, 152), prompt, GOLD, 28)
 	for side in [-1, 1]:
 		var active: bool = side == direction() and not is_braking()
 		var mark := GOLD if active else STEEL
@@ -283,7 +283,7 @@ func _draw_meter(at: Vector2, tint: Color) -> void:
 		var start: float = limits[i] * WIDTH
 		var width: float = limits[i + 1] * WIDTH - start
 		draw_rect(Rect2(left + Vector2(start, 0), Vector2(width - 2, 10)), colors[i])
-		_label(left + Vector2(start + width / 2, 33), names[i], colors[i], 21)
+		_label(left + Vector2(start + width / 2, 33), names[i], colors[i], 26)
 	var marker := left + Vector2(WIDTH * pour.speed_fraction(), 0)
 	draw_line(marker - Vector2(0, 6), marker + Vector2(0, 16), INK, 9)
 	draw_line(marker - Vector2(0, 6), marker + Vector2(0, 16), Color.WHITE, 4)

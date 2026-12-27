@@ -98,6 +98,8 @@ Every position is in **board units**, 1200 x 800, whatever size the board has on
 
 `AssemblyBoard` draws the blueprint head and an open dotted workbench. It supports free placement, moving and rotating installed pieces, magnetic endpoint joins, fitting attachment anywhere on the weapon, removal, panning and zoom. There is no cell occupancy or fixed fitting socket. The `WeaponAssembly` model checks that every piece connects to one structure. `AssemblyScreen` creates the tray buttons, shows weapon information and owns the held binding timer. Both click-to-place and drag-from-tray placement are supported. Editing while a bind is held is locked. Releasing or leaving the button pauses the same trail. An accepted edit clears progress. Handover remains the existing screen.
 
+`HeadSurface` finds the painted part of a head, so fittings land on the metal and turn to fit it. In a fitting's `PartData`, `art_socket` is the point that sits on the weapon, `art_turns` turns the picture, `art_length` is its size, and `art_front` is the share of the picture, from the top, that goes behind the handle. Rings and wraps use `art_front`.
+
 `GameSession.forge_extra_head()` sets `extra_head` and opens the forge again. `finish_forging()` then adds a `WeaponHead` to the same assembly instead of going on to the power. The bench is a new screen after that, but nothing is lost, because the parts live in the assembly. `GameSession.can_place()` is the only limit on parts: the player must have them in stock.
 
 Each head's connector is normalized to the mold artwork. Handle segment lengths live in `PartData`. Other pieces use freeform positions and quarter-turn orientations stored per order in `WeaponAssembly`.

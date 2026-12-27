@@ -18,7 +18,7 @@ theme_override_constants/separation = 14
 
 [node name="TabSpace" type="Control" parent="Stack/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(378, 0)
+custom_minimum_size = Vector2(206, 0)
 layout_mode = 2
 mouse_filter = 2
 
@@ -27,10 +27,9 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 alignment = 0
-flat = true
 clip_text = true
 text_overrun_behavior = 3
-theme_override_font_sizes/font_size = 23
+theme_override_font_sizes/font_size = 27
 tooltip_text = "Read the full request"
 focus_mode = 0
 
@@ -51,8 +50,7 @@ focus_mode = 0
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-flat = true
+theme_type_variation = &"TipButton"
 autowrap_mode = 3
-theme_override_font_sizes/font_size = 23
-theme_override_colors/font_color = Color(1, 0.86, 0.55, 1)
+theme_override_font_sizes/font_size = 27
 tooltip_text = "Dismiss this tip"

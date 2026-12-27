@@ -1,15 +1,14 @@
-[gd_resource type="StyleBoxTexture" load_steps=2 format=3]
+[gd_resource type="StyleBoxTexture" load_steps=2 format=3 uid="uid://dmrybihrhwewk"]
 
-[ext_resource type="Texture2D" path="res://assets/art/ui/speech_bubble.png" id="bubble"]
+[ext_resource type="Texture2D" uid="uid://btbinqc7wyqly" path="res://assets/art/ui/speech_bubble_left.png" id="bubble"]
 
 [resource]
-texture = ExtResource("bubble")
-region_rect = Rect2(42, 30, 753, 330)
-texture_margin_left = 190.0
-texture_margin_right = 118.0
-texture_margin_top = 92.0
-texture_margin_bottom = 108.0
-content_margin_left = 64.0
-content_margin_right = 64.0
+content_margin_left = 113.0
 content_margin_top = 68.0
-content_margin_bottom = 82.0
+content_margin_right = 64.0
+content_margin_bottom = 38.0
+texture = ExtResource("bubble")
+texture_margin_left = 240.0
+texture_margin_top = 195.0
+texture_margin_right = 118.0
+texture_margin_bottom = 80.0

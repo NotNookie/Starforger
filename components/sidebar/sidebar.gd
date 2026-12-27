@@ -88,7 +88,7 @@ func _add_material(material: MaterialData) -> void:
 func _add_fitting(fitting: PartData) -> void:
 	var button := _add_button(_fitting_list, GameSession.buy_fitting.bind(fitting))
 	_set_icon(button, fitting.icon)
-	button.add_theme_font_size_override("font_size", 22)
+	button.add_theme_font_size_override("font_size", 26)
 	_refreshers.append(func() -> void:
 		var count: int = SaveManager.progress.stock.get(fitting.id, 0)
 		var note := "%d coins" % fitting.price
@@ -103,7 +103,7 @@ func _add_fitting(fitting: PartData) -> void:
 func _add_extra_head(blueprint: BlueprintData) -> void:
 	var button := _add_button(_head_list, GameSession.forge_extra_head.bind(blueprint))
 	_set_icon(button, blueprint.head.icon)
-	button.add_theme_font_size_override("font_size", 22)
+	button.add_theme_font_size_override("font_size", 26)
 	_refreshers.append(func() -> void:
 		button.visible = SaveManager.progress.owns_blueprint(blueprint)
 		if not _head_list.visible:

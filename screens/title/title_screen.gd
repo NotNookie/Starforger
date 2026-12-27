@@ -7,6 +7,8 @@ extends Control
 
 
 func _ready() -> void:
+	$ShopRoom/RentLabel.hide()
+	$ShopRoom/ConstellationView.hide()
 	_progress_label.text = "Orders filled: %d" % SaveManager.progress.orders_filled
 	_quit_button.visible = not OS.has_feature("web")
 	_start_button.pressed.connect(GameSession.open_shop)
