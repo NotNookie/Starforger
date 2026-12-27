@@ -1,19 +1,21 @@
-[gd_resource type="Resource" script_class="OrderData" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="OrderData" load_steps=9 format=3 uid="uid://ceba0h5oxint2"]
 
-[ext_resource type="Script" path="res://core/data/blueprint_data.gd" id="1_ih0lr"]
-[ext_resource type="Resource" path="res://data/blueprints/dagger.tres" id="2_3fthm"]
-[ext_resource type="Resource" path="res://data/blueprints/axe.tres" id="3_4n0k6"]
-[ext_resource type="Script" path="res://core/data/order_data.gd" id="4_kujxw"]
+[ext_resource type="Script" uid="uid://br5war0tro2m7" path="res://core/data/blueprint_data.gd" id="1_ih0lr"]
+[ext_resource type="Resource" uid="uid://ch3w8hvq3e741" path="res://data/blueprints/dagger.tres" id="2_3fthm"]
+[ext_resource type="Resource" uid="uid://c3a1w02u5m0u" path="res://data/blueprints/axe.tres" id="3_4n0k6"]
+[ext_resource type="Script" uid="uid://c60xugwrx4dj3" path="res://core/data/order_data.gd" id="4_kujxw"]
 [ext_resource type="Resource" path="res://data/traits/moonlit.tres" id="5_63w5m"]
-[ext_resource type="Script" path="res://core/data/trait_data.gd" id="6_orpjv"]
+[ext_resource type="Script" uid="uid://b8gwavat8sytf" path="res://core/data/trait_data.gd" id="6_orpjv"]
 [ext_resource type="Resource" path="res://data/traits/swift.tres" id="7_dw80e"]
 [ext_resource type="Resource" path="res://data/traits/bleed.tres" id="x_bleed"]
 
 [resource]
 script = ExtResource("4_kujxw")
 id = &"orion_night_hunt"
+reminder = "Quick strikes. Light my bloody trail."
 message = "A small blade or a woodcutter's edge will do, so long as I can strike fast. I hunt on moonless nights. Give me enough light to follow the drops from a cut that won't close."
 accepted_blueprints = Array[ExtResource("1_ih0lr")]([ExtResource("2_3fthm"), ExtResource("3_4n0k6")])
 wanted_power = ExtResource("5_63w5m")
 wanted_traits = Array[ExtResource("6_orpjv")]([ExtResource("7_dw80e"), ExtResource("x_bleed")])
+wanted_heads = Array[ExtResource("1_ih0lr")]([])
 full_pay = 120

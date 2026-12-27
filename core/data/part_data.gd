@@ -20,3 +20,17 @@ enum Kind {
 ## Length of a handle segment in assembly-board units. Ignored by other parts.
 @export_range(45.0, 225.0, 1.0) var segment_length: float = 90.0
 @export var color: Color = Color.GRAY
+
+@export_group("Assembly artwork")
+## Normalized point on a head image that meets the blueprint socket.
+@export var art_socket := Vector2(0.5, 1.0)
+## Quarter turns that orient the source image before the player rotates it.
+@export var art_turns: int = 0
+## Longest side on the bench. Handles use segment_length instead.
+@export var art_length: float = 48.0
+
+
+func art_size() -> Vector2:
+	var pixels := icon.get_size()
+	var length := segment_length if kind == Kind.HANDLE else art_length
+	return pixels * (length / maxf(pixels.x, pixels.y))

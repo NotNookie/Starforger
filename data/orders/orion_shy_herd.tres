@@ -1,17 +1,19 @@
-[gd_resource type="Resource" script_class="OrderData" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="OrderData" load_steps=7 format=3 uid="uid://cnpdoyq502feb"]
 
-[ext_resource type="Script" path="res://core/data/blueprint_data.gd" id="1_7mrfp"]
-[ext_resource type="Resource" path="res://data/blueprints/bow.tres" id="2_7rvq8"]
-[ext_resource type="Script" path="res://core/data/order_data.gd" id="3_wqfge"]
+[ext_resource type="Script" uid="uid://br5war0tro2m7" path="res://core/data/blueprint_data.gd" id="1_7mrfp"]
+[ext_resource type="Resource" uid="uid://bxfvhxet1yuu2" path="res://data/blueprints/bow.tres" id="2_7rvq8"]
+[ext_resource type="Script" uid="uid://c60xugwrx4dj3" path="res://core/data/order_data.gd" id="3_wqfge"]
 [ext_resource type="Resource" path="res://data/traits/unseen.tres" id="4_1kg3j"]
-[ext_resource type="Script" path="res://core/data/trait_data.gd" id="5_01hx7"]
+[ext_resource type="Script" uid="uid://b8gwavat8sytf" path="res://core/data/trait_data.gd" id="5_01hx7"]
 [ext_resource type="Resource" path="res://data/traits/steady.tres" id="6_b38h5"]
 
 [resource]
 script = ExtResource("3_wqfge")
 id = &"orion_shy_herd"
+reminder = "Hide my bow and steady my one shot."
 message = "I draw my bow and wait. The herd spots it every time. Could it vanish while I hold still? I'll only get one shot, even if my hands shake."
 accepted_blueprints = Array[ExtResource("1_7mrfp")]([ExtResource("2_7rvq8")])
 wanted_power = ExtResource("4_1kg3j")
 wanted_traits = Array[ExtResource("5_01hx7")]([ExtResource("6_b38h5")])
+wanted_heads = Array[ExtResource("1_7mrfp")]([])
 full_pay = 95

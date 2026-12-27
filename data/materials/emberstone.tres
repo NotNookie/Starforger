@@ -1,7 +1,12 @@
-[gd_resource type="Resource" script_class="MaterialData" load_steps=3 format=3 uid="uid://btyb1e8yv0igp"]
+[gd_resource type="Resource" script_class="MaterialData" load_steps=5 format=3 uid="uid://btyb1e8yv0igp"]
 
-[ext_resource type="Resource" path="res://data/skies/ember_sky.tres" id="2_vt45w"]
+[ext_resource type="Resource" uid="uid://c5br14te6kji3" path="res://data/skies/ember_sky.tres" id="2_vt45w"]
 [ext_resource type="Script" uid="uid://cpl8qcsoxeo2q" path="res://core/data/material_data.gd" id="3_mhnfh"]
+[ext_resource type="Texture2D" uid="uid://cjvab0taqnawd" path="res://assets/art/icons/emberstone.png" id="art"]
+
+[sub_resource type="AtlasTexture" id="icon"]
+atlas = ExtResource("art")
+region = Rect2(282, 85, 317, 665)
 
 [resource]
 script = ExtResource("3_mhnfh")
@@ -11,4 +16,5 @@ description = "Still warm, long after the fire is out."
 price = 16
 rarity = 1
 color = Color(1, 0.541176, 0.239216, 1)
+icon = SubResource("icon")
 sky = ExtResource("2_vt45w")

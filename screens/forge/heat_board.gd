@@ -5,15 +5,17 @@ signal feedback(message: String)
 
 var heat: HeatBalance
 var _material: Color
+var _ore: Texture2D
 var _result: String = ""
 var _burst: float = 0.0
 
 
-func start(step: ForgeStepData, material: Color, difficulty: float = 0.0) -> void:
+func start(step: ForgeStepData, material: Color, difficulty: float = 0.0, ore: Texture2D = null) -> void:
 	var random := RandomNumberGenerator.new()
 	random.randomize()
 	heat = HeatBalance.new(step, difficulty, random)
 	_material = material
+	_ore = ore
 	_result = ""
 	_burst = 0.0
 	_begin()
@@ -89,12 +91,17 @@ func _draw() -> void:
 		_draw_pair(i, center, radius)
 	draw_circle(center, 43, INK)
 	draw_arc(center, 43, 0, TAU, 64, GOLD, 2, true)
-	var ore := PackedVector2Array()
-	for i in 10:
-		var length := lerpf(27 + (i * 7 % 9), 34, progress)
-		ore.append(center + Vector2.RIGHT.rotated(i * TAU / 10) * length)
-	draw_colored_polygon(ore, hot)
-	draw_circle(center - Vector2(6, 7), 14, Color(Color.WHITE, 0.22))
+	if _ore != null:
+		var pixels := _ore.get_size()
+		var extent := pixels * (72.0 / maxf(pixels.x, pixels.y))
+		draw_texture_rect(_ore, Rect2(center - extent / 2.0, extent), false)
+	else:
+		var ore := PackedVector2Array()
+		for i in 10:
+			var length := lerpf(27 + (i * 7 % 9), 34, progress)
+			ore.append(center + Vector2.RIGHT.rotated(i * TAU / 10) * length)
+		draw_colored_polygon(ore, hot)
+		draw_circle(center - Vector2(6, 7), 14, Color(Color.WHITE, 0.22))
 	var active := heat.current_beat()
 	var cue := "SPACE  /  CLICK"
 	if heat.started and active >= heat.scores.size() and not paused:
@@ -130,7 +137,9 @@ func _draw() -> void:
 		cue = "Tap to resume"
 	elif finishing:
 		cue = "Molten"
-	_label(Vector2(size.x - 190, 247), cue)
+	_label(Vector2(size.x - 190, 247), cue, Color.WHITE if cue == "Tap now" else GOLD, 32)
+	if not _result.is_empty():
+		_label(Vector2(190, 311), _result, GOLD if _result == "Perfect" else FIRE)
 
 
 func _axis(i: int) -> Vector2:

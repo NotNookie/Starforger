@@ -23,7 +23,7 @@ func _input(event: InputEvent) -> void:
 			toggle()
 
 
-func toggle() -> void:
+func toggle(topic := "") -> void:
 	if visible:
 		hide()
 		get_tree().paused = false
@@ -35,8 +35,16 @@ func toggle() -> void:
 			get_viewport().gui_cancel_drag()
 		get_tree().paused = true
 		show()
-		_show_topic(_current_topic())
+		_show_topic(_current_topic() if topic.is_empty() else topic)
 		$Page/Heading/Close.grab_focus()
+
+
+func read_request() -> void:
+	toggle("Order")
+
+
+func show_controls() -> void:
+	toggle("Controls")
 
 
 func _current_topic() -> String:
@@ -64,10 +72,15 @@ func _show_topic(topic: String) -> void:
 	var library := GameSession.library
 	var progress := SaveManager.progress
 	match topic:
+		"Order":
+			_entry(GameSession.customer.display_name, GameSession.order.message)
 		"Controls":
+			for step in library.forge_steps:
+				_entry(step.display_name, step.instruction)
+			_entry("Power", "Drag stars to match the pattern. Correct lines glow.")
 			_entry("At the counter", "Listen for the weapon, then the problem. An unusual effect suggests a power. A request about weight or handling suggests a fitting.")
 			_entry("At the forge", "Pick a blueprint and a material on the shelf. Each material opens a different sky. The order stays above your bench.")
-			_entry("Put it together", "Drag parts until the join lights up. Drag a group to move it, Shift-drag to separate a part. R rotates, right-click removes. Pan with the middle button and zoom with the wheel.")
+			_entry("Put it together", "Drag parts until the join lights up. Drag a group to move it, Shift-drag to separate a part. R rotates the group, Shift+R frees and rotates one piece. F flips a head. Right-click removes. Pan with the middle button and zoom with the wheel.")
 			_entry("Binding", "Hold the bind button to connect the stars. Release to pause. Editing the weapon restarts the binding.")
 			_entry("Sky map", "Happy customers add lines. Complete a constellation to learn its blueprint. Your journal stays with you when you reopen the shop.")
 		"Forging":
@@ -86,7 +99,7 @@ func _show_topic(topic: String) -> void:
 				var note: String = item.description
 				if known and not materials and item.granted_trait != null:
 					note += "  /  " + item.granted_trait.display_name
-				_entry(title, note, item.color if known else Color.SILVER)
+				_entry(title, note, item.color if known else Color.SILVER, item.icon if known else null)
 		"Powers":
 			_entry("Reading the sky", "Drag stars to match the outline. Confirm a power to record it here.")
 			var unknown := 0
@@ -101,30 +114,30 @@ func _show_topic(topic: String) -> void:
 		"Blueprints":
 			for blueprint in library.blueprints:
 				if progress.owns_blueprint(blueprint):
-					_entry(blueprint.display_name, blueprint.description, GOLD, blueprint.mold_shape)
+					_entry(blueprint.display_name, blueprint.description, GOLD, blueprint.preview_texture())
 				elif blueprint.is_reward:
 					_entry("Unknown design", "Complete a customer's constellation.")
 				else:
 					_entry("Unlearned design", "Available on the forge shelf for %d coins." % blueprint.price)
 
 
-func _entry(title: String, note: String, tint: Color = GOLD, mold: Texture2D = null) -> void:
+func _entry(title: String, note: String, tint: Color = GOLD, art: Texture2D = null) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 24)
 	_entries.add_child(row)
-	if mold != null:
+	if art != null:
 		var icon := TextureRect.new()
-		icon.texture = mold
+		icon.texture = art
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.custom_minimum_size = Vector2(88, 88)
-		icon.modulate = GOLD
 		row.add_child(icon)
 	var column := VBoxContainer.new()
 	column.size_flags_horizontal = SIZE_EXPAND_FILL
 	row.add_child(column)
 	var heading := Label.new()
 	heading.text = title
+	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	heading.add_theme_color_override("font_color", tint.lerp(Color.WHITE, 0.3))
 	column.add_child(heading)
 	var body := Label.new()

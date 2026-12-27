@@ -4,7 +4,7 @@ extends Control
 
 signal step_started(index: int)
 
-const RECAP_SECONDS: float = 1.8
+const RECAP_SECONDS: float = 1.5
 
 ## One score for each finished step.
 var _step_scores: Array[float] = []
@@ -20,7 +20,9 @@ var _step_scores: Array[float] = []
 
 func _ready() -> void:
 	_heat_board.finished.connect(_finish_step)
-	_heat_board.feedback.connect(_result_label.set_text)
+	_heat_board.feedback.connect(func(_message: String) -> void:
+		_result_label.text = "Follow the ring. Tap as it closes."
+	)
 	_pour_board.star_filled.connect(_on_star_filled)
 	_pour_board.finished.connect(_finish_step)
 	_spark_board.changed.connect(_on_sparks_changed)
@@ -35,7 +37,7 @@ func _ready() -> void:
 
 func _on_pick_made() -> void:
 	if GameSession.material == null:
-		_title.text = "Pick a material on the right"
+		_title.text = "Choose a material from the shelf"
 		return
 	_work.show()
 	_begin_step()
@@ -44,7 +46,15 @@ func _on_pick_made() -> void:
 func _begin_step() -> void:
 	var step := _current_step()
 	_title.text = step.display_name
-	_instruction_label.text = step.instruction
+	_instruction_label.tooltip_text = step.instruction
+	_result_label.remove_theme_color_override("font_color")
+	match step.kind:
+		ForgeStepData.Kind.HEAT:
+			_instruction_label.text = "Tap when the lights meet."
+		ForgeStepData.Kind.POUR:
+			_instruction_label.text = "Drag sideways or use A / D to tilt. Center the mouse or hold Space to brake."
+		ForgeStepData.Kind.SPARKS:
+			_instruction_label.text = "Hold and follow the gold stars. Avoid blue circles."
 	step_started.emit(_step_scores.size())
 	_heat_board.visible = step.kind == ForgeStepData.Kind.HEAT
 	_pour_board.visible = step.kind == ForgeStepData.Kind.POUR
@@ -52,7 +62,7 @@ func _begin_step() -> void:
 	match step.kind:
 		ForgeStepData.Kind.HEAT:
 			_result_label.text = "Click or press Space to start."
-			_heat_board.start(step, GameSession.material.color, GameSession.difficulty())
+			_heat_board.start(step, GameSession.material.color, GameSession.difficulty(), GameSession.material.icon)
 		ForgeStepData.Kind.POUR:
 			_result_label.text = "No time limit. Fill every star between the gold marks."
 			_pour_board.start(
@@ -80,11 +90,14 @@ func _finish_step(score: float) -> void:
 			_instruction_label.text = "%d linked   /   %d missed   /   %d decoys hit" % [
 				trail.linked_count(), trail.missed_count, trail.fake_count
 			]
+	_instruction_label.tooltip_text = ""
+	var comment := "Excellent" if score >= 0.9 else ("Good work" if score >= 0.65 else "Room to improve")
+	_result_label.add_theme_color_override("font_color", Color("ffda82"))
 	var steps := GameSession.library.forge_steps
 	if _step_scores.size() < steps.size():
-		_result_label.text = "Next up: " + steps[_step_scores.size()].display_name
+		_result_label.text = comment + "   ·   Next up: " + steps[_step_scores.size()].display_name
 	else:
-		_result_label.text = "Overall forge quality: %d%%" % [
+		_result_label.text = comment + "   ·   Overall forge quality: %d%%" % [
 			roundi(ForgeScoring.quality(steps, _step_scores) * 100.0)
 		]
 	create_tween().tween_callback(_advance_step).set_delay(RECAP_SECONDS)

@@ -1,17 +1,19 @@
-[gd_resource type="Resource" script_class="OrderData" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="OrderData" load_steps=7 format=3 uid="uid://edg23g78yx6p"]
 
-[ext_resource type="Script" path="res://core/data/order_data.gd" id="s_order"]
-[ext_resource type="Script" path="res://core/data/blueprint_data.gd" id="s_blueprint"]
-[ext_resource type="Script" path="res://core/data/trait_data.gd" id="s_trait"]
-[ext_resource type="Resource" path="res://data/blueprints/axe.tres" id="b_axe"]
-[ext_resource type="Resource" path="res://data/traits/sturdy.tres" id="t_sturdy"]
+[ext_resource type="Resource" uid="uid://c3a1w02u5m0u" path="res://data/blueprints/axe.tres" id="b_axe"]
+[ext_resource type="Script" uid="uid://br5war0tro2m7" path="res://core/data/blueprint_data.gd" id="s_blueprint"]
+[ext_resource type="Script" uid="uid://c60xugwrx4dj3" path="res://core/data/order_data.gd" id="s_order"]
+[ext_resource type="Script" uid="uid://b8gwavat8sytf" path="res://core/data/trait_data.gd" id="s_trait"]
 [ext_resource type="Resource" path="res://data/traits/bleed.tres" id="t_bleed"]
+[ext_resource type="Resource" path="res://data/traits/sturdy.tres" id="t_sturdy"]
 
 [resource]
 script = ExtResource("s_order")
 id = &"orion_thick_hide"
+reminder = "No chips. Leave a trail I can follow."
 message = "I need an axe that won't chip on a hide like stone. I can track that beast for miles, provided the first cut keeps dripping."
 accepted_blueprints = Array[ExtResource("s_blueprint")]([ExtResource("b_axe")])
 wanted_power = ExtResource("t_sturdy")
 wanted_traits = Array[ExtResource("s_trait")]([ExtResource("t_bleed")])
+wanted_heads = Array[ExtResource("s_blueprint")]([])
 full_pay = 55

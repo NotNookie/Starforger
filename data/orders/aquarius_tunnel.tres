@@ -11,6 +11,7 @@
 [resource]
 script = ExtResource("s2")
 id = &"aquarius_tunnel"
+reminder = "A quick, true dagger for a dark tunnel."
 message = "My escape tunnel spins once a second in total darkness. I need a dagger that shines like the moon, quick to swing and steady enough to hit the latch."
 accepted_blueprints = Array[ExtResource("s1")]([ExtResource("b_dagger")])
 wanted_power = ExtResource("t_moonlit")

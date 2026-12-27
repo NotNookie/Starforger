@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="OrderData" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="OrderData" load_steps=8 format=3 uid="uid://c1ojr6pd67nkf"]
 
-[ext_resource type="Script" path="res://core/data/blueprint_data.gd" id="s1"]
-[ext_resource type="Script" path="res://core/data/order_data.gd" id="s2"]
-[ext_resource type="Script" path="res://core/data/trait_data.gd" id="s3"]
-[ext_resource type="Resource" path="res://data/blueprints/dagger.tres" id="b_dagger"]
+[ext_resource type="Resource" uid="uid://ch3w8hvq3e741" path="res://data/blueprints/dagger.tres" id="b_dagger"]
+[ext_resource type="Script" uid="uid://br5war0tro2m7" path="res://core/data/blueprint_data.gd" id="s1"]
+[ext_resource type="Script" uid="uid://c60xugwrx4dj3" path="res://core/data/order_data.gd" id="s2"]
+[ext_resource type="Script" uid="uid://b8gwavat8sytf" path="res://core/data/trait_data.gd" id="s3"]
 [ext_resource type="Resource" path="res://data/traits/moonlit.tres" id="t_moonlit"]
 [ext_resource type="Resource" path="res://data/traits/steady.tres" id="t_steady"]
 [ext_resource type="Resource" path="res://data/traits/swift.tres" id="x_swift"]
@@ -11,8 +11,10 @@
 [resource]
 script = ExtResource("s2")
 id = &"pisces_deep_water"
+reminder = "A swift, sure dagger to light our way."
 message = "We keep losing each other in the deep. Could our dagger glow just enough to guide us home? Light enough for a quick jab, please, and true to its mark even when we tremble."
 accepted_blueprints = Array[ExtResource("s1")]([ExtResource("b_dagger")])
 wanted_power = ExtResource("t_moonlit")
 wanted_traits = Array[ExtResource("s3")]([ExtResource("t_steady"), ExtResource("x_swift")])
+wanted_heads = Array[ExtResource("s1")]([])
 full_pay = 120

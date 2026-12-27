@@ -11,6 +11,7 @@
 [resource]
 script = ExtResource("s2")
 id = &"aquarius_post"
+reminder = "A quick, true crossbow for night post."
 message = "The night post needs a crossbow with a winding crank. Give it a lunar glow so I can read the addresses, a quick action and a steady aim. Yesterday I delivered a letter to a comet."
 accepted_blueprints = Array[ExtResource("s1")]([ExtResource("b_mechanical_crossbow")])
 wanted_power = ExtResource("t_moonlit")

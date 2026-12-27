@@ -1,11 +1,11 @@
 [gd_resource type="Resource" script_class="SkyData" load_steps=9 format=3 uid="uid://cwq4ejlldueaq"]
 
-[ext_resource type="Script" path="res://core/data/sky_picture_data.gd" id="1_u0qmf"]
+[ext_resource type="Script" uid="uid://xptigcd7v53i" path="res://core/data/sky_picture_data.gd" id="1_u0qmf"]
 [ext_resource type="Texture2D" uid="uid://ba830tjj8e2su" path="res://assets/art/puzzles/serpent.svg" id="2_ow0nj"]
 [ext_resource type="Resource" path="res://data/traits/venomous.tres" id="3_ne3kn"]
 [ext_resource type="Texture2D" uid="uid://2be6hvq2oewp" path="res://assets/art/puzzles/eye.svg" id="4_gj0a6"]
 [ext_resource type="Resource" path="res://data/traits/unseen.tres" id="5_vv4pt"]
-[ext_resource type="Script" path="res://core/data/sky_data.gd" id="6_ok07l"]
+[ext_resource type="Script" uid="uid://c2f8wq7kiwvyw" path="res://core/data/sky_data.gd" id="6_ok07l"]
 
 [sub_resource type="Resource" id="Resource_kiqi5"]
 script = ExtResource("1_u0qmf")

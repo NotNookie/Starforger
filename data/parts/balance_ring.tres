@@ -1,7 +1,12 @@
-[gd_resource type="Resource" script_class="PartData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="PartData" load_steps=5 format=3 uid="uid://chdrpk644web3"]
 
 [ext_resource type="Resource" path="res://data/traits/steady.tres" id="1_x5thl"]
-[ext_resource type="Script" path="res://core/data/part_data.gd" id="2_8f3l5"]
+[ext_resource type="Script" uid="uid://dcq5272pakg0j" path="res://core/data/part_data.gd" id="2_8f3l5"]
+[ext_resource type="Texture2D" uid="uid://cw5ohwbdh6wb4" path="res://assets/art/parts/balance_ring.png" id="art"]
+
+[sub_resource type="AtlasTexture" id="icon"]
+atlas = ExtResource("art")
+region = Rect2(32, 36, 284, 112)
 
 [resource]
 script = ExtResource("2_8f3l5")
@@ -11,4 +16,9 @@ description = "Evens out the weight, for shaky hands."
 kind = 2
 granted_trait = ExtResource("1_x5thl")
 price = 12
+icon = SubResource("icon")
+segment_length = 90.0
 color = Color(0.560784, 0.721569, 1, 1)
+art_socket = Vector2(0.5, 1)
+art_turns = 0
+art_length = 56.0

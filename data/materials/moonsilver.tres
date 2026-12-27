@@ -1,7 +1,12 @@
-[gd_resource type="Resource" script_class="MaterialData" load_steps=3 format=3 uid="uid://bwilvehbrbd41"]
+[gd_resource type="Resource" script_class="MaterialData" load_steps=5 format=3 uid="uid://bwilvehbrbd41"]
 
-[ext_resource type="Resource" path="res://data/skies/moon_sky.tres" id="2_ultyg"]
+[ext_resource type="Resource" uid="uid://c4c770vey86l1" path="res://data/skies/moon_sky.tres" id="2_ultyg"]
 [ext_resource type="Script" uid="uid://cpl8qcsoxeo2q" path="res://core/data/material_data.gd" id="3_jinv2"]
+[ext_resource type="Texture2D" uid="uid://bx13uv37sm1bp" path="res://assets/art/icons/moonsilver.png" id="art"]
+
+[sub_resource type="AtlasTexture" id="icon"]
+atlas = ExtResource("art")
+region = Rect2(81, 79, 873, 549)
 
 [resource]
 script = ExtResource("3_jinv2")
@@ -11,4 +16,5 @@ description = "Shines in the dark and never warms up."
 price = 20
 rarity = 2
 color = Color(1, 0.941176, 0.721569, 1)
+icon = SubResource("icon")
 sky = ExtResource("2_ultyg")

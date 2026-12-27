@@ -10,5 +10,5 @@ func _ready() -> void:
 	_progress_label.text = "Orders filled: %d" % SaveManager.progress.orders_filled
 	_quit_button.visible = not OS.has_feature("web")
 	_start_button.pressed.connect(GameSession.open_shop)
-	_quit_button.pressed.connect(get_tree().quit)
+	_quit_button.pressed.connect(AudioManager.quit_game)
 	_start_button.grab_focus()

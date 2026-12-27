@@ -1,17 +1,19 @@
-[gd_resource type="Resource" script_class="OrderData" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="OrderData" load_steps=7 format=3 uid="uid://c1rt8ynqfr542"]
 
-[ext_resource type="Script" path="res://core/data/blueprint_data.gd" id="1_dwxwn"]
-[ext_resource type="Resource" path="res://data/blueprints/axe.tres" id="2_2w88j"]
-[ext_resource type="Script" path="res://core/data/order_data.gd" id="3_26rsu"]
+[ext_resource type="Script" uid="uid://br5war0tro2m7" path="res://core/data/blueprint_data.gd" id="1_dwxwn"]
+[ext_resource type="Resource" uid="uid://c3a1w02u5m0u" path="res://data/blueprints/axe.tres" id="2_2w88j"]
+[ext_resource type="Script" uid="uid://c60xugwrx4dj3" path="res://core/data/order_data.gd" id="3_26rsu"]
 [ext_resource type="Resource" path="res://data/traits/sturdy.tres" id="4_bqwh0"]
-[ext_resource type="Script" path="res://core/data/trait_data.gd" id="5_ecvm3"]
+[ext_resource type="Script" uid="uid://b8gwavat8sytf" path="res://core/data/trait_data.gd" id="5_ecvm3"]
 [ext_resource type="Resource" path="res://data/traits/steady.tres" id="6_u8ccu"]
 
 [resource]
 script = ExtResource("3_26rsu")
 id = &"taurus_fence_posts"
+reminder = "No chips. Cut straight through posts."
 message = "I'm chopping fence posts, so I need a good wedge of a blade. No chips in the edge this time. And it has to cut straight even when my hands shake with rage."
 accepted_blueprints = Array[ExtResource("1_dwxwn")]([ExtResource("2_2w88j")])
 wanted_power = ExtResource("4_bqwh0")
 wanted_traits = Array[ExtResource("5_ecvm3")]([ExtResource("6_u8ccu")])
+wanted_heads = Array[ExtResource("1_dwxwn")]([])
 full_pay = 50

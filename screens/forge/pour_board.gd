@@ -22,6 +22,8 @@ var _left: float
 var _right: float
 var _splash: float = 0.0
 var _impact: float
+var _hit_time := 0.0
+var _hit_color := Color.WHITE
 ## Makes the next star breathe.
 var _pulse: float = 0.0
 
@@ -50,8 +52,10 @@ func _point(distance: float) -> Vector2:
 
 
 func _on_fill(index: int, grade: float) -> void:
+	_impact = pour.stars[index]
+	_hit_time = 0.42
+	_hit_color = GOLD if grade == 1.0 else (FIRE if grade >= 0.5 else FAST)
 	if grade < 0.5:
-		_impact = pour.stars[index]
 		_splash = 0.28
 	star_filled.emit(grade)
 
@@ -116,6 +120,7 @@ func _process(delta: float) -> void:
 	if paused:
 		return
 	_pulse += delta
+	_hit_time = maxf(0.0, _hit_time - delta)
 	_splash = maxf(0.0, _splash - delta)
 	var steering := _mouse if _mouse_held else float(direction())
 	var target_tilt := 0.0 if is_braking() else MAX_TILT * steering
@@ -175,6 +180,9 @@ func _draw() -> void:
 				draw_line(span[end] - tick, span[end] + tick, GOLD, 3, true)
 		else:
 			_star(at, 13, STEEL)
+	if _hit_time > 0.0:
+		draw_arc(_point(_impact), 44 - 52 * _hit_time, 0, TAU, 40,
+			Color(_hit_color, _hit_time / 0.42), 4, true)
 	if _splash > 0.0:
 		for i in 7:
 			var offset := Vector2.UP.rotated(i * TAU / 7) * (54 - _splash * 150)
@@ -235,7 +243,7 @@ func _draw_meter(at: Vector2, tint: Color) -> void:
 		var start: float = limits[i] * WIDTH
 		var width: float = limits[i + 1] * WIDTH - start
 		draw_rect(Rect2(left + Vector2(start, 0), Vector2(width - 2, 10)), colors[i])
-		_label(left + Vector2(start + width / 2, 33), names[i], colors[i], 17)
+		_label(left + Vector2(start + width / 2, 33), names[i], colors[i], 21)
 	var marker := left + Vector2(WIDTH * pour.speed_fraction(), 0)
 	draw_line(marker - Vector2(0, 6), marker + Vector2(0, 16), INK, 9)
 	draw_line(marker - Vector2(0, 6), marker + Vector2(0, 16), Color.WHITE, 4)

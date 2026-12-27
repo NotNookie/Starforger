@@ -21,8 +21,8 @@ Take **Orion's fire axe** all the way before touching the others. It shows us wh
 | Coder A | Customer reacts at the handover. Put in the real backgrounds |
 | Coder A | New chat bubble in the shop |
 | Coder A | Show the finished weapon at the handover |
-| Coder B | Draw `icon` pictures on weapon parts, including when turned |
-| Coder B | Replace the plain fire and metal lump in heat with pictures |
+| Coder B | Weapon art rotates on the bench. Add the remaining heads when available. |
+| Coder B | Material art is in Heat. Replace the fire when available. |
 | Artist 1 | Orion, shop background, forge background |
 | Artist 2 | Flame picture, axe mold shape, axe head, handles, Jagged edge, finished axe |
 | Music | Shop and crafting music, star move, reveal, hammer and fake spark sounds |
@@ -34,7 +34,8 @@ Take **Orion's fire axe** all the way before touching the others. It shows us wh
 - [ ] Aquarius portrait to replace the teal placeholder, plus finished crossbow art
 - [ ] Final Pisces picture: 840 x 1120 with a transparent background. `pisces_test.png` is a rough cut-out of the sketch
 - [ ] Art for Taurus and Scorpio, and the other pictures and parts
-- [ ] Icons for materials, fittings and blueprints
+- [x] Material and fitting icons, short and long handles, dagger grip, axe, dagger, hammer and trident heads
+- [ ] Finished bow, whip, flail and crossbow head icons
 - [ ] Our own font and button style in `ui/theme/game_theme.tres`
 - [ ] Second playtest, then adjust prices and forge timing
 

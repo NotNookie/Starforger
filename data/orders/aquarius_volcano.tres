@@ -10,6 +10,7 @@
 [resource]
 script = ExtResource("s2")
 id = &"aquarius_volcano"
+reminder = "A straight swing to relight my volcano."
 message = "My pocket volcano has gone cold. I need an axe that sets the kindling alight and holds a straight course. It's a very small pocket."
 accepted_blueprints = Array[ExtResource("s1")]([ExtResource("b_axe")])
 wanted_power = ExtResource("t_burning")

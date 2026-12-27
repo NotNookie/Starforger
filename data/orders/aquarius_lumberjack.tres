@@ -10,6 +10,7 @@
 [resource]
 script = ExtResource("s2")
 id = &"aquarius_lumberjack"
+reminder = "An axe for meteorites. No wobble!"
 message = "My automatic lumberjack just met a meteorite hiding in an oak. I need an axe that won't buckle on impact or wobble in the clamp. The oak is winning."
 accepted_blueprints = Array[ExtResource("s1")]([ExtResource("b_axe")])
 wanted_power = ExtResource("t_sturdy")

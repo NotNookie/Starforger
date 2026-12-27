@@ -17,13 +17,20 @@ var _current_stage: GameSession.Stage
 var _waiting_screen: Control
 var _waiting_stage: GameSession.Stage
 
+var _step := 0
+
 @onready var _screen_holder: Control = %ScreenHolder
 @onready var _forge_room: ForgeRoom = %ForgeRoom
+@onready var _bar: OrderBar = $Row/Room/Column/OrderBar
 
 
 func _ready() -> void:
 	$Row/Room/RoomTabs/ShopBook.pressed.connect($Handbook.toggle)
 	$Row/Sidebar/Column/BookButton.pressed.connect($Handbook.toggle)
+	_bar.shelf_changed.connect($Row/Sidebar.set_collapsed)
+	$Row/Sidebar.set_collapsed(_bar.is_collapsed())
+	_bar.request_opened.connect($Handbook.read_request)
+	_bar.help_opened.connect($Handbook.show_controls)
 	GameSession.pick_made.connect(_lesson)
 	GameSession.stage_changed.connect(_show_screen)
 	EventBus.customer_arrived.connect(_drop_waiting_screen.unbind(1))
@@ -42,6 +49,7 @@ func _show_screen(stage: GameSession.Stage) -> void:
 	else:
 		_current_screen = _screens[stage].instantiate()
 		if stage == GameSession.Stage.FORGE:
+			_step = 0
 			_current_screen.step_started.connect(_step_lesson)
 		_screen_holder.add_child(_current_screen)
 	_current_stage = stage
@@ -50,38 +58,30 @@ func _show_screen(stage: GameSession.Stage) -> void:
 
 
 func _step_lesson(index: int) -> void:
-	var count := SaveManager.progress.lessons_completed
-	if count >= 3:
-		return
-	var tips := ["Watch for the lights to meet.", "Brake before the gold marks.", "Follow gold and avoid blue."]
-	var short := ["Time each tap.", "Brake early.", "Follow gold."]
-	var label: Label = $Row/Sidebar/Column/Lesson
-	label.text = tips[index] if count == 0 else short[index]
-	label.show()
+	_step = index
+	var tips := [
+		"Click or press Space when the lights meet in the ring.",
+		"Drag left or right to tilt. Return to center to slow down before each star.",
+		"Hold and trace the gold stars. Avoid the round blue sparks."
+	]
+	_bar.show_tip("step%d" % index, tips[index])
 
 
 func _lesson() -> void:
-	var label: Label = $Row/Sidebar/Column/Lesson
-	var count := SaveManager.progress.lessons_completed
-	label.hide()
-	if count >= 3 or not GameSession.is_crafting(_current_stage):
-		return
-	var tip := ""
-	match _current_stage:
+	match GameSession.stage:
 		GameSession.Stage.FORGE:
 			if GameSession.blueprint == null:
-				tip = "Start with the weapon in the request." if count == 0 else "Choose the weapon first."
+				_bar.show_tip("weapon", "Choose a weapon from the shelf. Click the order to read all the clues.")
 			elif GameSession.material == null:
-				tip = "Match the effect they describe to a material's sky." if count == 0 else "Look for an effect clue."
+				_bar.show_tip("material", "Each material opens a different sky. Match its effects to the request.")
 			else:
-				_step_lesson(0)
-				return
+				_step_lesson(_step)
 		GameSession.Stage.POWER:
-			tip = "Look for the effect they need. Move stars until the lines glow." if count == 0 else "Glowing lines are correct."
+			_bar.show_tip("power", "Choose an effect, then drag stars to match the pattern. Correct lines glow.")
 		GameSession.Stage.ASSEMBLY:
-			tip = "Join a handle, then match the handling clues with fittings. Shift-drag to detach." if count == 0 else "Shift-drag separates parts."
-	label.text = tip
-	label.visible = not tip.is_empty()
+			_bar.show_tip("assembly", "Drag a handle onto the gold star. Shift-drag to detach a connected part.")
+		_:
+			_bar.show_tip("", "")
 
 
 func _put_away_current_screen(next_stage: GameSession.Stage) -> void:

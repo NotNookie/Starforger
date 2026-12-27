@@ -1,17 +1,19 @@
-[gd_resource type="Resource" script_class="OrderData" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="OrderData" load_steps=7 format=3 uid="uid://bm08awupwq50y"]
 
-[ext_resource type="Script" path="res://core/data/blueprint_data.gd" id="1_adb0d"]
-[ext_resource type="Resource" path="res://data/blueprints/dagger.tres" id="2_2x1yb"]
-[ext_resource type="Script" path="res://core/data/order_data.gd" id="3_bgy0r"]
+[ext_resource type="Script" uid="uid://br5war0tro2m7" path="res://core/data/blueprint_data.gd" id="1_adb0d"]
+[ext_resource type="Resource" uid="uid://ch3w8hvq3e741" path="res://data/blueprints/dagger.tres" id="2_2x1yb"]
+[ext_resource type="Script" uid="uid://c60xugwrx4dj3" path="res://core/data/order_data.gd" id="3_bgy0r"]
 [ext_resource type="Resource" path="res://data/traits/magnetic.tres" id="4_jgkiq"]
-[ext_resource type="Script" path="res://core/data/trait_data.gd" id="5_5x2ih"]
+[ext_resource type="Script" uid="uid://b8gwavat8sytf" path="res://core/data/trait_data.gd" id="5_5x2ih"]
 [ext_resource type="Resource" path="res://data/traits/swift.tres" id="6_vk0pf"]
 
 [resource]
 script = ExtResource("3_bgy0r")
 id = &"scorpio_no_fetching"
+reminder = "A flick of the wrist. It comes back."
 message = "I throw my dagger once and I'm gone, darling. Make it light enough for a flick of the wrist. It can find its own way back to my hand."
 accepted_blueprints = Array[ExtResource("1_adb0d")]([ExtResource("2_2x1yb")])
 wanted_power = ExtResource("4_jgkiq")
 wanted_traits = Array[ExtResource("5_5x2ih")]([ExtResource("6_vk0pf")])
+wanted_heads = Array[ExtResource("1_adb0d")]([])
 full_pay = 60

@@ -10,6 +10,7 @@
 [resource]
 script = ExtResource("s2")
 id = &"aquarius_supper"
+reminder = "A flick of a dagger to draw in forks."
 message = "Dinner has entered orbit again. I need a dagger that pulls my iron forks back, light enough to flick between passing potatoes."
 accepted_blueprints = Array[ExtResource("s1")]([ExtResource("b_dagger")])
 wanted_power = ExtResource("t_magnetic")

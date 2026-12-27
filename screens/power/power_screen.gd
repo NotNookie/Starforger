@@ -26,6 +26,9 @@ func _ready() -> void:
 	for picture in sky.pictures:
 		views.append(_add_choice(PowerShape.from_sky(sky, picture)))
 	_arrange_board.star_moved.connect(EventBus.star_moved.emit)
+	_arrange_board.connections_changed.connect(func(matched: int, total: int) -> void:
+		_hint_label.text = "%d / %d lines matched   ·   Drag stars to match the pattern." % [matched, total]
+	)
 	_arrange_board.solved.connect(_on_solved)
 	_shuffle_button.pressed.connect(_on_shuffle_pressed)
 	_hint_button.pressed.connect(_on_hint_pressed)
@@ -60,7 +63,6 @@ func _choose(shape: PowerShape, view: ShapeView) -> void:
 	_title.text = shape.power.display_name
 	_target_view.show_shape(shape)
 	_arrange_board.start(shape, GameSession.scrambled_star_count())
-	_hint_label.text = "Drag the stars until they match the small shape. Lines glow when they are right."
 	_fly_stars(chosen_stars, [_arrange_board])
 
 

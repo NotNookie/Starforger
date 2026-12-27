@@ -3,6 +3,7 @@ extends ShapeView
 ## Drag the scrambled stars until they make the shape. Lines stretch along with them, and
 ## glow when they are right.
 
+signal connections_changed(matched: int, total: int)
 signal star_moved
 signal solved
 
@@ -93,7 +94,10 @@ func _drop_star() -> void:
 
 
 func _show_puzzle() -> void:
+	var previous := _right_lines
 	_right_lines = _puzzle.right_lines()
+	if previous != _right_lines:
+		connections_changed.emit(_right_lines.count(true), _right_lines.size())
 	stars = _puzzle.stars
 
 

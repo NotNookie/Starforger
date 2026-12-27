@@ -1,7 +1,12 @@
-[gd_resource type="Resource" script_class="MaterialData" load_steps=3 format=3 uid="uid://r1dum3d7ejuy"]
+[gd_resource type="Resource" script_class="MaterialData" load_steps=5 format=3 uid="uid://r1dum3d7ejuy"]
 
-[ext_resource type="Resource" path="res://data/skies/adder_sky.tres" id="2_3ob2k"]
+[ext_resource type="Resource" uid="uid://cwq4ejlldueaq" path="res://data/skies/adder_sky.tres" id="2_3ob2k"]
 [ext_resource type="Script" uid="uid://cpl8qcsoxeo2q" path="res://core/data/material_data.gd" id="3_qvuqb"]
+[ext_resource type="Texture2D" uid="uid://cw1g0l3kh4grv" path="res://assets/art/icons/adderglass.png" id="art"]
+
+[sub_resource type="AtlasTexture" id="icon"]
+atlas = ExtResource("art")
+region = Rect2(57, 30, 490, 486)
 
 [resource]
 script = ExtResource("3_qvuqb")
@@ -11,4 +16,5 @@ description = "Green, glossy and easy to see through. Do not lick it."
 price = 16
 rarity = 1
 color = Color(0.607843, 0.882353, 0.364706, 1)
+icon = SubResource("icon")
 sky = ExtResource("2_3ob2k")

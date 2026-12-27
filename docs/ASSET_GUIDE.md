@@ -14,9 +14,9 @@ We draw for a **1920 x 1080** screen. Export at the size it appears, or up to tw
 | Shop counter | 1920 x 1080, transparent | `backgrounds/` | Yes |
 | Forge background | 1360 x 1080 | `backgrounds/` | Yes |
 | Mold shapes | 512 x 512, transparent | `molds/` | Yes |
-| Weapon parts | Transparent pieces aligned to a shared connector pivot | `parts/` | Assembly currently draws procedural silhouettes |
+| Weapon parts | Transparent pieces aligned to a shared connector pivot | `parts/` | Assembly, parts tray, shelf and handbook |
 | Finished weapons | about 800 x 800, transparent | `weapons/` | Not yet |
-| Icons for materials, fittings, traits, blueprints | 128 x 128, transparent | `icons/` | Not yet |
+| Icons for materials, fittings, traits, blueprints | Transparent PNG | `icons/` | Materials appear in Heat, the shelf and the handbook |
 | Buttons, panels | as needed | `ui/` | Through the theme |
 | Sparks, glows | up to 512 x 512 | `vfx/` | Not yet |
 
@@ -78,7 +78,11 @@ Placeholders are in `assets/art/molds/`. Put yours beside them, open the weapon 
 
 ### Weapon parts
 
-Put it together currently draws a procedural head, handle segments and fittings. For future art, align the head's handle connector with the blueprint's normalized `handle_socket`. Handle `segment_length` is measured in assembly-board units. Fittings are positioned freely over the head or handle, so their art should remain readable at different quarter-turn rotations.
+The source PNGs retain their transparent margins. Set the AtlasTexture region in the part or material resource to the visible pixels. When replacing art, check this region against the new PNG.
+
+For a head, art_socket is the point in the cropped image that connects to the blueprint's handle_socket. Coordinates run from zero to one. Set art_turns in quarter turns to orient horizontal blades and grips. Set art_length for the longest side of a head or fitting. Handle length follows segment_length. The dagger blueprint supplies a separate free grip alongside the two common handles.
+
+Check the assembly preview, attached weapon, rotation and flipping. Keep the white mold SVG separate for Pour and Hammer. Heads with no finished art still display the mold.
 
 ## Music and sound
 

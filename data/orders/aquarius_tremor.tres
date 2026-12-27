@@ -10,6 +10,7 @@
 [resource]
 script = ExtResource("s2")
 id = &"aquarius_tremor"
+reminder = "A reborn hammer to daze my machine."
 message = "My tabletop earthquake keeps shaking itself to bits. Give me a hammer that comes back from the ashes and leaves the machine dazed long enough to tighten a screw."
 accepted_blueprints = Array[ExtResource("s1")]([ExtResource("b_hammer")])
 wanted_power = ExtResource("t_reborn")

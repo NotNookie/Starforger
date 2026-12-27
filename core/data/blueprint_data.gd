@@ -17,6 +17,8 @@ extends Resource
 @export var head: PartData
 
 @export_group("Put it together")
+## An optional matching grip offered alongside the standard handles.
+@export var grip: PartData
 ## Handle connector position in normalized coordinates on the head silhouette.
 @export var handle_socket: Vector2 = Vector2(0.5, 0.82)
 
@@ -27,3 +29,9 @@ extends Resource
 ## Easy orders use only some of them, so give at least as many as the pour step can need.
 @export var cavities: Array[float] = [0.08, 0.22, 0.36, 0.64, 0.78, 0.92]
 @export_range(0.0, 1.0) var inlet: float = 0.5
+
+
+func preview_texture() -> Texture2D:
+	if icon != null:
+		return icon
+	return head.icon if head != null and head.icon != null else mold_shape

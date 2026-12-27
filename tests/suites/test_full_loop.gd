@@ -15,6 +15,57 @@ func _ready() -> void:
 	add_child(_main)
 
 
+func test_responsive_forge_controls() -> void:
+	var customer := GameSession.library.customers[0]
+	var order := customer.orders[0]
+	SaveManager.progress.money = 200
+	GameSession.start_visit(customer, order)
+	GameSession.enter_forge()
+	GameSession.choose_blueprint(order.accepted_blueprints[0])
+	GameSession.choose_material(_material_for(order))
+	await _settle()
+	check(_find("OrderLabel").text.contains(order.reminder), "missing order clue")
+	_find("OrderLabel").pressed.emit()
+	check(get_tree().paused and _find("Handbook").visible, "request must pause the forge")
+	var entries := _find("Entries")
+	var full_text: Label = entries.get_child(0).get_child(0).get_child(1)
+	check(full_text.visible and full_text.text == order.message, "original request unavailable")
+	_find("Handbook").toggle()
+	_find("Help").pressed.emit()
+	for row in entries.get_children():
+		var entry := row.get_child(-1)
+		check(entry.get_child(0) is Label, "help heading should be plain text")
+		check(entry.get_child(1).is_visible_in_tree(), "help description should always be visible")
+	_find("Handbook").toggle()
+	GameSession.finish_forging(1.0)
+	GameSession.finish_power(order.wanted_power)
+	await _settle()
+	var board := _find("AssemblyBoard")
+	var assembly := GameSession.assembly
+	# Exercise first-use height even if an earlier test run dismissed the tip.
+	_find("Tip").text = "Drag a handle onto the gold star. Shift-drag to detach a connected part.     ·     Skip"
+	_find("Tip").show()
+	_find("Summary").button_pressed = true
+	_main.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	for resolution: Vector2 in [Vector2(1280, 720), Vector2(1366, 768), Vector2(1600, 900),
+			Vector2(1920, 1080), Vector2(2560, 1440), Vector2(3440, 1440)]:
+		var scale_factor := minf(resolution.x / 1920, resolution.y / 1080)
+		_main.size = resolution / scale_factor
+		await _settle()
+		var width := board.size.x
+		_find("Shelf").pressed.emit()
+		await _settle()
+		check(board.size.x > width, "shelf did not release space at %s" % resolution)
+		check_equal(GameSession.assembly, assembly, "lost assembly")
+		_find("Shelf").pressed.emit()
+		await _settle()
+		for control_name in ["ContinueButton", "Summary", "Shelf", "InfoPanel", "AssemblyBoard"]:
+			var rect := _find(control_name).get_global_rect()
+			check(_main.get_global_rect().grow(1).encloses(rect), "%s overflow at %s: %s" % [control_name, resolution, rect])
+	GameSession.go_to_title()
+	await _settle()
+
+
 func test_aquarius_orders_and_reward() -> void:
 	var customer: CustomerData = GameSession.library.customers.back()
 	check_equal(customer.id, &"aquarius", "new customer")

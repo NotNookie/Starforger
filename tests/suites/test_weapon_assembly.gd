@@ -233,6 +233,65 @@ func test_rotating_connected_parts_keeps_the_group_joined() -> void:
 	board.free()
 
 
+func test_rotating_a_multi_segment_weapon_keeps_the_whole_group_rigid() -> void:
+	var assembly := _axe_with_handle()
+	var socket := assembly.head_handle_socket()
+	var handle := _library.handles[0]
+	assembly.add_handle(handle, assembly.handle_end(0))
+	var fitting_at := assembly.handle_positions[1].lerp(assembly.handle_end(1), 0.5)
+	assembly.add_fitting(_library.fittings[0], fitting_at)
+	var board := AssemblyBoard.new()
+	board.size = Vector2(800, 700)
+	board.setup(assembly)
+	var pivot := assembly.heads[0].position
+	var head_socket_before := assembly.heads[0].socket()
+	var handle_starts: Array[Vector2] = assembly.handle_positions.duplicate()
+	var handle_ends: Array[Vector2] = [
+		assembly.handle_end(0), assembly.handle_end(1)
+	]
+	var fitting_before := assembly.fitting_positions[0]
+	board._selected_kind = AssemblyBoard.PieceKind.HEAD
+	board._selected_index = 0
+	board._rotate_selected_piece()
+	var turn := func(point: Vector2) -> Vector2:
+		return pivot + (point - pivot).rotated(PI * 0.5)
+	check(assembly.heads[0].socket().is_equal_approx(turn.call(head_socket_before)),
+		"head socket did not rotate around the group pivot")
+	for index in assembly.handles.size():
+		check(assembly.handle_positions[index].is_equal_approx(turn.call(handle_starts[index])),
+			"handle %d moved around a different pivot" % index)
+		check(assembly.handle_end(index).is_equal_approx(turn.call(handle_ends[index])),
+			"handle %d did not rotate with the group" % index)
+	check(assembly.fitting_positions[0].is_equal_approx(turn.call(fitting_before)),
+		"fitting moved around a different pivot")
+	check(assembly.is_finished(), "multi-segment weapon came apart on rotation")
+	for quarter_turn in 3:
+		board._rotate_selected_piece()
+		check(assembly.is_finished(), "group came apart after turn %d" % (quarter_turn + 2))
+	check(assembly.heads[0].socket().is_equal_approx(head_socket_before),
+		"four quarter-turns did not return the socket")
+	board.free()
+
+
+func test_r_key_rotates_connected_group_when_shift_is_not_held() -> void:
+	var assembly := _axe_with_handle()
+	assembly.add_handle(_library.handles[0], assembly.handle_end(0))
+	var board := AssemblyBoard.new()
+	add_child(board)
+	board.setup(assembly)
+	board._selected_kind = AssemblyBoard.PieceKind.HEAD
+	board._selected_index = 0
+	var event := InputEventKey.new()
+	event.physical_keycode = KEY_R
+	event.keycode = KEY_R
+	event.pressed = true
+	event.shift_pressed = false
+	board._unhandled_key_input(event)
+	check(assembly.is_finished(), "R disconnected the weapon without Shift")
+	check_equal(assembly.handle_turns, [1, 1] as Array[int], "R did not rotate both handles")
+	board.free()
+
+
 func test_middle_pan_cancels_a_handle_drag_without_moving_the_weapon() -> void:
 	var assembly := _axe_with_handle()
 	var board := AssemblyBoard.new()

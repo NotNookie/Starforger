@@ -1,18 +1,20 @@
-[gd_resource type="Resource" script_class="OrderData" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="OrderData" load_steps=8 format=3 uid="uid://jgmkey385t64"]
 
-[ext_resource type="Script" path="res://core/data/blueprint_data.gd" id="1_j3425"]
-[ext_resource type="Resource" path="res://data/blueprints/whip.tres" id="2_wpuoa"]
-[ext_resource type="Script" path="res://core/data/order_data.gd" id="3_52830"]
+[ext_resource type="Script" uid="uid://br5war0tro2m7" path="res://core/data/blueprint_data.gd" id="1_j3425"]
+[ext_resource type="Resource" uid="uid://cunrvwc1u4t0j" path="res://data/blueprints/whip.tres" id="2_wpuoa"]
+[ext_resource type="Script" uid="uid://c60xugwrx4dj3" path="res://core/data/order_data.gd" id="3_52830"]
 [ext_resource type="Resource" path="res://data/traits/frozen.tres" id="4_cnwuw"]
-[ext_resource type="Script" path="res://core/data/trait_data.gd" id="5_it8bu"]
+[ext_resource type="Script" uid="uid://b8gwavat8sytf" path="res://core/data/trait_data.gd" id="5_it8bu"]
 [ext_resource type="Resource" path="res://data/traits/bleed.tres" id="6_kw5lc"]
 [ext_resource type="Resource" path="res://data/traits/swift.tres" id="x_swift"]
 
 [resource]
 script = ExtResource("3_52830")
 id = &"scorpio_cold_whip"
+reminder = "A weightless whip. Frost and red lines."
 message = "A whip as light as gossip, darling. I want frost on their sleeves and a little red line that keeps soaking through."
 accepted_blueprints = Array[ExtResource("1_j3425")]([ExtResource("2_wpuoa")])
 wanted_power = ExtResource("4_cnwuw")
 wanted_traits = Array[ExtResource("5_it8bu")]([ExtResource("6_kw5lc"), ExtResource("x_swift")])
+wanted_heads = Array[ExtResource("1_j3425")]([])
 full_pay = 135

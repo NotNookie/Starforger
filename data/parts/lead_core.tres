@@ -1,7 +1,12 @@
-[gd_resource type="Resource" script_class="PartData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="PartData" load_steps=5 format=3 uid="uid://dgu1dgqd68y7j"]
 
 [ext_resource type="Resource" path="res://data/traits/stun.tres" id="1_6tjsi"]
-[ext_resource type="Script" path="res://core/data/part_data.gd" id="2_cjxam"]
+[ext_resource type="Script" uid="uid://dcq5272pakg0j" path="res://core/data/part_data.gd" id="2_cjxam"]
+[ext_resource type="Texture2D" uid="uid://br867t1uk0r5k" path="res://assets/art/parts/lead_core.png" id="art"]
+
+[sub_resource type="AtlasTexture" id="icon"]
+atlas = ExtResource("art")
+region = Rect2(61, 38, 240, 166)
 
 [resource]
 script = ExtResource("2_cjxam")
@@ -11,4 +16,9 @@ description = "Extra force. Whoever it hits sees stars."
 kind = 2
 granted_trait = ExtResource("1_6tjsi")
 price = 14
+icon = SubResource("icon")
+segment_length = 90.0
 color = Color(1, 0.886275, 0.478431, 1)
+art_socket = Vector2(0.5, 1)
+art_turns = 0
+art_length = 48.0

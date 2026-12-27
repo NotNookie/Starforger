@@ -1,13 +1,14 @@
 extends Control
 ## Every customer's constellation, just to look at. Happy orders add the lines.
 
+var _group := ButtonGroup.new()
 @onready var _hint_label: Label = %HintLabel
 @onready var _constellation_row: HBoxContainer = %ConstellationRow
 @onready var _back_button: Button = %BackButton
 
 
 func _ready() -> void:
-	_hint_label.text = "Each happy customer adds a line to their own constellation."
+	_hint_label.text = "Happy customers add lines. Select a name to see the reward."
 	for customer in GameSession.library.customers:
 		_add_constellation(customer)
 	_back_button.pressed.connect(GameSession.open_shop)
@@ -17,12 +18,21 @@ func _ready() -> void:
 func _add_constellation(customer: CustomerData) -> void:
 	var column := VBoxContainer.new()
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.add_child(_make_label(customer.display_name, &"TitleLabel"))
+	var select := Button.new()
+	select.text = customer.display_name
+	select.toggle_mode = true
+	select.button_group = _group
+	select.pressed.connect(func() -> void:
+		_hint_label.text = customer.display_name + "  ·  " + _describe(customer).replace("\n", "  ·  ")
+	)
+	column.add_child(select)
 	var view := ConstellationView.new()
 	view.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	view.show_customer(customer)
 	column.add_child(view)
-	column.add_child(_make_label(_describe(customer)))
+	column.add_child(_make_label("%d / %d lines" % [
+		SaveManager.progress.line_count(customer), customer.constellation_links.size()
+	], &"SectionLabel"))
 	_constellation_row.add_child(column)
 
 

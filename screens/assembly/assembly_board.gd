@@ -210,11 +210,12 @@ func _draw() -> void:
 	_draw_guide_field()
 	_draw_heads()
 	_draw_handles()
-	_draw_fittings()
 	if _binding_progress > 0.0 and not _drag_moved:
+		_draw_fittings()
 		_draw_constellation()
 	else:
 		_draw_connections()
+		_draw_fittings()
 	if not _is_panning and not _binding_held and not _binding_reveal and Rect2(Vector2.ZERO, size).has_point(_hover):
 		if _tray_part != null or held_part != null:
 			_draw_held_preview(_tray_part if _tray_part != null else held_part)
@@ -241,10 +242,17 @@ func _draw_heads() -> void:
 	var origin := size * 0.5 - _camera * _zoom
 	for head in _assembly.heads:
 		var scale_to := Vector2(-_zoom if head.is_flipped else _zoom, _zoom)
-		draw_set_transform(origin + head.position * _zoom, head.turns * PI / 2.0, scale_to)
-		draw_texture_rect(
-			head.blueprint.mold_shape, Rect2(-WeaponHead.SIZE / 2.0, WeaponHead.SIZE), false, HEAD_COLOR
-		)
+		var part := head.part()
+		if part.icon != null:
+			var angle := head.turns + (-part.art_turns if head.is_flipped else part.art_turns)
+			draw_set_transform(origin + head.socket() * _zoom, angle * PI / 2.0, scale_to)
+			var extent := part.art_size()
+			draw_texture_rect(part.icon, Rect2(-part.art_socket * extent, extent), false)
+		else:
+			draw_set_transform(origin + head.position * _zoom, head.turns * PI / 2.0, scale_to)
+			draw_texture_rect(
+				head.blueprint.mold_shape, Rect2(-WeaponHead.SIZE / 2.0, WeaponHead.SIZE), false, HEAD_COLOR
+			)
 	draw_set_transform(origin, 0.0, Vector2.ONE * _zoom)
 	for index in _assembly.heads.size():
 		_draw_connector(_assembly.heads[index].socket(), _is_selected(PieceKind.HEAD, index))
@@ -257,12 +265,24 @@ func _draw_handles() -> void:
 		var start := _assembly.handle_positions[index]
 		var finish := _assembly.handle_end(index)
 		var selected := _is_selected(PieceKind.HANDLE, index)
-		_draw_wood(start, finish, _assembly.handles[index].color, selected)
+		_draw_handle(start, finish, _assembly.handles[index], selected)
 		_draw_connector(start, selected)
 		_draw_connector(finish, selected)
 
 
-func _draw_wood(start: Vector2, finish: Vector2, color: Color, selected: bool = false) -> void:
+func _draw_handle(start: Vector2, finish: Vector2, part: PartData, selected: bool, preview := false) -> void:
+	if part.icon != null:
+		var origin := size * 0.5 - _camera * _zoom
+		var angle := Vector2.DOWN.angle_to(finish - start) + part.art_turns * PI * 0.5
+		draw_set_transform(origin + (start + finish) * 0.5 * _zoom, angle, Vector2.ONE * _zoom)
+		var extent := part.art_size()
+		var rect := Rect2(-extent / 2.0, extent)
+		draw_texture_rect(part.icon, rect, false, Color(Color.WHITE, 0.7 if preview else 1.0))
+		if selected:
+			draw_rect(rect, GOLD, false, 2.0)
+		draw_set_transform(origin, 0.0, Vector2.ONE * _zoom)
+		return
+	var color := Color(part.color, 0.65 if preview else 1.0)
 	var axis := (finish - start).normalized()
 	var side := axis.orthogonal() * HANDLE_WIDTH * 0.5
 	var polygon := PackedVector2Array(
@@ -276,18 +296,10 @@ func _draw_wood(start: Vector2, finish: Vector2, color: Color, selected: bool = 
 
 func _draw_fittings() -> void:
 	for index in _assembly.fittings.size():
-		var position := _assembly.fitting_positions[index]
-		var angle := float(_assembly.fitting_turns[index]) * PI * 0.5
-		var origin := size * 0.5 - _camera * _zoom
-		draw_set_transform(origin + position * _zoom, angle, Vector2.ONE * _zoom)
-		var color: Color = _assembly.fittings[index].color
-		draw_circle(Vector2.ZERO, 16.0, DARK)
-		draw_line(Vector2(-12, 0), Vector2(12, 0), Color(color, 0.82), 5.0, true)
-		draw_line(Vector2(0, -12), Vector2(0, 12), Color(color, 0.82), 5.0, true)
-		draw_circle(Vector2.ZERO, 4.0, LIGHT)
-		if _is_selected(PieceKind.FITTING, index):
-			draw_arc(Vector2.ZERO, 21.0, 0.0, TAU, 36, GOLD, 2.0, true)
-		draw_set_transform(origin, 0.0, Vector2.ONE * _zoom)
+		_draw_fitting_glyph(
+			_assembly.fitting_positions[index], _assembly.fittings[index],
+			_assembly.fitting_turns[index], _is_selected(PieceKind.FITTING, index)
+		)
 
 
 func _draw_connector(position: Vector2, selected: bool = false) -> void:
@@ -308,10 +320,12 @@ func _draw_connections() -> void:
 		var start := _assembly.handle_positions[index]
 		var finish := _assembly.handle_end(index)
 		var linked: bool = index in joined.handles
-		draw_line(start, finish, Color(JOINED if linked else LOOSE, 0.55), 3.0, true)
+		draw_line(start, finish, Color(JOINED if linked else LOOSE, 0.38), 2.0, true)
 		_draw_status(start.lerp(finish, 0.5), linked)
 	for index in _assembly.fittings.size():
-		_draw_status(_assembly.fitting_positions[index], index in joined.fittings, 19.0)
+		var part := _assembly.fittings[index]
+		var radius := part.art_length * 0.5 + 3.0 if part.icon != null else 19.0
+		_draw_status(_assembly.fitting_positions[index], index in joined.fittings, radius)
 
 
 func _draw_status(at: Vector2, linked: bool, radius: float = 10.0) -> void:
@@ -431,24 +445,29 @@ func _draw_held_preview(part: PartData) -> void:
 		if snap.found:
 			start = snap.start
 			finish = snap.finish
-		_draw_wood(start, finish, Color(part.color, 0.65), true)
+		_draw_handle(start, finish, part, true, true)
 		_draw_connector(start, snap.found)
 		_draw_connector(finish, false)
 		_draw_target(snap.target)
 	else:
 		var snap := _nearest_surface_point(position)
 		var preview_position: Vector2 = snap.position if snap.found else position
-		_draw_fitting_glyph(preview_position, part.color, _quarter_turns, true)
+		_draw_fitting_glyph(preview_position, part, _quarter_turns, true)
 		_draw_target(preview_position if snap.found else Vector2.INF)
 
 
-func _draw_fitting_glyph(position: Vector2, color: Color, turns: int, selected: bool) -> void:
+func _draw_fitting_glyph(position: Vector2, part: PartData, turns: int, selected: bool) -> void:
 	var origin := size * 0.5 - _camera * _zoom
 	draw_set_transform(origin + position * _zoom, float(turns) * PI * 0.5, Vector2.ONE * _zoom)
-	draw_circle(Vector2.ZERO, 16.0, DARK)
-	draw_line(Vector2(-12, 0), Vector2(12, 0), Color(color, 0.75), 5.0, true)
-	draw_line(Vector2(0, -12), Vector2(0, 12), Color(color, 0.75), 5.0, true)
-	draw_circle(Vector2.ZERO, 4.0, LIGHT)
+	if part.icon != null:
+		var extent := part.art_size()
+		draw_texture_rect(part.icon, Rect2(-extent / 2.0, extent), false)
+	else:
+		var color := part.color
+		draw_circle(Vector2.ZERO, 16.0, DARK)
+		draw_line(Vector2(-12, 0), Vector2(12, 0), Color(color, 0.75), 5.0, true)
+		draw_line(Vector2(0, -12), Vector2(0, 12), Color(color, 0.75), 5.0, true)
+		draw_circle(Vector2.ZERO, 4.0, LIGHT)
 	if selected:
 		draw_arc(Vector2.ZERO, 21.0, 0.0, TAU, 36, GOLD, 2.0, true)
 	draw_set_transform(origin, 0.0, Vector2.ONE * _zoom)
@@ -566,22 +585,52 @@ func _rotate_selected_piece(detach_connected: bool = false) -> void:
 
 
 func _rotate_group(group: Array[Dictionary], pivot: Vector2) -> void:
+	# Take the whole transform from the same pre-rotation pose. Updating a head
+	# changes its socket and origin, so calculating later targets from live
+	# components can make a multi-part group fan apart.
+	var rotations: Array[Dictionary] = []
 	for component in group:
 		var kind := int(component.kind)
 		var index := int(component.index)
 		match kind:
 			WeaponAssembly.ComponentKind.HEAD:
 				var head := _assembly.heads[index]
-				var target_socket := pivot + (head.socket() - pivot).rotated(PI * 0.5)
-				head.turn()
-				head.move_socket_to(target_socket)
+				rotations.append({
+					"kind": kind,
+					"index": index,
+					"socket": pivot + (head.socket() - pivot).rotated(PI * 0.5)
+				})
 			WeaponAssembly.ComponentKind.HANDLE:
-				var target := pivot + (_assembly.handle_positions[index] - pivot).rotated(PI * 0.5)
-				_assembly.move_handle(index, target, _assembly.handle_turns[index] + 1)
+				rotations.append({
+					"kind": kind,
+					"index": index,
+					"position": pivot + (
+						_assembly.handle_positions[index] - pivot
+					).rotated(PI * 0.5),
+					"turns": _assembly.handle_turns[index] + 1
+				})
 			WeaponAssembly.ComponentKind.FITTING:
-				var target := pivot + (_assembly.fitting_positions[index] - pivot).rotated(PI * 0.5)
-				_assembly.move_fitting(index, target)
-				_assembly.fitting_turns[index] = posmod(_assembly.fitting_turns[index] + 1, 4)
+				rotations.append({
+					"kind": kind,
+					"index": index,
+					"position": pivot + (
+						_assembly.fitting_positions[index] - pivot
+					).rotated(PI * 0.5),
+					"turns": _assembly.fitting_turns[index] + 1
+				})
+	for rotation in rotations:
+		match int(rotation.kind):
+			WeaponAssembly.ComponentKind.HEAD:
+				var head := _assembly.heads[int(rotation.index)]
+				head.turn()
+				head.move_socket_to(rotation.socket)
+			WeaponAssembly.ComponentKind.HANDLE:
+				_assembly.move_handle(
+					int(rotation.index), rotation.position, int(rotation.turns)
+				)
+			WeaponAssembly.ComponentKind.FITTING:
+				_assembly.move_fitting(int(rotation.index), rotation.position)
+				_assembly.fitting_turns[int(rotation.index)] = posmod(int(rotation.turns), 4)
 
 
 func _flip_selected_head() -> void:
@@ -721,8 +770,12 @@ func _head_target(index: int) -> Vector2:
 
 
 func _piece_at(world: Vector2) -> Dictionary:
-	for index in _assembly.fittings.size():
-		if world.distance_to(_assembly.fitting_positions[index]) <= WeaponAssembly.FITTING_RADIUS:
+	for index in range(_assembly.fittings.size() - 1, -1, -1):
+		var part := _assembly.fittings[index]
+		var offset := world - _assembly.fitting_positions[index]
+		var local := offset.rotated(-_assembly.fitting_turns[index] * PI * 0.5)
+		var on_art := part.icon != null and Rect2(-part.art_size() / 2.0, part.art_size()).has_point(local)
+		if on_art or offset.length() <= WeaponAssembly.FITTING_RADIUS:
 			return {"kind": PieceKind.FITTING, "index": index}
 	var best_handle := -1
 	var best_distance := HANDLE_WIDTH

@@ -1,17 +1,19 @@
-[gd_resource type="Resource" script_class="OrderData" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="OrderData" load_steps=7 format=3 uid="uid://cbkge034fmhqn"]
 
-[ext_resource type="Script" path="res://core/data/blueprint_data.gd" id="s1"]
-[ext_resource type="Script" path="res://core/data/order_data.gd" id="s2"]
-[ext_resource type="Script" path="res://core/data/trait_data.gd" id="s3"]
-[ext_resource type="Resource" path="res://data/blueprints/trident.tres" id="b_trident"]
+[ext_resource type="Resource" uid="uid://dosav24ac32fq" path="res://data/blueprints/trident.tres" id="b_trident"]
+[ext_resource type="Script" uid="uid://br5war0tro2m7" path="res://core/data/blueprint_data.gd" id="s1"]
+[ext_resource type="Script" uid="uid://c60xugwrx4dj3" path="res://core/data/order_data.gd" id="s2"]
+[ext_resource type="Script" uid="uid://b8gwavat8sytf" path="res://core/data/trait_data.gd" id="s3"]
 [ext_resource type="Resource" path="res://data/traits/burning.tres" id="t_burning"]
 [ext_resource type="Resource" path="res://data/traits/swift.tres" id="t_swift"]
 
 [resource]
 script = ExtResource("s2")
 id = &"pisces_warm_trident"
+reminder = "Three prongs. A quick, sizzling jab!"
 message = "We dreamed of three prongs that made the seawater sizzle. Could you make us one like that? We need to jab and be gone before the eel turns around."
 accepted_blueprints = Array[ExtResource("s1")]([ExtResource("b_trident")])
 wanted_power = ExtResource("t_burning")
 wanted_traits = Array[ExtResource("s3")]([ExtResource("t_swift")])
+wanted_heads = Array[ExtResource("s1")]([])
 full_pay = 100

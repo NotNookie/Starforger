@@ -14,13 +14,13 @@ var _revealing: bool = false
 var _finishing: bool = false
 var _reveal_elapsed: float = 0.0
 
-@onready var _part_list: VBoxContainer = %PartList
+@onready var _part_list: HBoxContainer = %PartList
 @onready var _assembly_board: AssemblyBoard = %AssemblyBoard
 @onready var _problem_label: Label = %ProblemLabel
 @onready var _weapon_label: Label = %WeaponLabel
 @onready var _power_label: Label = %PowerLabel
 @onready var _traits_label: Label = %TraitsLabel
-@onready var _spare_list: VBoxContainer = %SpareList
+@onready var _spare_list: HBoxContainer = %SpareList
 @onready var _heads_label: Label = %HeadsLabel
 @onready var _segments_label: Label = %SegmentsLabel
 @onready var _fittings_label: Label = %FittingsLabel
@@ -31,6 +31,13 @@ var _reveal_elapsed: float = 0.0
 
 func _ready() -> void:
 	set_process(true)
+	%Summary.toggled.connect(%InfoPanel.set_visible)
+	_assembly_board.mouse_entered.connect(func() -> void:
+		$Margin/Column/HintLabel.text = "R rotate   ·   F flip head   ·   Shift-drag detach   ·   Right-click remove"
+	)
+	_assembly_board.mouse_exited.connect(func() -> void:
+		$Margin/Column/HintLabel.text = "Drag parts onto the bench   ·   Wheel zoom   ·   Middle-drag pan"
+	)
 	_assembly_board.setup(GameSession.assembly)
 	_assembly_board.assembly_changed.connect(_on_assembly_changed)
 	_assembly_board.part_placed.connect(EventBus.part_placed.emit)
@@ -38,6 +45,10 @@ func _ready() -> void:
 	_bind_button.button_up.connect(_end_binding)
 	_bind_button.mouse_exited.connect(_pause_binding)
 	_view_button.pressed.connect(_assembly_board.show_whole_weapon)
+	for head in GameSession.assembly.heads:
+		var grip := head.blueprint.grip
+		if grip != null and not _buttons.has(grip):
+			_add_part(grip)
 	for part: PartData in GameSession.library.handles + GameSession.library.fittings:
 		_add_part(part)
 	GameSession.fitting_bought.connect(_refresh.unbind(1))
@@ -84,9 +95,10 @@ func _add_part(part: PartData) -> void:
 	var button := Button.new()
 	button.set_script(PART_BUTTON_SCRIPT)
 	button.set("part", part)
-	button.tooltip_text = part.description
+	button.tooltip_text = part.display_name + "\n" + part.description
+	_set_icon(button, part)
 	button.toggle_mode = true
-	button.custom_minimum_size = Vector2(0, 64)
+	button.custom_minimum_size = Vector2(150, 80)
 	button.pressed.connect(_hold.bind(part))
 	_part_list.add_child(button)
 	_buttons[part] = button
@@ -96,7 +108,7 @@ func _describe(part: PartData) -> String:
 	if part.kind != PartData.Kind.FITTING:
 		return part.display_name
 	var owned: int = SaveManager.progress.stock.get(part.id, 0)
-	return "%s\n%s, %d left" % [
+	return "%s\n%s · %d left" % [
 		part.display_name, part.granted_trait.display_name,
 		owned - GameSession.assembly.fittings.count(part)
 	]
@@ -113,8 +125,10 @@ func _show_spare_heads() -> void:
 	for head in spares:
 		if head not in _spare_buttons:
 			var button := Button.new()
+			_set_icon(button, head.part())
+			button.tooltip_text = "Return this head to the bench."
 			button.text = "%s\nput back" % head.part().display_name
-			button.custom_minimum_size = Vector2(0, 64)
+			button.custom_minimum_size = Vector2(150, 80)
 			button.pressed.connect(_put_back.bind(head))
 			_spare_list.add_child(button)
 			_spare_buttons[head] = button
@@ -197,7 +211,7 @@ func _refresh() -> void:
 	_traits_label.text = "Traits  ·  %s" % (
 		", ".join(installed_traits) if not installed_traits.is_empty() else "None"
 	)
-	_segments_label.text = "Handle segments  ·  %d" % assembly.handles.size()
+	_segments_label.text = "Handles  ·  %d" % assembly.handles.size()
 	_heads_label.text = "Heads  ·  %d" % assembly.heads.size()
 	_fittings_label.text = "Fittings  ·  %d" % assembly.fittings.size()
 	var ready := GameSession.can_finish_assembly()
@@ -235,3 +249,11 @@ func _update_meter() -> void:
 		_bind_button.text = "Hold to resume  ·  %d%%" % percent
 	else:
 		_bind_button.text = "Hold to bind"
+
+
+func _set_icon(button: Button, part: PartData) -> void:
+	button.add_theme_font_size_override("font_size", 21)
+	if part.icon == null:
+		return
+	button.icon = part.icon
+	button.add_theme_constant_override("icon_max_width", maxi(1, int(38 * minf(1.0, part.icon.get_size().aspect()))))

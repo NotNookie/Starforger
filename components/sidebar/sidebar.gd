@@ -5,6 +5,7 @@ extends PanelContainer
 ## One click uses an item, and buys it first if the player has none.
 
 ## Each entry updates one button.
+var collapsed := false
 var _refreshers: Array[Callable] = []
 
 @onready var _money_label: Label = %MoneyLabel
@@ -41,16 +42,17 @@ func _add_blueprint(blueprint: BlueprintData) -> void:
 		button.disabled = not _is_open() or not (is_owned or _can_afford(blueprint.price))
 		button.text = blueprint.display_name if is_owned else "%s (%d coins)" % [blueprint.display_name, blueprint.price]
 		button.tooltip_text = blueprint.description
-		button.icon = blueprint.mold_shape if button.visible else null
-		button.add_theme_constant_override("icon_max_width", 42)
+		_set_icon(button, blueprint.preview_texture() if button.visible else null)
 	)
 
 
 func _add_material(material: MaterialData) -> void:
 	var button := _add_button(_material_list, GameSession.choose_material.bind(material))
+	_set_icon(button, material.icon)
 	_refreshers.append(func() -> void:
 		var is_owned := SaveManager.progress.has_item(material.id, material.price)
 		button.disabled = not _is_open() or not (is_owned or _can_afford(material.price))
+		button.tooltip_text = material.description
 		button.text = "%s\n%s" % [
 			_describe(material, _stock_note(material.id, material.price)),
 			RarityRules.NAMES[material.rarity]
@@ -61,6 +63,8 @@ func _add_material(material: MaterialData) -> void:
 ## Owned fittings are picked from the parts list on the assembly screen.
 func _add_fitting(fitting: PartData) -> void:
 	var button := _add_button(_fitting_list, GameSession.buy_fitting.bind(fitting))
+	_set_icon(button, fitting.icon)
+	button.add_theme_font_size_override("font_size", 22)
 	_refreshers.append(func() -> void:
 		var count: int = SaveManager.progress.stock.get(fitting.id, 0)
 		var note := "%d coins" % fitting.price
@@ -74,6 +78,8 @@ func _add_fitting(fitting: PartData) -> void:
 ## Each extra head is forged like the first one, from the same material.
 func _add_extra_head(blueprint: BlueprintData) -> void:
 	var button := _add_button(_head_list, GameSession.forge_extra_head.bind(blueprint))
+	_set_icon(button, blueprint.head.icon)
+	button.add_theme_font_size_override("font_size", 22)
 	_refreshers.append(func() -> void:
 		button.visible = SaveManager.progress.owns_blueprint(blueprint)
 		if not _head_list.visible:
@@ -100,9 +106,14 @@ func _add_button(list: VBoxContainer, on_pressed: Callable) -> Button:
 	return button
 
 
+func set_collapsed(value: bool) -> void:
+	collapsed = value
+	_refresh()
+
+
 func _refresh() -> void:
 	var stage := GameSession.stage
-	visible = GameSession.is_crafting(stage)
+	visible = GameSession.is_crafting(stage) and not collapsed
 	_money_label.text = "%d coins" % SaveManager.progress.money
 	_blueprint_list.visible = GameSession.blueprint == null
 	_fitting_list.visible = stage == GameSession.Stage.ASSEMBLY
@@ -165,3 +176,11 @@ func _describe(item: Resource, note: String) -> String:
 	if not note.is_empty():
 		title += " (%s)" % note
 	return "%s\n%s" % [title, item.description]
+
+
+func _set_icon(button: Button, texture: Texture2D) -> void:
+	button.icon = texture
+	if texture != null:
+		button.add_theme_constant_override("h_separation", 10)
+		var width := 42 * minf(1.0, texture.get_size().aspect())
+		button.add_theme_constant_override("icon_max_width", maxi(1, int(width)))

@@ -178,3 +178,16 @@ func test_rarer_requests_want_more_and_pay_more() -> void:
 				check(extras >= 2, "%s wants too little for a rare material" % order.id)
 	check(pays[0].max() < pays[1].min(), "a common request pays more than an uncommon one")
 	check(pays[1].max() < pays[2].min(), "an uncommon request pays more than a rare one")
+
+
+func test_forge_art_is_available_and_dagger_grip_fits() -> void:
+	for item: Resource in _library.materials + _library.fittings + _library.handles:
+		check(item.get("icon") is Texture2D, "missing icon on %s" % item.resource_path)
+	for bp in _library.blueprints:
+		if bp.id in [&"axe", &"dagger", &"trident", &"hammer"]:
+			check(bp.head.icon != null and bp.preview_texture() == bp.head.icon, "missing %s art" % bp.id)
+		if bp.id == &"dagger":
+			var assembly := WeaponAssembly.new(bp)
+			check(bp.grip != null and bp.grip.icon != null, "missing dagger grip")
+			check(assembly.add_handle(bp.grip, assembly.head_handle_socket()), "cannot install dagger grip")
+			check(assembly.is_finished(), "dagger grip did not bind")

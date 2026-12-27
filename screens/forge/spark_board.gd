@@ -128,6 +128,7 @@ func _draw() -> void:
 		draw_string(get_theme_default_font(), Vector2(20, 32), "Click to resume", 0, -1, 22)
 	if trail.has_started:
 		draw_circle(trail.anchor, 12.0, LINE_COLOR)
+		draw_arc(trail.anchor, 21.0, 0, TAU, 32, SPARK_COLOR, 3.0, true)
 		if _is_holding:
 			draw_line(trail.anchor, _pointer, Color(LINE_COLOR, 0.5), 4.0, true)
 

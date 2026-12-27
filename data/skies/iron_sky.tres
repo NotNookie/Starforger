@@ -1,11 +1,11 @@
 [gd_resource type="Resource" script_class="SkyData" load_steps=9 format=3 uid="uid://bv7fhvvoi2ptd"]
 
-[ext_resource type="Script" path="res://core/data/sky_picture_data.gd" id="1_h5t0h"]
+[ext_resource type="Script" uid="uid://xptigcd7v53i" path="res://core/data/sky_picture_data.gd" id="1_h5t0h"]
 [ext_resource type="Texture2D" uid="uid://c4bdlhyu4rf6a" path="res://assets/art/puzzles/shield.svg" id="2_mdb76"]
 [ext_resource type="Resource" path="res://data/traits/sturdy.tres" id="3_k3tkh"]
 [ext_resource type="Texture2D" uid="uid://dip4ofjorumiq" path="res://assets/art/puzzles/magnet.svg" id="4_am55o"]
 [ext_resource type="Resource" path="res://data/traits/magnetic.tres" id="5_7bv3t"]
-[ext_resource type="Script" path="res://core/data/sky_data.gd" id="6_npmli"]
+[ext_resource type="Script" uid="uid://c2f8wq7kiwvyw" path="res://core/data/sky_data.gd" id="6_npmli"]
 
 [sub_resource type="Resource" id="Resource_77qgv"]
 script = ExtResource("1_h5t0h")

@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://screens/handbook/handbook.gd" id="1"]
+[ext_resource type="PackedScene" path="res://components/music_toggle.tscn" id="music"]
 
 [node name="Handbook" type="ColorRect"]
 process_mode = 3
@@ -20,6 +21,7 @@ anchor_bottom = 0.92
 theme_override_constants/separation = 20
 
 [node name="Heading" type="HBoxContainer" parent="Page"]
+theme_override_constants/separation = 28
 layout_mode = 2
 
 [node name="BookTitle" type="Label" parent="Page/Heading"]
@@ -28,11 +30,16 @@ size_flags_horizontal = 3
 theme_type_variation = &"TitleLabel"
 text = "Starforger's Handbook"
 
+[node name="MuteMusic" parent="Page/Heading" instance=ExtResource("music")]
+layout_mode = 2
+
 [node name="Close" type="Button" parent="Page/Heading"]
 layout_mode = 2
 text = "Back  [Esc]"
 
 [node name="Topics" type="HFlowContainer" parent="Page"]
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 10
 layout_mode = 2
 
 [node name="BookScroll" type="ScrollContainer" parent="Page"]

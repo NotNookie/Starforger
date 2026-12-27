@@ -69,7 +69,7 @@ mouse_filter = 2
 [node name="RoomTabs" parent="Row/Room" instance=ExtResource("tabs")]
 layout_mode = 0
 offset_left = 40.0
-offset_top = 24.0
+offset_top = 16.0
 
 [node name="ShopBook" type="Button" parent="Row/Room/RoomTabs"]
 layout_mode = 2
