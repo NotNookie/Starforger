@@ -48,6 +48,10 @@ The shop fills the whole screen, so it is **1920 x 1080**. In the forge, the sid
 | Counter | `texture` on `Counter` in `components/shop_room/shop_room.tscn` | 1920 x 1080, **transparent** above the counter. It is drawn in front of the customer. Its top edge is 785 from the top. If that moves, a coder has to change `COUNTER_Y` in `shop_room.gd` |
 | Forge | `background` in `components/forge_room/forge_room.tscn` | Keep the middle dark and calm, so the stars stand out |
 
+**About `shop_bg.png`:** the bottom of the picture is rough **on purpose**. The counter is drawn on top of it and hides everything below 785, so it does not need fixing.
+
+**Ready, but not in the game yet:** `shop_bg.png` and `forge_bg.png`. Both are 1920 x 1080. The forge one gets squeezed to fit, and that is fine. The right window in `shop_bg.png` is smaller than the placeholder, so `WINDOW` in `shop_room.gd` has to change with it: the glass is 217 wide and 224 tall, with its top left corner at (1156, 150).
+
 `forge_guide.png` in `art_source/` shows what covers the forge background. Put it on a layer above your drawing, and hide it before you export.
 
 ### Power pictures
