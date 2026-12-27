@@ -22,6 +22,9 @@ var _waiting_stage: GameSession.Stage
 
 
 func _ready() -> void:
+	$Row/Room/RoomTabs/ShopBook.pressed.connect($Handbook.toggle)
+	$Row/Sidebar/Column/BookButton.pressed.connect($Handbook.toggle)
+	GameSession.pick_made.connect(_lesson)
 	GameSession.stage_changed.connect(_show_screen)
 	EventBus.customer_arrived.connect(_drop_waiting_screen.unbind(1))
 	_show_screen(GameSession.stage)
@@ -38,8 +41,47 @@ func _show_screen(stage: GameSession.Stage) -> void:
 		_current_screen.show()
 	else:
 		_current_screen = _screens[stage].instantiate()
+		if stage == GameSession.Stage.FORGE:
+			_current_screen.step_started.connect(_step_lesson)
 		_screen_holder.add_child(_current_screen)
 	_current_stage = stage
+	$Row/Room/RoomTabs/ShopBook.visible = stage == GameSession.Stage.SHOP
+	_lesson()
+
+
+func _step_lesson(index: int) -> void:
+	var count := SaveManager.progress.lessons_completed
+	if count >= 3:
+		return
+	var tips := ["Watch for the lights to meet.", "Brake before the gold marks.", "Follow gold and avoid blue."]
+	var short := ["Time each tap.", "Brake early.", "Follow gold."]
+	var label: Label = $Row/Sidebar/Column/Lesson
+	label.text = tips[index] if count == 0 else short[index]
+	label.show()
+
+
+func _lesson() -> void:
+	var label: Label = $Row/Sidebar/Column/Lesson
+	var count := SaveManager.progress.lessons_completed
+	label.hide()
+	if count >= 3 or not GameSession.is_crafting(_current_stage):
+		return
+	var tip := ""
+	match _current_stage:
+		GameSession.Stage.FORGE:
+			if GameSession.blueprint == null:
+				tip = "Start with the weapon in the request." if count == 0 else "Choose the weapon first."
+			elif GameSession.material == null:
+				tip = "Match the effect they describe to a material's sky." if count == 0 else "Look for an effect clue."
+			else:
+				_step_lesson(0)
+				return
+		GameSession.Stage.POWER:
+			tip = "Look for the effect they need. Move stars until the lines glow." if count == 0 else "Glowing lines are correct."
+		GameSession.Stage.ASSEMBLY:
+			tip = "Join a handle, then match the handling clues with fittings. Shift-drag to detach." if count == 0 else "Shift-drag separates parts."
+	label.text = tip
+	label.visible = not tip.is_empty()
 
 
 func _put_away_current_screen(next_stage: GameSession.Stage) -> void:

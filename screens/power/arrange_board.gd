@@ -52,7 +52,7 @@ func give_hint() -> void:
 
 func _notification(what: int) -> void:
 	# The button may be let go outside the game, where it cannot be seen.
-	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+	if what in [NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_PAUSED]:
 		_drop_star()
 
 

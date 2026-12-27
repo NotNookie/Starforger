@@ -138,7 +138,9 @@ func test_a_new_shop_keeps_the_stars_and_the_weapons() -> void:
 	check(&"hammer" in progress.bought_blueprints, "the hammer was lost")
 	progress.lines.clear()
 	progress.bought_blueprints.clear()
-	check_equal(progress.to_dict(), Progress.new().to_dict(), "everything else")
+	var expected := Progress.new()
+	expected.lessons_completed = 3
+	check_equal(progress.to_dict(), expected.to_dict(), "reset shop, keep completed lessons")
 
 
 func test_saves_from_before_the_rent_start_on_day_1() -> void:
@@ -146,3 +148,20 @@ func test_saves_from_before_the_rent_start_on_day_1() -> void:
 	check_equal(old.day, 1, "day")
 	check_equal(old.orders_left_today(), RentRules.ORDERS_PER_DAY, "orders left")
 	check_equal(Progress.from_dict({"version": 3, "day": 0}).day, 1, "bad day")
+
+
+func test_journal_survives_new_shop_and_older_saves() -> void:
+	var progress := Progress.from_dict({"version": 3, "orders_filled": 9})
+	check_equal(progress.lessons_completed, 3, "experienced player saw lessons again")
+	check(progress.discover("materials", &"iron"), "first use")
+	check(not progress.discover("materials", &"iron"), "duplicate recorded")
+	check(not progress.discover("powers", &""), "empty id recorded")
+	var saved := progress.to_dict()
+	saved.journal.powers = [null, 9, "", "magnetic", "magnetic"]
+	saved.journal.fittings = false
+	progress = Progress.from_dict(saved)
+	progress.open_new_shop()
+	check_equal(progress.journal.materials, ["iron"], "forgot material")
+	check_equal(progress.journal.powers, ["magnetic"], "invalid power ids")
+	check(progress.journal.fittings.is_empty(), "invalid fitting list")
+	check_equal(progress.lessons_completed, 3, "lessons reset")

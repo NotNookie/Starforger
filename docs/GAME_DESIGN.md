@@ -46,8 +46,8 @@ The older version, drawing the shape in fog, is in the [vault](../vault/README.m
 
 The forge connects stars through heat and flowing metal. Each stage continues after mistakes.
 
-- **Celestial Bellows.** Click or press Space to start. Tap once when each pair of lights meets at the ore. At the easiest there are four steady beats. Harder ones are uneven, so counting along does not work, and they speed up. The hardest has eight. A missed pair leaves a gap. The ore melts after the last pair.
-- **Gravity Casting.** Hold A/D, the arrow keys or either side of the mold to tilt toward the corresponding end. Hold Space or the center of the mold to brake quickly. Release to coast. One star glows at a time, and only that one can be filled, so the metal goes back and forth. The glowing ring around each star marks its generous capture area. A near pass still fills it. The slower the metal arrives, the better the score. The first tilt starts the pour. There is no countdown, so take the time needed to line up each star. Fill every star to finish. Slower arrivals earn better scores, with a wider slow-speed range for strong results. The easiest has four stars on a short route. The hardest has six stars on a longer route. Each weapon has its stars in different places.
+- **Heat.** Click or press Space to start. Tap once when each pair of lights meets at the ore. At the easiest there are four steady beats. Harder ones are uneven, so counting along does not work, and they speed up. The hardest has eight. A missed pair leaves a gap. The ore melts after the last pair.
+- **Pour.** Hold A/D, the arrow keys or either side of the mold to tilt toward the corresponding end. Hold Space or the center of the mold to brake quickly. Release to coast. One star glows at a time, and only that one can be filled, so the metal goes back and forth. Gold ticks mark the capture interval along the groove. The first pass sets the grade. The slower the metal arrives, the better the score. The first tilt starts the pour. There is no countdown, so take the time needed to line up each star. Fill every star to finish. Slower arrivals earn better scores, with a wider slow-speed range for strong results. The easiest has four stars on a short route. The hardest has six stars on a longer route. Each weapon has its stars in different places.
 - **A rarer material makes both harder** (see Rarity).
 
 ## Put it together
@@ -97,7 +97,7 @@ The steps should feel like making one thing, not like separate games:
 | | Common | Uncommon | Rare |
 |---|---|---|---|
 | Materials | Iron | Emberstone, Adderglass | Moonsilver |
-| Bellows, pour, hammering and stars | Easy | Medium | Hard |
+| Heat, pour, hammering and stars | Easy | Medium | Hard |
 | Customers ask from | The start | 2 filled orders | 5 filled orders |
 | They want | One trait | One trait, or one and an extra head | At least two traits or extra heads |
 | Quality that makes them happy | 60% | 70% | 80% |
@@ -107,7 +107,7 @@ Filled orders also make every material a little harder, up to 8 orders. The side
 
 **Orders for extra heads.** A few customers hint at them and pay more. Each missing extra head counts like a missing trait. Everyone else ignores extras. These orders start after 3 filled orders.
 
-**Quality.** With more than one head, it is their average. Hammering is half. Heat and pour are a quarter each. Heat averages the timing grades of all pairs. Pour averages the speed grades at all stars. Slower arrivals score higher. Untouched stars and missed pairs earn zero. For the hammer, it is the share of sparks linked in time, and each fake spark touched cancels one.
+**Quality.** With more than one head, it is their average. Hammering is half. Heat and pour are a quarter each. Heat averages the timing grades of all pairs. Pour averages the speed grades at all stars. Slower arrivals score higher. Missed pairs earn zero. Pour waits for every star. For the hammer, it is the share of sparks linked in time, and each fake spark touched cancels one.
 
 **Pay.** Half the score is the right power and traits, and half is quality. The customer pays that share of their full price. The wrong weapon earns a quarter of what it would have.
 
@@ -146,6 +146,14 @@ Customers only ask for something the player has every blueprint for.
 | | A hammer that forgives them and makes others sleepy | Hammer, Reborn, Lead core | 85 |
 | | Something that chops and stabs | Axe and dagger, Frozen, Lead core | 140 |
 | | *After the constellation:* the trident from their dream | Trident, Burning, Feather wrap | 100 |
+| Aquarius, eccentric inventor | Automatic lumberjack against a meteorite | Axe, Sturdy, Balance ring | 60 |
+| | Cutlery in orbit | Dagger, Magnetic, Feather wrap | 65 |
+| | Repair a tabletop earthquake | Hammer, Reborn, Lead core | 100 |
+| | Restart a pocket volcano | Axe, Burning, Balance ring | 90 |
+| | Spinning escape tunnel | Dagger, Moonlit, Feather wrap and Balance ring | 125 |
+| | Deliver the night post | Mechanical Crossbow, Moonlit, Feather wrap and Balance ring | 140 |
+
+Aquarius can visit after the opening customer. Each experiment stands alone. The shop draws from eligible orders and avoids consecutive visits by the same customer when possible. Two experiments use starter gear, two need uncommon materials after two deliveries, and two need rare materials after five. The hammer and crossbow also require ownership.
 
 Pisces is two figures who speak as one "we", with the personality of the real star sign: sensitive, dreamy and pulled in two directions.
 
@@ -157,6 +165,7 @@ Pisces is two figures who speak as one "we", with the personality of the real st
 | Flail | Finish Taurus's constellation |
 | Whip | Finish Scorpio's constellation |
 | Trident | Finish Pisces' constellation |
+| Mechanical Crossbow | Five happy deliveries to Aquarius |
 
 | Material | Powers and their shapes | Price |
 |---|---|---|
@@ -185,3 +194,9 @@ Combat, a clock, and drawing molds by hand.
 - Is the rent exciting, or just stressful? Coins above the rent still have no use once the hammer is bought. Forge upgrades are one idea.
 - Does rearranging feel enough like connecting the dots for the jam theme?
 - Is 5 happy orders the right amount for a new blueprint?
+
+## Handbook and discovery
+
+Press H or use Handbook in the shop or forge. H and Esc close the book. The current activity pauses, including recap transitions. Tap to resume Heat, tilt to resume Pour, or click to resume Hammer. Extra shelf tips shorten after the first order and retire after three deliveries.
+
+A material enters the journal when selected, a power when confirmed and a fitting when placed. Taking a fitting off or losing the shop keeps the discovery. Blueprint entries follow ownership. The handbook gives clues without solving a customer request or spending puzzle hints.

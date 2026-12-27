@@ -39,3 +39,7 @@ Blueprints define one normalized handle connector position on the head artwork. 
 - `ForgedWeapon` continues to carry the blueprint, power, traits and forge quality. The custom visual stays on the assembly screen.
 
 The automated Godot 4.4 suite covers all valid order and blueprint combinations, connected and disconnected layouts, freeform fitting placement, part movement, long handle chains, binding and one-time sale. Manual Windows and Web export playtesting remains, including window resizing and moving parts off the visible area.
+
+## Group movement
+
+Heads and shafts form structural joints. A fitting follows the closest shaft within reach, otherwise the nearest eligible head. It cannot bridge loose groups. Dragging any attached part moves the group. The preview searches the group's joints for an external target and applies one translation to all members on release. Shift-drag separates one part. Panning or opening the handbook cancels an unfinished drag. Releasing a binding hold preserves its progress until the layout changes.

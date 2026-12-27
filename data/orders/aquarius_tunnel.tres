@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="OrderData" load_steps=8 format=3]
+
+[ext_resource type="Resource" path="res://data/blueprints/dagger.tres" id="b_dagger"]
+[ext_resource type="Script" path="res://core/data/blueprint_data.gd" id="s1"]
+[ext_resource type="Script" path="res://core/data/order_data.gd" id="s2"]
+[ext_resource type="Script" path="res://core/data/trait_data.gd" id="s3"]
+[ext_resource type="Resource" path="res://data/traits/moonlit.tres" id="t_moonlit"]
+[ext_resource type="Resource" path="res://data/traits/swift.tres" id="t_swift"]
+[ext_resource type="Resource" path="res://data/traits/swift.tres" id="x_swift"]
+
+[resource]
+script = ExtResource("s2")
+id = &"aquarius_tunnel"
+message = "My escape tunnel spins once a second in total darkness. I need a dagger that shines like the moon, quick to swing and steady enough to hit the latch."
+accepted_blueprints = Array[ExtResource("s1")]([ExtResource("b_dagger")])
+wanted_power = ExtResource("t_moonlit")
+wanted_traits = Array[ExtResource("s3")]([ExtResource("t_swift"), ExtResource("x_swift")])
+wanted_heads = Array[ExtResource("s1")]([])
+full_pay = 125

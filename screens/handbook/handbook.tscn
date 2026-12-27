@@ -1,0 +1,46 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://screens/handbook/handbook.gd" id="1"]
+
+[node name="Handbook" type="ColorRect"]
+process_mode = 3
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.025, 0.035, 0.09, 0.93)
+script = ExtResource("1")
+
+[node name="Page" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchor_left = 0.1
+anchor_top = 0.08
+anchor_right = 0.9
+anchor_bottom = 0.92
+theme_override_constants/separation = 20
+
+[node name="Heading" type="HBoxContainer" parent="Page"]
+layout_mode = 2
+
+[node name="BookTitle" type="Label" parent="Page/Heading"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TitleLabel"
+text = "Starforger's Handbook"
+
+[node name="Close" type="Button" parent="Page/Heading"]
+layout_mode = 2
+text = "Back  [Esc]"
+
+[node name="Topics" type="HFlowContainer" parent="Page"]
+layout_mode = 2
+
+[node name="BookScroll" type="ScrollContainer" parent="Page"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Entries" type="VBoxContainer" parent="Page/BookScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 16

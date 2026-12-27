@@ -67,7 +67,7 @@ When a fitting is bought, `GameSession` emits `fitting_bought`, and the assembly
 | `WeaponHead` | Where is this head, which way does it point, and where is its joint? |
 | `WeaponAssembly` | Which parts are on the bench, and are they all joined? |
 | `HeatBalance` | How long is each beat, when do pulses meet, and how close was each tap? |
-| `MoldPour` | Which star is next, where is the pool along the groove, how fast did it reach each star, and how much cooling time remains? |
+| `MoldPour` | Which star is next, where is the pool along the groove, and how fast did it reach each star? |
 | `RarityRules` | How hard is this material, how picky are its customers, and when do they start asking? |
 | `RentRules` | How long is a day, and what is the rent? |
 | `ForgeScoring` | How good was this, and how much does each step count? |

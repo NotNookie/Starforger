@@ -39,7 +39,7 @@ Play one order per mold in the browser and again on Windows. Include the trident
 - [ ] The bellows: steady with Iron at first, uneven with the others. Is it still fair with Moonsilver?
 - [ ] The pour: only the glowing star fills, and it is clear which one is next. Is there enough time with Moonsilver?
 - [ ] Check that losing focus pauses the forge until fresh input.
-- [ ] Waiting costs no cooling time. Returning to a filled star never changes its grade. Early completion and timeout both reach hammering.
+- [ ] Wait during Pour. There is no timeout. Pass between the gold marks and revisit a star. Its first grade must stay fixed. Fill every star to reach Hammer.
 - [ ] Still holding Space when heat ends does not start the pour
 - [ ] The mold has the shape of the weapon that was picked, for every weapon
 - [ ] The last sparks fly to the stars. Choosing a power very quickly also works
@@ -47,7 +47,7 @@ Play one order per mold in the browser and again on Windows. Include the trident
 - [ ] The customer pops up behind the counter, talks, and ducks down after paying
 - [ ] One click in the sidebar buys and uses an item. What costs too much is greyed out
 - [ ] The Shop and Forge tabs go back and forth, and nothing is lost: picks, star puzzle, parts on the bench. They are gone while heating, pouring and hammering
-- [ ] The sidebar only shows in the forge, and cannot be clicked during a minigame
+- [ ] The sidebar only shows in the forge, and keeps purchases disabled during a minigame while Handbook stays available
 - [ ] A bought fitting shows up in the parts list, and the weapon on the bench stays
 - [ ] After 5 orders the rent is due. Paying starts the next day. Closing the game does not skip it
 - [ ] Without enough coins it is game over. Constellations and weapons stay, the rest starts over
@@ -81,3 +81,12 @@ How bad: blocks play / annoying / small
 ```
 
 Add a screenshot or clip if you can.
+
+## Aquarius and handbook checks
+
+- [ ] Ask a new player to explain the orbiting forks clue and find their first journal entry without prompting. Record their interpretation.
+- [ ] Check the five sky columns at 1280 x 720. Verify the reward appears on the fifth happy Aquarius delivery, once across reload. Forge and deliver the night post crossbow.
+- [ ] Hold both Pour brakes, release each first in turn and switch window focus. Check the gold marks on a curved groove.
+- [ ] Open Handbook during each forge step, a recap, a star drag and a half-bound weapon. Confirm no time or coins are lost, and no held input carries through.
+- [ ] Remove a fitting, quit before delivery, reload, then lose the shop. Check that the journal survives and completed lessons stay retired.
+- [ ] Drag two groups together by the far end. Check preview, release, rotation, Shift separation and rebinding.

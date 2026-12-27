@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BlueprintData" load_steps=4 format=3]
+
+[ext_resource type="Resource" path="res://data/parts/crossbow_frame.tres" id="1_ecbr6"]
+[ext_resource type="Script" path="res://core/data/blueprint_data.gd" id="2_hjyfr"]
+[ext_resource type="Texture2D" path="res://assets/art/molds/mechanical_crossbow.svg" id="4_mold"]
+
+[resource]
+script = ExtResource("2_hjyfr")
+id = &"mechanical_crossbow"
+display_name = "Mechanical Crossbow"
+description = "Wind the crank to draw both limbs. Keep fingers clear of the rail."
+price = 0
+is_reward = true
+mold_shape = ExtResource("4_mold")
+head = ExtResource("1_ecbr6")
+handle_socket = Vector2(0.5, 0.88)
+groove = PackedVector2Array(0.06, 0.43, 0.15, 0.36, 0.29, 0.30, 0.5, 0.27, 0.71, 0.30, 0.85, 0.36, 0.94, 0.43)
+cavities = Array[float]([0.08, 0.22, 0.36, 0.64, 0.78, 0.92])
+inlet = 0.5

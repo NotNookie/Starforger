@@ -263,3 +263,32 @@ func test_middle_pan_cancels_a_handle_drag_without_moving_the_weapon() -> void:
 	check_equal(assembly.handle_positions[0], original, "pan dragged handle")
 	check(assembly.is_finished(), "pan broke joint")
 	board.free()
+
+
+func test_fitting_cannot_bridge_parallel_handles() -> void:
+	var assembly := _axe_with_handle()
+	var socket := assembly.head_handle_socket()
+	assembly.add_handle(_library.handles[0], socket + Vector2(40, 0))
+	assembly.add_fitting(_library.fittings[0], socket + Vector2(22, 38))
+	var group := assembly.connected_component(WeaponAssembly.ComponentKind.HANDLE, 1)
+	check_equal(group.size(), 2, "fitting bridged separate shafts")
+	check(assembly.connections().fittings.is_empty(), "loose fitting marked joined")
+
+
+func test_snap_from_the_far_end_of_a_group() -> void:
+	var assembly := _axe_with_handle()
+	var board := AssemblyBoard.new()
+	board.size = Vector2(800, 700)
+	board.setup(assembly)
+	var target := assembly.handle_end(0) + Vector2(130, 0)
+	assembly.add_handle(_library.handles[0], target)
+	assembly.add_handle(_library.handles[0], assembly.handle_end(1))
+	var head := assembly.heads[0].position
+	board._begin_left_action(board._world_to_screen(head))
+	board._move_dragged_piece(head + Vector2(118, 0))
+	check_equal(board._group_snap().target, target, "preview snapped to own group")
+	board._finish_drag()
+	check_equal(assembly.handle_end(0), target, "shaft did not snap")
+	check_equal(assembly.heads[0].position, head + Vector2(130, 0), "head left behind")
+	check(assembly.is_finished(), "joined groups cannot bind")
+	board.free()

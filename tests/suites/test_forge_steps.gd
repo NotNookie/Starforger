@@ -85,10 +85,26 @@ func test_grooves_fit_each_mask() -> void:
 				check(image.get_pixelv(pixel).a > 0.5, "%s off mask %s" % [bp.id, point])
 
 
+func test_short_tilt_is_precise_and_countersteering_stops_the_pool() -> void:
+	var settings: ForgeStepData = load("res://data/forge_steps/pour.tres")
+	for side: int in [-1, 1]:
+		var pour := MoldPour.new(settings, _simple_mold())
+		var start := pour.distance
+		pour.advance(0.2, side)
+		check(pour.velocity * side > 0.0, "short tilt ignored")
+		pour.advance(0.15, 0)
+		check_equal(pour.velocity, 0.0, "drift after release")
+		check(absf(pour.distance - start) < 0.035, "short tilt travelled too far")
+		pour.advance(0.3, side)
+		pour.advance(0.2, -side)
+		check(pour.velocity * side < 0.0, "slow direction change")
+
+
 func test_every_mold_can_be_perfect() -> void:
+	var settings: ForgeStepData = load("res://data/forge_steps/pour.tres")
 	for bp in GameSession.library.blueprints:
 		for difficulty: float in [0.0, 0.5, 1.0]:
-			var pour := MoldPour.new(_step, bp, difficulty, _random)
+			var pour := MoldPour.new(settings, bp, difficulty, _random)
 			while not pour.is_finished():
 				pour.advance(FRAME, _steer(pour))
 			check_equal(pour.score(), 1.0, "%s at %.1f" % [bp.id, difficulty])
@@ -150,7 +166,7 @@ func _simple_mold() -> BlueprintData:
 	return mold
 
 
-func test_star_capture_registers_nearby_passes_inside_the_ring() -> void:
+func test_star_capture_registers_nearby_passes_inside_the_marks() -> void:
 	var pour := MoldPour.new(_step, _simple_mold())
 	pour.route = [1, 0, 2, 3]
 	pour.started = true
@@ -159,7 +175,7 @@ func test_star_capture_registers_nearby_passes_inside_the_ring() -> void:
 	check_equal(pour.scores[1], 1.0, "nearby star did not register")
 
 
-func test_star_capture_does_not_register_outside_the_ring() -> void:
+func test_star_capture_does_not_register_outside_the_marks() -> void:
 	var pour := MoldPour.new(_step, _simple_mold())
 	pour.route = [1, 0, 2, 3]
 	pour.started = true
@@ -307,3 +323,95 @@ func test_input_and_focus() -> void:
 	mouse.pressed = false
 	board._gui_input(mouse)
 	check_equal(board.direction(), 0, "outside release")
+
+
+func test_mouse_drag_controls_tilt_and_speed() -> void:
+	var board := PourBoard.new()
+	add_child(board)
+	board.size = Vector2(1200, 480)
+	var settings: ForgeStepData = load("res://data/forge_steps/pour.tres")
+	board.start(settings, GameSession.library.blueprints[0], Color.WHITE)
+	var mouse := InputEventMouseButton.new()
+	mouse.button_index = MOUSE_BUTTON_LEFT
+	mouse.position = board.size / 2
+	mouse.pressed = true
+	board._gui_input(mouse)
+	var drag := InputEventMouseMotion.new()
+	drag.button_mask = MOUSE_BUTTON_MASK_LEFT
+	drag.position = Vector2(780, 240)
+	board._gui_input(drag)
+	board._process(0.3)
+	var gentle := board.pour.speed_fraction()
+	check(gentle > 0.2 and gentle < 0.25, "near-center drag should cruise slowly")
+	board._process(0.2)
+	check_equal(board.pour.speed_fraction(), gentle, "partial tilt kept accelerating")
+	drag.position.x = 1140
+	board._gui_input(drag)
+	board._process(0.2)
+	check(board.pour.speed_fraction() > gentle, "farther drag did not speed up")
+	drag.position.x = 615
+	board._gui_input(drag)
+	board._process(0.2)
+	check(board.is_braking() and board.pour.velocity == 0, "center did not stop metal")
+	drag.position.x = 420
+	board._gui_input(drag)
+	board._process(0.3)
+	check(board.pour.velocity < 0, "drag across center did not reverse")
+	mouse.pressed = false
+	board._gui_input(mouse)
+	check(board.direction() == 0 and not board.is_braking(), "release stuck")
+	board.free()
+
+
+func test_brakes_are_independent_in_either_release_order() -> void:
+	var board := PourBoard.new()
+	add_child(board)
+	board.size = Vector2(1200, 480)
+	board.start(_step, GameSession.library.blueprints[0], Color.WHITE)
+	var mouse := InputEventMouseButton.new()
+	mouse.button_index = MOUSE_BUTTON_LEFT
+	mouse.position = board.size / 2
+	var key := InputEventKey.new()
+	key.keycode = KEY_SPACE
+	for mouse_first in [true, false]:
+		mouse.pressed = true
+		key.pressed = true
+		board._gui_input(mouse)
+		board._unhandled_key_input(key)
+		mouse.pressed = false
+		key.pressed = false
+		if mouse_first:
+			board._gui_input(mouse)
+		else:
+			board._unhandled_key_input(key)
+		check(board.is_braking(), "one release cancelled both brakes")
+		board._gui_input(mouse)
+		board._unhandled_key_input(key)
+		check(not board.is_braking(), "brake stuck")
+	mouse.pressed = true
+	board._gui_input(mouse)
+	board.notification(NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	check(not board.is_braking(), "focus loss left brake held")
+
+
+func test_capture_marks_on_curved_grooves() -> void:
+	for blueprint in GameSession.library.blueprints:
+		var board := PourBoard.new()
+		add_child(board)
+		board.start(_step, blueprint, Color.WHITE, 1.0)
+		var pour := board.pour
+		pour.started = true
+		for side: float in [-1.0, 1.0]:
+			var target := pour.next_star()
+			var center := pour.stars[target]
+			var boundary := center + side * MoldPour.CAPTURE_RADIUS
+			var mark := board._point(boundary)
+			var along := board._path.get_closest_offset(mark) / board._path.get_baked_length()
+			check(absf(along - boundary) < 0.0001, "%s mark off path" % blueprint.id)
+			pour.distance = along + side * 0.0002
+			pour.advance(MoldPour.STEP, 0)
+			check_equal(pour.next_star(), target, "filled beyond mark")
+			pour.distance = along - side * 0.0002
+			pour.advance(MoldPour.STEP, 0)
+			check_equal(pour.scores[target], 1.0, "ignored inside mark")
+		board.free()

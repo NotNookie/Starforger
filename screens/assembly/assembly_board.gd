@@ -156,7 +156,7 @@ func _cancel_drag() -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT or (
+	if what in [NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_PAUSED] or (
 		what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree()
 	):
 		_is_panning = false
@@ -370,19 +370,38 @@ func _draw_constellation() -> void:
 
 
 func _draw_drag_target() -> void:
-	var target := Vector2.INF
-	match _drag_kind:
-		PieceKind.HEAD:
-			target = _head_target(_drag_index)
-		PieceKind.HANDLE:
-			target = _nearest_handle_snap(
-				_assembly.handle_positions[_drag_index], _assembly.handle_end(_drag_index), _drag_index
-			).target
-		PieceKind.FITTING:
-			var snap := _nearest_surface_point(_assembly.fitting_positions[_drag_index])
-			if snap.found:
-				target = snap.position
-	_draw_target(target)
+	_draw_target(_group_snap().target)
+
+
+func _moving(kind: int, index: int) -> bool:
+	return {"kind": kind, "index": index} in _drag_group
+
+
+func _group_snap() -> Dictionary:
+	var best := {"target": Vector2.INF, "offset": Vector2.ZERO}
+	for member in _drag_group:
+		var index: int = member.index
+		var target := Vector2.INF
+		var offset := Vector2.ZERO
+		match member.kind:
+			WeaponAssembly.ComponentKind.HEAD:
+				target = _head_target(index)
+				offset = target - _assembly.heads[index].socket()
+			WeaponAssembly.ComponentKind.HANDLE:
+				var start := _assembly.handle_positions[index]
+				var snap := _nearest_handle_snap(start, _assembly.handle_end(index), index)
+				target = snap.target
+				offset = snap.start - start
+			WeaponAssembly.ComponentKind.FITTING:
+				if _drag_group.size() == 1:
+					var at := _assembly.fitting_positions[index]
+					var snap := _nearest_surface_point(at)
+					if snap.found:
+						target = snap.position
+						offset = target - at
+		if target != Vector2.INF and (best.target == Vector2.INF or offset.length() < best.offset.length()):
+			best = {"target": target, "offset": offset}
+	return best
 
 
 func _draw_target(target: Vector2) -> void:
@@ -466,16 +485,9 @@ func _finish_drag() -> void:
 	if _drag_kind == PieceKind.NONE:
 		return
 	if _drag_moved:
-		var before_snap := _piece_position(_drag_kind, _drag_index)
-		if _drag_kind == PieceKind.HEAD:
-			_snap_head(_drag_index)
-		elif _drag_kind == PieceKind.HANDLE:
-			_snap_handle(_drag_index)
-		elif _drag_kind == PieceKind.FITTING:
-			_snap_fitting(_drag_index)
-		var snap_offset := _piece_position(_drag_kind, _drag_index) - before_snap
-		if snap_offset.length_squared() > 0.001:
-			_move_other_group_parts(snap_offset)
+		var offset: Vector2 = _group_snap().offset
+		for member in _drag_group:
+			_set_component_position(member, _component_position(member) + offset)
 		if _drag_group_moved():
 			assembly_changed.emit()
 	_drag_kind = PieceKind.NONE
@@ -494,13 +506,6 @@ func _move_dragged_piece(to: Vector2) -> void:
 			_drag_initial_positions[component_index] + offset
 		)
 	_drag_moved = true
-
-
-func _move_other_group_parts(offset: Vector2) -> void:
-	for component in _drag_group:
-		if int(component.kind) == _component_kind(_drag_kind) and int(component.index) == _drag_index:
-			continue
-		_set_component_position(component, _component_position(component) + offset)
 
 
 func _drag_group_moved() -> bool:
@@ -621,9 +626,11 @@ func _nearest_handle_snap(start: Vector2, finish: Vector2, except_index: int) ->
 	var target := Vector2.INF
 	var anchors: Array[Vector2] = []
 	for head in _assembly.heads:
+		if _moving(WeaponAssembly.ComponentKind.HEAD, _assembly.heads.find(head)):
+			continue
 		anchors.append(head.socket())
 	for index in _assembly.handles.size():
-		if index == except_index:
+		if index == except_index or _moving(WeaponAssembly.ComponentKind.HANDLE, index):
 			continue
 		anchors.append(_assembly.handle_positions[index])
 		anchors.append(_assembly.handle_end(index))
@@ -641,6 +648,8 @@ func _nearest_handle_snap(start: Vector2, finish: Vector2, except_index: int) ->
 	# A head can also sit midway along the shaft.
 	if target == Vector2.INF:
 		for head in _assembly.heads:
+			if _moving(WeaponAssembly.ComponentKind.HEAD, _assembly.heads.find(head)):
+				continue
 			var offset := head.socket() - _closest_point_on_segment(head.socket(), start, finish)
 			if offset.length() <= best_distance:
 				best_distance = offset.length()
@@ -692,9 +701,11 @@ func _head_target(index: int) -> Vector2:
 	var joints: Array[Vector2] = []
 	var sides: Array[Vector2] = []
 	for other in _assembly.heads:
-		if other != head:
+		if other != head and not _moving(WeaponAssembly.ComponentKind.HEAD, _assembly.heads.find(other)):
 			joints.append(other.socket())
 	for handle in _assembly.handles.size():
+		if _moving(WeaponAssembly.ComponentKind.HANDLE, handle):
+			continue
 		var start := _assembly.handle_positions[handle]
 		var finish := _assembly.handle_end(handle)
 		joints.append_array([start, finish])

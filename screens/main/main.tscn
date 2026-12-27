@@ -1,9 +1,10 @@
-[gd_scene load_steps=6 format=3 uid="uid://cegg1f8kvcvig"]
+[gd_scene load_steps=7 format=3 uid="uid://cegg1f8kvcvig"]
 
 [ext_resource type="Script" uid="uid://bh4g37w7ninck" path="res://screens/main/main.gd" id="1"]
 [ext_resource type="PackedScene" path="res://components/order_bar/order_bar.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://components/forge_room/forge_room.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://components/sidebar/sidebar.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://screens/handbook/handbook.tscn" id="book"]
 [ext_resource type="PackedScene" path="res://components/room_tabs/room_tabs.tscn" id="tabs"]
 
 [node name="Main" type="Control"]
@@ -70,5 +71,13 @@ layout_mode = 0
 offset_left = 40.0
 offset_top = 24.0
 
+[node name="ShopBook" type="Button" parent="Row/Room/RoomTabs"]
+layout_mode = 2
+focus_mode = 0
+text = "Handbook [H]"
+
 [node name="Sidebar" parent="Row" instance=ExtResource("4")]
 layout_mode = 2
+
+[node name="Handbook" parent="." instance=ExtResource("book")]
+layout_mode = 1

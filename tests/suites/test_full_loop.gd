@@ -15,6 +15,129 @@ func _ready() -> void:
 	add_child(_main)
 
 
+func test_aquarius_orders_and_reward() -> void:
+	var customer: CustomerData = GameSession.library.customers.back()
+	check_equal(customer.id, &"aquarius", "new customer")
+	var reward := customer.constellation_reward
+	check_equal(reward.id, &"mechanical_crossbow", "reward")
+	check_equal(customer.orders.size(), 6, "experiments")
+	check(GameSession._can_ask_for(customer.orders[0]), "starter axe")
+	check(GameSession._can_ask_for(customer.orders[1]), "starter dagger")
+	check(not GameSession._can_ask_for(customer.orders[3]), "early volcano")
+	_finish_order_quickly(customer, 0.0)
+	check_equal(SaveManager.progress.line_count(customer), 0, "unhappy experiment")
+	check_equal(SaveManager.progress.journal.powers.size(), 1, "lost known power")
+	for count in 4:
+		_finish_order_quickly(customer, 1.0)
+		if count == 0:
+			check(GameSession._can_ask_for(customer.orders[3]), "uncommon locked")
+			check(not GameSession._can_ask_for(customer.orders[2]), "unowned hammer")
+			check(not GameSession._can_ask_for(customer.orders[4]), "early moon order")
+	SaveManager.load_progress()
+	check(GameSession._can_ask_for(customer.orders[4]), "rare locked")
+	check(not GameSession._can_ask_for(customer.orders[5]), "crossbow asked early")
+	check(not SaveManager.progress.owns_blueprint(reward), "early reward")
+	_finish_order_quickly(customer, 1.0)
+	SaveManager.load_progress()
+	check(GameSession._can_ask_for(customer.orders[5]), "missing reward request")
+	check(not SaveManager.progress.earn_line(customer), "sixth line")
+	check_equal(SaveManager.progress.bought_blueprints.count(reward.id), 1, "duplicate reward")
+	GameSession.go_to_title()
+	await _settle()
+
+
+func test_handbook_pauses_without_spending_or_revealing_powers() -> void:
+	var customer: CustomerData = GameSession.library.customers.back()
+	GameSession.start_visit(customer, customer.orders[0])
+	GameSession.enter_forge()
+	GameSession.choose_blueprint(customer.orders[0].accepted_blueprints[0])
+	GameSession.choose_material(_material_for(customer.orders[0]))
+	await _settle()
+	var book := _main.get_node("Handbook")
+	var heat: HeatBoard = _find("HeatBoard")
+	heat._tap()
+	var money := SaveManager.progress.money
+	_set_key(KEY_H, true)
+	_set_key(KEY_H, false)
+	check(get_tree().paused and heat.paused, "heat not paused")
+	for topic in book.TOPICS:
+		book._show_topic(topic)
+	_set_key(KEY_ESCAPE, true)
+	_set_key(KEY_ESCAPE, false)
+	check(not get_tree().paused and heat.paused, "heat resumed without a tap")
+	check_equal(SaveManager.progress.money, money, "book charged coins")
+	SaveManager.load_progress()
+	check_equal(SaveManager.progress.journal.materials, ["iron"], "choice not saved")
+	check(SaveManager.progress.journal.powers.is_empty(), "book revealed power")
+	GameSession.go_to_title()
+	await _settle()
+
+
+func test_handbook_interrupts_held_actions() -> void:
+	var customer: CustomerData = GameSession.library.customers.back()
+	var order := customer.orders[0]
+	GameSession.start_visit(customer, order)
+	GameSession.enter_forge()
+	GameSession.choose_blueprint(order.accepted_blueprints[0])
+	GameSession.choose_material(_material_for(order))
+	await _settle()
+	var book := _main.get_node("Handbook")
+	var board: PourBoard = _find("PourBoard")
+	var screen := board.owner
+	screen._finish_step(1.0)
+	book.toggle()
+	for frame in 120:
+		await get_tree().process_frame
+	check(not board.visible, "recap advanced under book")
+	book.toggle()
+	for frame in 120:
+		await get_tree().process_frame
+	check(board.visible, "recap failed to resume")
+	_set_key(KEY_D, true)
+	book.toggle()
+	book.toggle()
+	check(board.paused and board.direction() == 0, "pour still steering")
+	_set_key(KEY_D, false)
+	screen._finish_step(1.0)
+	for frame in 120:
+		await get_tree().process_frame
+	var sparks: SparkBoard = _find("SparkBoard")
+	_mouse_button(sparks, sparks.trail.spark, true)
+	book.toggle()
+	book.toggle()
+	check(not sparks.is_processing() and not sparks._is_holding, "hammer still active")
+	_mouse_button(sparks, sparks.trail.spark, false)
+	_mouse_button(sparks, sparks.trail.spark, true)
+	check(sparks.is_processing(), "hammer could not resume")
+	_mouse_button(sparks, sparks.trail.spark, false)
+	GameSession.finish_forging(1.0)
+	await _settle()
+	await _click(_button_starting_with(_find("Choices"), order.wanted_power.display_name))
+	var puzzle: ArrangeBoard = _find("ArrangeBoard")
+	await _wait_until_ready(puzzle)
+	_mouse_button(puzzle, puzzle.to_pixels(puzzle.stars[0]), true)
+	check(puzzle._held_star != ArrangeBoard.NO_STAR, "star not grabbed")
+	book.toggle()
+	book.toggle()
+	check_equal(puzzle._held_star, ArrangeBoard.NO_STAR, "still holding star")
+	_mouse_button(puzzle, puzzle.to_pixels(puzzle.stars[0]), false)
+	GameSession.finish_power(order.wanted_power)
+	await _settle()
+	var bench: AssemblyBoard = _find("AssemblyBoard")
+	await _place_part(GameSession.library.handles[0], bench.new_handle_snap_position())
+	var binding := bench.owner
+	binding._begin_binding()
+	binding._process(0.4)
+	var held: float = binding._binding_progress
+	book.toggle()
+	book.toggle()
+	await _settle()
+	check(held > 0 and not binding._binding_held, "binding not paused")
+	check_equal(binding._binding_progress, held, "binding progress changed")
+	GameSession.go_to_title()
+	await _settle()
+
+
 func test_forge_recaps_hold_the_finished_board_before_advancing() -> void:
 	SaveManager.progress.money = 200
 	var customer := GameSession.library.customers[0]
@@ -81,6 +204,10 @@ func test_sky_map_opens_from_the_shop() -> void:
 	await _settle()
 	await _click(_find("SkyMapButton"))
 	check_equal(GameSession.stage, GameSession.Stage.SKY_MAP, "stage")
+	var row := _find("ConstellationRow")
+	check_equal(row.get_child_count(), 5, "sky map columns")
+	for column: Control in row.get_children():
+		check(column.get_rect().end.x <= row.size.x + 1, "sky column overflow")
 	await _click(_find("BackButton"))
 	check_equal(GameSession.stage, GameSession.Stage.SHOP, "stage after going back")
 	check_equal(GameSession.customer, customer, "the customer left")
@@ -287,6 +414,7 @@ func test_buying_a_fitting_keeps_the_weapon() -> void:
 		"the new fitting is not in the parts list"
 	)
 	check_equal(GameSession.assembly.handles.size(), 1, "handles after buying")
+	check(SaveManager.progress.journal.fittings.is_empty(), "purchase revealed fitting")
 
 	bench = _find("AssemblyBoard")
 	await _place_part(fitting, bench.fitting_snap_position(0))
@@ -295,6 +423,10 @@ func test_buying_a_fitting_keeps_the_weapon() -> void:
 	await _click(_find("StartButton"))
 	check_equal(_find("AssemblyBoard"), bench, "bench after coming back")
 	check(GameSession.can_finish_assembly(), "the weapon fell apart in the shop")
+	GameSession.assembly.remove_fitting(0)
+	SaveManager.load_progress()
+	check_equal(SaveManager.progress.journal.fittings, [String(fitting.id)], "forgot removed fitting")
+	check(SaveManager.progress.has_item(fitting.id, fitting.price), "discovery consumed stock")
 	GameSession.go_to_title()
 
 

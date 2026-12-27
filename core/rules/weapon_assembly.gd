@@ -179,21 +179,12 @@ func connections() -> Dictionary:
 				waiting.append(-index - 1)
 	var anchors: Dictionary[int, Vector2] = {}
 	for index in fitting_positions.size():
-		var at := fitting_positions[index]
-		var nearest := Vector2.INF
-		for handle in joined_handles:
-			var point := Geometry2D.get_closest_point_to_segment(
-				at, handle_positions[handle], handle_end(handle)
-			)
-			if at.distance_to(point) <= FITTING_RADIUS and at.distance_to(point) < at.distance_to(nearest):
-				nearest = point
-		if nearest == Vector2.INF:
-			for head in joined_heads:
-				if heads[head].has_point(at, FITTING_RADIUS):
-					nearest = heads[head].position
-					break
-		if nearest != Vector2.INF:
-			anchors[index] = nearest
+		var owner := _fitting_owner(index)
+		if owner.is_empty():
+			continue
+		var joined := joined_handles if owner.kind == ComponentKind.HANDLE else joined_heads
+		if joined.has(owner.index):
+			anchors[index] = owner.point
 	return {"heads": joined_heads, "handles": joined_handles, "parents": parents, "fittings": anchors}
 
 
@@ -256,13 +247,28 @@ func _components_touch(first_kind: int, first: int, second_kind: int, second: in
 
 
 func _fitting_touches(fitting: int, kind: int, index: int) -> bool:
-	if kind == ComponentKind.HEAD:
-		return heads[index].has_point(fitting_positions[fitting], FITTING_RADIUS)
-	if kind == ComponentKind.HANDLE:
-		return _distance_to_segment(
-			fitting_positions[fitting], handle_positions[index], handle_end(index)
-		) <= FITTING_RADIUS
-	return false
+	var owner := _fitting_owner(fitting)
+	return not owner.is_empty() and owner.kind == kind and owner.index == index
+
+
+# A decoration follows one support and never acts as a structural joint.
+func _fitting_owner(fitting: int) -> Dictionary:
+	var at := fitting_positions[fitting]
+	var owner := {}
+	var best := INF
+	for i in handles.size():
+		var point := Geometry2D.get_closest_point_to_segment(at, handle_positions[i], handle_end(i))
+		var distance := at.distance_to(point)
+		if distance <= FITTING_RADIUS and distance < best:
+			owner = {"kind": ComponentKind.HANDLE, "index": i, "point": point}
+			best = distance
+	if owner.is_empty():
+		for i in heads.size():
+			var distance := at.distance_to(heads[i].position)
+			if heads[i].has_point(at, FITTING_RADIUS) and distance < best:
+				owner = {"kind": ComponentKind.HEAD, "index": i, "point": heads[i].position}
+				best = distance
+	return owner
 
 
 ## Each pair is a separate stroke. Parents are discovered before their children,

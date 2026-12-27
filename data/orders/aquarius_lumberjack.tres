@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="OrderData" load_steps=7 format=3]
+
+[ext_resource type="Resource" path="res://data/blueprints/axe.tres" id="b_axe"]
+[ext_resource type="Script" path="res://core/data/blueprint_data.gd" id="s1"]
+[ext_resource type="Script" path="res://core/data/order_data.gd" id="s2"]
+[ext_resource type="Script" path="res://core/data/trait_data.gd" id="s3"]
+[ext_resource type="Resource" path="res://data/traits/sturdy.tres" id="t_sturdy"]
+[ext_resource type="Resource" path="res://data/traits/steady.tres" id="t_steady"]
+
+[resource]
+script = ExtResource("s2")
+id = &"aquarius_lumberjack"
+message = "My automatic lumberjack just met a meteorite hiding in an oak. I need an axe that won't buckle on impact or wobble in the clamp. The oak is winning."
+accepted_blueprints = Array[ExtResource("s1")]([ExtResource("b_axe")])
+wanted_power = ExtResource("t_sturdy")
+wanted_traits = Array[ExtResource("s3")]([ExtResource("t_steady")])
+wanted_heads = Array[ExtResource("s1")]([])
+full_pay = 60

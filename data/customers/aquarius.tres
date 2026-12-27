@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CustomerData" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://core/data/customer_data.gd" id="1"]
+[ext_resource type="Script" path="res://core/data/order_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/blueprints/mechanical_crossbow.tres" id="4"]
+[ext_resource type="Resource" path="res://data/orders/aquarius_lumberjack.tres" id="5"]
+[ext_resource type="Resource" path="res://data/orders/aquarius_supper.tres" id="6"]
+[ext_resource type="Resource" path="res://data/orders/aquarius_tremor.tres" id="7"]
+[ext_resource type="Resource" path="res://data/orders/aquarius_volcano.tres" id="8"]
+[ext_resource type="Resource" path="res://data/orders/aquarius_tunnel.tres" id="9"]
+[ext_resource type="Resource" path="res://data/orders/aquarius_post.tres" id="10"]
+
+[resource]
+script = ExtResource("1")
+id = &"aquarius"
+display_name = "Aquarius"
+color = Color(0.18, 0.81, 0.77, 1)
+orders = Array[ExtResource("2")]([ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10")])
+constellation_stars = PackedVector2Array(0.13, 0.44, 0.30, 0.12, 0.61, 0.27, 0.47, 0.55, 0.76, 0.64, 0.88, 0.91)
+constellation_links = Array[Vector2i]([Vector2i(0, 1), Vector2i(1, 2), Vector2i(2, 3), Vector2i(3, 4), Vector2i(4, 5)])
+constellation_reward = ExtResource("4")
+reward_line = "Five successful trials! Here are my plans for a Mechanical Crossbow. The little wheel winds it. The big wheel was a coffee stain."
+happy_line = "Exactly as predicted! Quick, lend me a pencil so I can write down the prediction."
+okay_line = "A slight deviation. I can compensate with a spring and a much longer fuse."
+unhappy_line = "Oh dear. If that hum gets any higher, we should both be outside."
+wrong_weapon_line = "That won't fit the test rig. I could turn the rig sideways... no, that's where I stand."

@@ -2,9 +2,12 @@ class_name Progress
 extends RefCounted
 ## The shop's money, stock, days, blueprints and sky map. Converts to and from plain data for saving.
 
-const VERSION: int = 3
+const VERSION: int = 4
 const STARTING_MONEY: int = 60
 
+# Both survive a new shop. Only content IDs are stored, never a recipe.
+var journal := {"materials": [], "powers": [], "fittings": []}
+var lessons_completed: int = 0
 var money: int = STARTING_MONEY
 var orders_filled: int = 0
 ## Counted from 1. A day is over once enough orders are filled and the rent is due.
@@ -16,6 +19,14 @@ var bought_blueprints: Array[StringName] = []
 var stock: Dictionary[StringName, int] = {}
 ## Customer id to how many lines their constellation has.
 var lines: Dictionary[StringName, int] = {}
+
+
+func discover(category: String, id: StringName) -> bool:
+	var key := String(id)
+	if not journal.has(category) or key.strip_edges().is_empty() or key in journal[category]:
+		return false
+	journal[category].append(key)
+	return true
 
 
 func owns_blueprint(blueprint: BlueprintData) -> bool:
@@ -81,6 +92,7 @@ func is_constellation_finished(customer: CustomerData) -> bool:
 
 func fill_order() -> void:
 	orders_filled += 1
+	lessons_completed = mini(3, lessons_completed + 1)
 	orders_today += 1
 
 
@@ -121,6 +133,8 @@ func open_new_shop() -> void:
 func to_dict() -> Dictionary:
 	return {
 		"version": VERSION,
+		"journal": journal.duplicate(true),
+		"lessons_completed": lessons_completed,
 		"money": money,
 		"orders_filled": orders_filled,
 		"day": day,
@@ -140,6 +154,14 @@ static func from_dict(data: Dictionary) -> Progress:
 		return progress
 	progress.money = _whole_number(data.get("money"), STARTING_MONEY)
 	progress.orders_filled = _whole_number(data.get("orders_filled"), 0)
+	progress.lessons_completed = mini(3, _whole_number(data.get("lessons_completed"), progress.orders_filled))
+	var saved: Variant = data.get("journal")
+	if saved is Dictionary:
+		for category: String in progress.journal:
+			if saved.get(category) is Array:
+				for id: Variant in saved[category]:
+					if id is String:
+						progress.discover(category, StringName(id))
 	# Saves from before the rent start on day 1.
 	progress.day = maxi(_whole_number(data.get("day"), 1), 1)
 	progress.orders_today = _whole_number(data.get("orders_today"), 0)

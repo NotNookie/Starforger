@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="OrderData" load_steps=7 format=3]
+
+[ext_resource type="Resource" path="res://data/blueprints/axe.tres" id="b_axe"]
+[ext_resource type="Script" path="res://core/data/blueprint_data.gd" id="s1"]
+[ext_resource type="Script" path="res://core/data/order_data.gd" id="s2"]
+[ext_resource type="Script" path="res://core/data/trait_data.gd" id="s3"]
+[ext_resource type="Resource" path="res://data/traits/burning.tres" id="t_burning"]
+[ext_resource type="Resource" path="res://data/traits/steady.tres" id="t_steady"]
+
+[resource]
+script = ExtResource("s2")
+id = &"aquarius_volcano"
+message = "My pocket volcano has gone cold. I need an axe that sets the kindling alight and holds a straight course. It's a very small pocket."
+accepted_blueprints = Array[ExtResource("s1")]([ExtResource("b_axe")])
+wanted_power = ExtResource("t_burning")
+wanted_traits = Array[ExtResource("s3")]([ExtResource("t_steady")])
+wanted_heads = Array[ExtResource("s1")]([])
+full_pay = 90

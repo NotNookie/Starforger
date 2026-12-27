@@ -76,3 +76,9 @@ Create it in `data/materials/`, set its `sky` and `price`, and add it to `materi
 ## Check your work
 
 Open `tests/test_runner.tscn` and press **F6**. The tests catch missing pictures, links to stars that do not exist, repeated ids, disconnected assembly pieces and orders nobody can fill.
+
+## Handbook and rewards
+
+Write a material or fitting description that works as an anonymous clue. The handbook uses it before discovery. Confirming a power reveals its own description. Keep power IDs unique across skies. Set is_reward on a reward blueprint and reference it from the customer. One link equals one happy delivery.
+
+For a complete example, follow data/customers/aquarius.tres through the six orders, data/blueprints/mechanical_crossbow.tres, the matching frame and the white SVG mold. Keep the entire groove inside the silhouette and leave room around the inlet for both capture marks.

@@ -39,7 +39,10 @@ func _add_blueprint(blueprint: BlueprintData) -> void:
 		# Rewards are a surprise until the player has learned them.
 		button.visible = is_owned or not blueprint.is_reward
 		button.disabled = not _is_open() or not (is_owned or _can_afford(blueprint.price))
-		button.text = _describe(blueprint, "" if is_owned else "%d coins" % blueprint.price)
+		button.text = blueprint.display_name if is_owned else "%s (%d coins)" % [blueprint.display_name, blueprint.price]
+		button.tooltip_text = blueprint.description
+		button.icon = blueprint.mold_shape if button.visible else null
+		button.add_theme_constant_override("icon_max_width", 42)
 	)
 
 

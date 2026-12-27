@@ -4,12 +4,16 @@ extends HoldBoard
 signal star_filled(score: float)
 
 const FAST := Color("ff665f")
+const MAX_TILT := 0.10
+const TILT_RATE := 0.55
+# Fractions of the distance from the board center to either edge.
+const BRAKE_ZONE := 0.12
+const FULL_TILT_ZONE := 0.94
 
 var pour: MoldPour
 var _keys: Dictionary = {}
-var _mouse: int = 0
+var _mouse: float = 0.0
 var _mouse_held: bool = false
-var _braking: bool = false
 var _path: Curve2D
 var _angle: float
 var _tilt: float = 0.0
@@ -28,6 +32,7 @@ func start(
 	var random := RandomNumberGenerator.new()
 	random.randomize()
 	pour = MoldPour.new(step, blueprint, difficulty, random)
+	_tilt = 0.0
 	_pulse = 0.0
 	pour.filled.connect(_on_fill)
 	_material = material
@@ -55,31 +60,24 @@ func _clear_input() -> void:
 	_keys.clear()
 	_mouse = 0
 	_mouse_held = false
-	_braking = false
 
 
 func direction() -> int:
 	if _mouse_held:
-		return _mouse
+		return int(signf(_mouse))
 	var right := _keys.has(KEY_D) or _keys.has(KEY_RIGHT)
 	var left := _keys.has(KEY_A) or _keys.has(KEY_LEFT)
 	return int(right) - int(left)
 
 
 func is_braking() -> bool:
-	return _braking
+	return _keys.get(KEY_SPACE, false) or (_mouse_held and _mouse == 0)
 
 
 func _set_mouse_control(x: float) -> void:
-	if x < size.x / 3.0:
-		_mouse = -1
-		_braking = false
-	elif x > size.x * 2.0 / 3.0:
-		_mouse = 1
-		_braking = false
-	else:
-		_mouse = 0
-		_braking = true
+	var offset := 2.0 * x / maxf(size.x, 1.0) - 1.0
+	var strength := inverse_lerp(BRAKE_ZONE, FULL_TILT_ZONE, absf(offset))
+	_mouse = signf(offset) * clampf(strength, 0.0, 1.0)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -87,7 +85,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	var key: Key = event.keycode if event.keycode != KEY_NONE else event.physical_keycode
 	if key == KEY_SPACE:
-		_braking = event.pressed
+		_keys[KEY_SPACE] = event.pressed
 		if event.pressed:
 			paused = false
 		return
@@ -110,7 +108,6 @@ func _gui_input(event: InputEvent) -> void:
 			_set_mouse_control(event.position.x)
 		else:
 			_mouse = 0
-			_braking = false
 	elif event is InputEventMouseMotion and _mouse_held:
 		_set_mouse_control(event.position.x)
 
@@ -120,11 +117,13 @@ func _process(delta: float) -> void:
 		return
 	_pulse += delta
 	_splash = maxf(0.0, _splash - delta)
-	_tilt = move_toward(_tilt, 0.15 * direction(), delta * 1.8)
+	var steering := _mouse if _mouse_held else float(direction())
+	var target_tilt := 0.0 if is_braking() else MAX_TILT * steering
+	_tilt = move_toward(_tilt, target_tilt, delta * TILT_RATE)
 	if finishing:
 		remaining = maxf(0.0, remaining - delta)
 	else:
-		pour.advance(delta, direction(), _braking)
+		pour.advance(delta, steering, is_braking())
 		_left = minf(_left, pour.distance)
 		_right = maxf(_right, pour.distance)
 		if pour.is_finished():
@@ -164,9 +163,16 @@ func _draw() -> void:
 				draw_line(at + Vector2(-8, 8), at + Vector2(8, -8), FAST, 4, true)
 		elif i == next and not finishing:
 			_glow(at, 40.0 + 10.0 * sin(_pulse * 5.0), GOLD)
-			var capture_radius := maxf(22.0, MoldPour.CAPTURE_RADIUS * _path.get_baked_length())
-			draw_arc(at, capture_radius, 0, TAU, 48, Color(GOLD, 0.75), 3.0, true)
 			_star(at, 21, Color.WHITE)
+			var span := PackedVector2Array()
+			for sample in range(-8, 9):
+				var distance := pour.stars[i] + MoldPour.CAPTURE_RADIUS * sample / 8.0
+				span.append(_point(clampf(distance, 0.0, 1.0)))
+			draw_polyline(span, INK, 9, true)
+			draw_polyline(span, GOLD, 5, true)
+			for end in [0, 16]:
+				var tick := (span[end] - span[8]).normalized().orthogonal() * 10
+				draw_line(span[end] - tick, span[end] + tick, GOLD, 3, true)
 		else:
 			_star(at, 13, STEEL)
 	if _splash > 0.0:
@@ -192,9 +198,12 @@ func _draw() -> void:
 	_label(center + Vector2(-400, 145), "%d / %d filled" % [
 		pour.scores.size() - pour.scores.count(0.0), pour.scores.size()
 	])
-	_label(center + Vector2(0, 152), "HOLD SPACE  /  CENTER TO BRAKE", FAST, 18)
+	var prompt := "DRAG TO TILT  /  CENTER TO BRAKE"
+	if _mouse_held:
+		prompt = "BRAKING" if is_braking() else "TILT  %d%%" % roundi(absf(_mouse) * 100)
+	_label(center + Vector2(0, 152), prompt, GOLD, 18)
 	for side in [-1, 1]:
-		var active: bool = side == direction() and not _braking
+		var active: bool = side == direction() and not is_braking()
 		var mark := GOLD if active else STEEL
 		var anchor := center + Vector2(side * 400, 0)
 		_label(anchor, "‹   A" if side < 0 else "D   ›", mark, 42)
@@ -204,7 +213,6 @@ func _draw() -> void:
 	var bar := Vector2(center.x - 220, size.y - 30)
 	draw_rect(Rect2(bar, Vector2(440, 8)), INK)
 	draw_rect(Rect2(bar, Vector2(440 * fraction, 8)), hot)
-	_label(bar + Vector2(530, 11), "%d / %d stars" % [filled, pour.scores.size()], GOLD)
 	if paused:
 		_label(bar - Vector2(140, -11), "Tilt to resume")
 
@@ -238,10 +246,10 @@ func _draw_meter(at: Vector2, tint: Color) -> void:
 		cue = "Paused"
 	elif is_zero_approx(pour.velocity):
 		cue = "Tilt to move"
-	elif _braking:
+	elif is_braking():
 		cue = "Braking"
 	elif pour.speed_grade() < 0.5:
-		cue = "Hold Space to brake"
+		cue = "Drag to center" if _mouse_held else "Hold Space to brake"
 	elif pour.speed_grade() < 1.0:
 		cue = "Release to slow"
 	_label(at - Vector2(0, 18), cue, tint)

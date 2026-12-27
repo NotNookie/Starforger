@@ -54,12 +54,20 @@ func kept_sparks() -> PackedVector2Array:
 	return get_global_transform() * spots.slice(maxi(spots.size() - KEPT_SPARKS, 0))
 
 
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_PAUSED, NOTIFICATION_WM_WINDOW_FOCUS_OUT] and trail != null:
+		_is_holding = false
+		set_process(false)
+		queue_redraw()
+
+
 func _gui_input(event: InputEvent) -> void:
 	if trail == null or not event is InputEventMouse:
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		_is_holding = event.pressed
-		if _is_holding:
+		if _is_holding and not trail.is_finished():
+			set_process(true)
 			_update_trail(trail.sweep.bind(event.position, event.position))
 	elif event is InputEventMouseMotion and _is_holding:
 		_update_trail(trail.sweep.bind(_pointer, event.position))
@@ -116,6 +124,8 @@ func _draw() -> void:
 		draw_circle(trail.fake_spark, 18.0, Color(FAKE_COLOR, _spark_alpha()))
 	_draw_ring(trail.spark, SPARK_COLOR)
 	_draw_star(trail.spark, Color(SPARK_COLOR, _spark_alpha()))
+	if not is_processing():
+		draw_string(get_theme_default_font(), Vector2(20, 32), "Click to resume", 0, -1, 22)
 	if trail.has_started:
 		draw_circle(trail.anchor, 12.0, LINE_COLOR)
 		if _is_holding:

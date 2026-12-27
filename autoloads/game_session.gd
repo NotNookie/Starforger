@@ -45,6 +45,20 @@ var has_earned_line: bool = false
 var _crafting_stage: Stage = Stage.FORGE
 
 
+func _ready() -> void:
+	EventBus.part_placed.connect(_record_part)
+
+
+func _record_part(part: PartData) -> void:
+	if stage == Stage.ASSEMBLY and part.kind == PartData.Kind.FITTING:
+		_record("fittings", part.id)
+
+
+func _record(category: String, id: StringName) -> void:
+	if SaveManager.progress.discover(category, id):
+		SaveManager.save_progress()
+
+
 func go_to_title() -> void:
 	_change_stage(Stage.TITLE)
 
@@ -139,6 +153,7 @@ func choose_material(chosen: MaterialData) -> void:
 	):
 		return
 	material = chosen
+	_record("materials", chosen.id)
 	pick_made.emit()
 
 
@@ -200,6 +215,8 @@ func use_hint() -> bool:
 
 func finish_power(drawn_power: TraitData) -> void:
 	power = drawn_power
+	if drawn_power != null:
+		_record("powers", drawn_power.id)
 	assembly = WeaponAssembly.new(blueprint, forge_quality)
 	_change_stage(Stage.ASSEMBLY)
 

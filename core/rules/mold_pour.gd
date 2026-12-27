@@ -54,7 +54,8 @@ func next_star() -> int:
 	return route[_filled_count] if _filled_count < route.size() else -1
 
 
-func advance(delta: float, direction: int, braking: bool = false) -> void:
+## Signed tilt from -1 to 1. Mouse input can hold a partial tilt.
+func advance(delta: float, direction: float, braking: bool = false) -> void:
 	if is_finished() or (not started and direction == 0):
 		return
 	started = true
@@ -75,12 +76,16 @@ func speed_grade() -> float:
 	return 0.75 if speed <= GOOD_LIMIT else 0.4
 
 
-func _move(dt: float, direction: int, braking: bool = false) -> void:
+func _move(dt: float, direction: float, braking: bool = false) -> void:
 	if braking:
 		velocity = move_toward(velocity, 0.0, step.braking * dt)
+	elif direction * velocity < 0.0:
+		# Countersteering should stop the pool at least as quickly as letting go.
+		velocity = move_toward(velocity, 0.0, maxf(step.friction, step.acceleration) * dt)
 	else:
-		var rate := step.friction if direction == 0 else step.acceleration
-		velocity = move_toward(velocity, direction * step.top_speed, rate * dt)
+		var target := direction * step.top_speed
+		var rate := step.friction if absf(target) <= absf(velocity) else step.acceleration
+		velocity = move_toward(velocity, target, rate * dt)
 	var previous := distance
 	distance = clampf(distance + velocity * dt, 0.0, 1.0)
 	var next := next_star()

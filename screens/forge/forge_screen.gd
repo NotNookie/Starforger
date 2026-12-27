@@ -2,6 +2,8 @@ extends Control
 ## Waits for a weapon and a material from the sidebar, then the player heats, pours and hammers it.
 ## The material decides which powers can be made next. Each step adds to the quality.
 
+signal step_started(index: int)
+
 const RECAP_SECONDS: float = 1.8
 
 ## One score for each finished step.
@@ -43,6 +45,7 @@ func _begin_step() -> void:
 	var step := _current_step()
 	_title.text = step.display_name
 	_instruction_label.text = step.instruction
+	step_started.emit(_step_scores.size())
 	_heat_board.visible = step.kind == ForgeStepData.Kind.HEAT
 	_pour_board.visible = step.kind == ForgeStepData.Kind.POUR
 	_spark_board.visible = step.kind == ForgeStepData.Kind.SPARKS
@@ -51,7 +54,7 @@ func _begin_step() -> void:
 			_result_label.text = "Click or press Space to start."
 			_heat_board.start(step, GameSession.material.color, GameSession.difficulty())
 		ForgeStepData.Kind.POUR:
-			_result_label.text = "The first tilt starts cooling."
+			_result_label.text = "No time limit. Fill every star between the gold marks."
 			_pour_board.start(
 				step, GameSession.forging_blueprint(), GameSession.material.color, GameSession.difficulty()
 			)

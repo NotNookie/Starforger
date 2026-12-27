@@ -32,7 +32,7 @@ func _clear_input() -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT or (
+	if what in [NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_PAUSED] or (
 		what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree()
 	):
 		_clear_input()
