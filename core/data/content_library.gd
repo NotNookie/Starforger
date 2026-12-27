@@ -11,3 +11,11 @@ extends Resource
 @export var handles: Array[PartData] = []
 @export var fittings: Array[PartData] = []
 @export var forge_steps: Array[ForgeStepData] = []
+
+
+## The material whose stars can become this power. Null if there is none.
+func material_with(power: TraitData) -> MaterialData:
+	for material in materials:
+		if power in material.sky.powers():
+			return material
+	return null

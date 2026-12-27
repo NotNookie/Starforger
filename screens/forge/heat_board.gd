@@ -7,8 +7,10 @@ var heat: HeatBalance
 var _material: Color
 
 
-func start(step: ForgeStepData, material: Color) -> void:
-	heat = HeatBalance.new(step)
+func start(step: ForgeStepData, material: Color, difficulty: float = 0.0) -> void:
+	var random := RandomNumberGenerator.new()
+	random.randomize()
+	heat = HeatBalance.new(step, difficulty, random)
 	_material = material
 	_begin()
 
@@ -67,13 +69,13 @@ func _draw() -> void:
 		return
 	var center := size * 0.5
 	var radius := 192.0 * (remaining / FINISH_PAUSE if finishing else 1.0)
-	var progress := heat.elapsed / heat.step.heat_seconds
+	var progress := heat.elapsed / heat.total_seconds()
 	var hot := _material.lerp(FIRE, progress).lerp(GOLD, progress * progress)
 	_glow(center, 130.0 + progress * 90.0, hot)
 	for r: float in [202.0, 214.0, 220.0]:
 		draw_arc(center, r, 0, TAU, 128, Color(STEEL, 0.35), 2, true)
 	draw_arc(center, 214, -PI / 2, TAU * progress - PI / 2, 128, GOLD, 4, true)
-	for i in heat.step.pairs:
+	for i in heat.beats.size():
 		_draw_pair(i, center, radius)
 	draw_circle(center, 43, INK)
 	draw_arc(center, 43, 0, TAU, 64, GOLD, 2, true)
@@ -83,16 +85,16 @@ func _draw() -> void:
 		ore.append(center + Vector2.RIGHT.rotated(i * TAU / 10) * length)
 	draw_colored_polygon(ore, hot)
 	draw_circle(center - Vector2(6, 7), 14, Color(Color.WHITE, 0.22))
-	var active := mini(floori(heat.elapsed / heat.interval), heat.step.pairs - 1)
+	var active := heat.current_beat()
 	if heat.started and active >= heat.scores.size():
-		var t := (heat.meeting(active) - heat.elapsed) / (heat.interval - heat.window)
+		var t := (heat.meeting(active) - heat.elapsed) / (heat.beats[active] - heat.window(active))
 		var offset := _axis(active) * radius * t
 		for pulse: Vector2 in [center + offset, center - offset]:
 			_glow(pulse, 38, FIRE)
 			draw_circle(pulse, 12, GOLD)
 			draw_circle(pulse, 6, Color.WHITE)
 	_label(Vector2(190, 216), "BELLOWS", STEEL)
-	_label(Vector2(190, 267), "%d / %d" % [heat.scores.size(), heat.step.pairs], GOLD, 36)
+	_label(Vector2(190, 267), "%d / %d" % [heat.scores.size(), heat.beats.size()], GOLD, 36)
 	var cue := "SPACE  /  CLICK"
 	if paused:
 		cue = "Tap to resume"
@@ -105,8 +107,8 @@ func _draw() -> void:
 
 func _axis(i: int) -> Vector2:
 	# Alternate axes so the first two lines form a cross.
-	var axis := floori(i * 0.5) + (i % 2) * ceili(heat.step.pairs / 2.0)
-	return Vector2.RIGHT.rotated(axis * PI / heat.step.pairs)
+	var axis := floori(i * 0.5) + (i % 2) * ceili(heat.beats.size() / 2.0)
+	return Vector2.RIGHT.rotated(axis * PI / heat.beats.size())
 
 
 func _draw_pair(i: int, center: Vector2, radius: float) -> void:
@@ -123,7 +125,7 @@ func _draw_pair(i: int, center: Vector2, radius: float) -> void:
 			draw_dashed_line(a, b, color, 3, 10)
 		else:
 			draw_line(a, b, color, 5, true)
-	elif heat.elapsed >= i * heat.interval:
+	elif heat.elapsed >= heat.beat_start(i):
 		color = GOLD
 		draw_line(a, b, Color(GOLD, 0.35), 2, true)
 	_star(a, 15, color)

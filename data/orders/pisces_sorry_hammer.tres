@@ -14,4 +14,4 @@ message = "We cried on our last hammer until it cracked. We'd like one that forg
 accepted_blueprints = Array[ExtResource("s1")]([ExtResource("b_hammer")])
 wanted_power = ExtResource("t_reborn")
 wanted_traits = Array[ExtResource("s3")]([ExtResource("t_stun")])
-full_pay = 75
+full_pay = 85

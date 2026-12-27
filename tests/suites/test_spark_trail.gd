@@ -4,6 +4,7 @@ const AREA: Vector2 = Vector2(1200, 560)
 
 var _step: ForgeStepData = ForgeStepData.new()
 var _random: RandomNumberGenerator = RandomNumberGenerator.new()
+var _difficulty: float = 0.0
 
 
 func _init() -> void:
@@ -15,7 +16,7 @@ func _init() -> void:
 
 
 func _new_trail() -> SparkTrail:
-	return SparkTrail.new(AREA, _step, _random)
+	return SparkTrail.new(AREA, _step, _difficulty, _random)
 
 
 func _touch(trail: SparkTrail) -> void:
@@ -125,3 +126,20 @@ func test_touched_spots_keep_every_spark_once() -> void:
 		_touch(trail)
 	check_equal(trail.touched_spots(), expected, "touched spots")
 	check_equal(trail.share_done(), 1.0, "share done")
+
+
+func test_a_harder_material_gives_less_time_and_more_forks() -> void:
+	var forks: Array[int] = []
+	var step := ForgeStepData.new()
+	step.hits = 20
+	for difficulty: float in [0.0, 1.0]:
+		var trail := SparkTrail.new(AREA, step, difficulty, _random)
+		_touch(trail)
+		trail.advance(step.hardest_spark_seconds + 0.01)
+		check_equal(trail.missed_count, int(difficulty), "misses at %.1f" % difficulty)
+		var fork_count := 0
+		while not trail.is_finished():
+			fork_count += int(trail.fake_spark != SparkTrail.NO_SPARK)
+			_touch(trail)
+		forks.append(fork_count)
+	check(forks[1] > forks[0], "forks did not increase: %s" % [forks])

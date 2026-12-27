@@ -24,6 +24,9 @@ func _ready() -> void:
 	_spark_board.fake_spark_touched.connect(EventBus.fake_spark_touched.emit)
 	_spark_board.finished.connect(_finish_step)
 	GameSession.pick_made.connect(_on_pick_made)
+	if GameSession.extra_head != null:
+		# The weapon and the material are picked already.
+		_on_pick_made()
 
 
 func _on_pick_made() -> void:
@@ -44,13 +47,18 @@ func _begin_step() -> void:
 	match step.kind:
 		ForgeStepData.Kind.HEAT:
 			_result_label.text = "Click or press Space to start."
-			_heat_board.start(step, GameSession.material.color)
+			_heat_board.start(step, GameSession.material.color, GameSession.difficulty())
 		ForgeStepData.Kind.POUR:
 			_result_label.text = "The first tilt starts cooling."
-			_pour_board.start(step, GameSession.blueprint, GameSession.material.color)
+			_pour_board.start(
+				step, GameSession.forging_blueprint(), GameSession.material.color, GameSession.difficulty()
+			)
 		ForgeStepData.Kind.SPARKS:
 			_result_label.text = "Take your time. It starts when you touch the first spark."
-			_spark_board.start(step, GameSession.blueprint.mold_shape, GameSession.material.color)
+			_spark_board.start(
+				step, GameSession.forging_blueprint().mold_shape, GameSession.material.color,
+				GameSession.difficulty()
+			)
 
 
 func _finish_step(score: float) -> void:

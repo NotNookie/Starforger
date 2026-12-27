@@ -19,7 +19,7 @@ The jam's theme is **constellation**, and every game must include **connecting t
 | 5. Assembly | Buys fittings in the sidebar, then arranges the parts on a freeform bench, connects them, and holds to bind them | Shape and fittings customize the weapon. Fittings add extra traits |
 | 6. Handover | Watches the reaction and gets paid | Money. A happy customer's constellation also gets a new line, and the last line comes with a new blueprint |
 
-One customer comes at a time, and there is no time limit.
+One customer comes at a time. There is no clock: a day is 5 filled orders, and then the **rent** is due (see Rules).
 
 ## The shop and the sidebar
 
@@ -34,9 +34,9 @@ One customer comes at a time, and there is no time limit.
 - Each material offers 2 powers. The player sees both shapes and picks the one the customer needs. Picking the wrong one gives the wrong power.
 - The stars of that constellation are already joined by lines, but some are in the wrong place. Dragging a star stretches its lines along with it.
 - A small picture beside the board shows the shape to copy. Both have the same faint grid.
-- **A line glows gold when it is right:** it points the right way and is roughly the right length. When every line glows and the star is let go, the shape settles into place and the picture appears in colour. Stars never lock.
+- **A line glows gold when it is right:** the game lays the whole shape over the stars where it fits best, and both ends of the line are close to their spots. Lines that cross where they should not never glow. When every line glows and the star is let go, the shape settles into place and the picture appears in colour. Stars never lock.
 - It is meant to be forgiving. The shape may be built anywhere on the board, bigger, smaller or a bit wobbly.
-- It gets harder: the first order has 4 stars out of place, and each order after it adds one more. **After 6 orders, the shape to copy disappears after 6 seconds.** The "Look again" button shows it for another 6 seconds, as often as the player likes.
+- It gets harder: a common material has about 4 stars out of place, and a rare one up to 12 (see Rarity). The shape to copy always stays visible.
 - **Shuffle** scrambles the stars again, with the same number out of place. It is free.
 - **Hint** moves one wrong star to its right spot and turns it gold. The first hint of each order is free, and every one after that costs 5 coins. Hints follow the shape the player is already building, even away from the middle.
 
@@ -46,8 +46,9 @@ The older version, drawing the shape in fog, is in the [vault](../vault/README.m
 
 The forge connects stars through heat and flowing metal. Each stage continues after mistakes.
 
-- **Celestial Bellows.** Click or press Space to start. Tap once when each pair of lights meets at the ore. Four pairs cross in six seconds. A missed pair leaves a gap. The ore melts after the last pair.
-- **Gravity Casting.** Hold A/D, the arrow keys or either side of the mold to tilt toward the corresponding end. Release to coast and reverse to brake. The first tilt starts eight seconds of cooling. Each star scores on first contact. Fill every star or let the timer expire to move on.
+- **Celestial Bellows.** Click or press Space to start. Tap once when each pair of lights meets at the ore. At the easiest there are four steady beats. Harder ones are uneven, so counting along does not work, and they speed up. The hardest has eight. A missed pair leaves a gap. The ore melts after the last pair.
+- **Gravity Casting.** Hold A/D, the arrow keys or either side of the mold to tilt toward the corresponding end. Release to coast and reverse to brake. One star glows at a time, and only that one can be filled, so the metal goes back and forth. The slower it arrives, the better the score. The first tilt starts the cooling. Fill every star or let the timer expire to move on. The easiest has four stars on a short route. The hardest has six on a long one, with a little more time. Each weapon has its stars in different places.
+- **A rarer material makes both harder** (see Rarity).
 
 ## Stellar Binding
 
@@ -70,7 +71,7 @@ The steps should feel like making one thing, not like separate games:
 
 - The player holds the mouse button and drags from spark to spark, 20 in all. Each one pops up in a random spot.
 - The first spark lasts 1.4 seconds and the last 0.8.
-- **Forks:** about every 3 sparks, from the 5th on, two sparks appear at once in different directions. Faint lines run to both, like a branching constellation. One is fake.
+- **Forks:** every 4 sparks with an easy material and every 2 with the hardest, from the 5th on, two sparks appear at once in different directions. Faint lines run to both, like a branching constellation. One is fake.
 - The real one is a **gold star** and the fake is a **round blue dot**, so shape and colour both tell them apart. Forks last 0.3 seconds longer, so there is time to choose.
 - Touching the fake cancels one good link. The real one still counts if the player gets there in time.
 - A missed spark lowers the quality, and the next one appears. Nobody gets stuck.
@@ -87,36 +88,64 @@ The steps should feel like making one thing, not like separate games:
 
 **Requests.** Some customers name the weapon and hint at the rest. Others only describe a need, and more than one weapon may do. They never name the power, material or fitting.
 
-**Assembly.** A weapon needs its forged head and at least one handle segment. It can hold 2 distinct fittings. Every part must be connected to the same assembly. Material and fitting stock is consumed only after binding completes.
+**Assembly.** A weapon needs a forged head and at least one handle segment. Beyond that there is no limit to heads, handles or fittings. Two fittings of the same kind give their trait once. Every part must be connected to the same assembly. Material and fitting stock is consumed only after binding completes.
 
-**Quality.** Hammering is half. Heat and pour are a quarter each. Heat averages the timing grades of all pairs. Pour averages the speed grades at all stars. Slower arrivals score higher. Untouched stars and missed pairs earn zero. For the hammer, it is the share of sparks linked in time, and each fake spark touched cancels one.
+**Extra heads.** "Forge another head" in the sidebar goes back through heating, pouring and hammering for one more head, from the same material. Any weapon the player owns can be mixed in. The new head lies beside the weapon until it is joined to a handle or another head. F flips it, so two axe heads make a double axe. It gets the power the weapon already has. The first head decides what kind of weapon it is.
+
+**Rarity.** The material decides how hard its minigames are and how much its customers want.
+
+| | Common | Uncommon | Rare |
+|---|---|---|---|
+| Materials | Iron | Emberstone, Adderglass | Moonsilver |
+| Bellows, pour, hammering and stars | Easy | Medium | Hard |
+| Customers ask from | The start | 2 filled orders | 5 filled orders |
+| They want | One trait | One trait, or one and an extra head | At least two traits or extra heads |
+| Quality that makes them happy | 60% | 70% | 80% |
+| Full price | 50 to 75 | 80 to 115 | 120 to 145 |
+
+Filled orders also make every material a little harder, up to 8 orders. The sidebar shows the rarity, and the request never does. The quality above is with every wish met. A rare customer is never happy when one is missing.
+
+**Orders for extra heads.** A few customers hint at them and pay more. Each missing extra head counts like a missing trait. Everyone else ignores extras. These orders start after 3 filled orders.
+
+**Quality.** With more than one head, it is their average. Hammering is half. Heat and pour are a quarter each. Heat averages the timing grades of all pairs. Pour averages the speed grades at all stars. Slower arrivals score higher. Untouched stars and missed pairs earn zero. For the hammer, it is the share of sparks linked in time, and each fake spark touched cancels one.
 
 **Pay.** Half the score is the right power and traits, and half is quality. The customer pays that share of their full price. The wrong weapon earns a quarter of what it would have.
 
+**Days and rent.** After the fifth order of the day the shop closes and the rent is due. It is 100 coins on day 1, then 30 more each day, and never more than 220. The day, the rent and the orders left are always on screen. Closing the game does not skip it.
+
+**Game over.** A player who cannot pay loses the shop. Coins, supplies and the day count start over, and customers begin with easy requests again. Constellations and every weapon they can make stay.
+
 **Money.** The player starts with 60 coins. Blueprints are kept forever. Materials and fittings are used up when the weapon is handed over. Iron and handles are free and never run out.
 
-Customers only ask for something the player has a blueprint for.
+Customers only ask for something the player has every blueprint for.
 
 ## Demo content
 
 | Customer | Asks for | Best answer | Full price |
 |---|---|---|---|
-| Orion, a serious hunter | An axe for a beast that heals and hates fire | Axe, Burning, Jagged edge | 70 |
-| | Something for a quick quarry in the dark | Axe or dagger, Moonlit, Feather wrap | 70 |
-| | An axe that heals and swings true | Axe, Reborn, Balance ring | 70 |
-| | *After the constellation:* a bow the herd can't see | Bow, Unseen, Balance ring | 85 |
+| Orion, a serious hunter | An axe for a beast that heals and hates fire | Axe, Burning, Jagged edge | 80 |
+| | An axe that thick hide cannot chip | Axe, Sturdy, Jagged edge | 55 |
+| | Something for a quick quarry in the dark, that leaves a trail | Axe or dagger, Moonlit, Feather wrap and Jagged edge | 120 |
+| | An axe that heals and swings true | Axe, Reborn, Balance ring | 80 |
+| | An axe that bites both ways | Double axe, Burning, Jagged edge | 115 |
+| | *After the constellation:* a bow the herd can't see | Bow, Unseen, Balance ring | 95 |
 | Taurus, loud but kind | A hammer that won't snap and leaves things sitting down | Hammer, Sturdy, Lead core | 65 |
 | | Something to chop fence posts, for shaky hands | Axe, Sturdy, Balance ring | 50 |
-| | Something to cool a rival right off | Hammer or axe, Frozen, Lead core | 70 |
-| | *After the constellation:* a flail that comes back | Flail, Magnetic, Lead core | 85 |
-| Scorpio, charming and dangerous | Something for a sleeve that works after they leave | Dagger, Venomous, Feather wrap | 70 |
-| | A dagger whose cut never closes | Dagger, Venomous, Jagged edge | 75 |
+| | Something to cool a rival right off, in a strong current | Hammer or axe, Frozen, Lead core and Balance ring | 120 |
+| | A hammer for the wall in front and the wall behind | Double hammer, Burning, Balance ring | 115 |
+| | A hammer with more things on it than the other fellow's | Hammer, Frozen, Balance ring, Jagged edge and Lead core | 145 |
+| | *After the constellation:* a flail that comes back | Flail, Magnetic, Lead core | 75 |
+| Scorpio, charming and dangerous | Something for a sleeve that works after they leave | Dagger, Venomous, Feather wrap | 80 |
+| | A dagger whose cut never closes | Dagger, Venomous, Jagged edge | 85 |
 | | A dagger that follows them home | Dagger, Magnetic, Feather wrap | 60 |
-| | *After the constellation:* a whip that stops people cold | Whip, Frozen, Jagged edge | 90 |
-| Pisces, dreamy, weepy and never of one mind | A dagger that shows the way in deep, dark water | Dagger, Moonlit, Balance ring | 65 |
-| | Something nobody notices, in case they swim away | Dagger or axe, Unseen, Feather wrap | 70 |
-| | A hammer that forgives them and makes others sleepy | Hammer, Reborn, Lead core | 75 |
-| | *After the constellation:* the trident from their dream | Trident, Burning, Feather wrap | 90 |
+| | A blade on both ends | Double dagger, Venomous, Feather wrap | 110 |
+| | *After the constellation:* a light whip that stops people cold | Whip, Frozen, Jagged edge and Feather wrap | 135 |
+| Pisces, dreamy, weepy and never of one mind | A dagger that shows the way in deep, dark water, for tired arms | Dagger, Moonlit, Balance ring and Feather wrap | 120 |
+| | A dagger that swims back, only for bonking crabs | Dagger, Magnetic, Lead core | 55 |
+| | Something nobody notices, in case they swim away | Dagger or axe, Unseen, Feather wrap | 80 |
+| | A hammer that forgives them and makes others sleepy | Hammer, Reborn, Lead core | 85 |
+| | Something that chops and stabs | Axe and dagger, Frozen, Lead core | 140 |
+| | *After the constellation:* the trident from their dream | Trident, Burning, Feather wrap | 100 |
 
 Pisces is two figures who speak as one "we", with the personality of the real star sign: sensitive, dreamy and pulled in two directions.
 
@@ -147,13 +176,12 @@ Pisces is two figures who speak as one "we", with the personality of the real st
 
 ## Not in the demo
 
-Combat, a time limit, and drawing molds by hand.
+Combat, a clock, and drawing molds by hand.
 
 ## Questions for the team
 
-- Is 6 orders the right moment to start hiding the shape? Is 6 seconds long enough to remember it?
 - Is hammering hard but fair? Do players finish with a steady hand or give up?
 - Should the assembly screen show how well the parts fit the request, or stay a guess until the handover?
-- What is the player saving up for once they own every blueprint?
+- Is the rent exciting, or just stressful? Coins above the rent still have no use once the hammer is bought. Forge upgrades are one idea.
 - Does rearranging feel enough like connecting the dots for the jam theme?
 - Is 5 happy orders the right amount for a new blueprint?

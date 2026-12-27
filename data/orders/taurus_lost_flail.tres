@@ -14,4 +14,4 @@ message = "A flail! I let go of the last one and now it lives on a roof. The nex
 accepted_blueprints = Array[ExtResource("1_4qnsj")]([ExtResource("2_02qg7")])
 wanted_power = ExtResource("4_0te4l")
 wanted_traits = Array[ExtResource("5_401u1")]([ExtResource("6_k1ctd")])
-full_pay = 85
+full_pay = 75

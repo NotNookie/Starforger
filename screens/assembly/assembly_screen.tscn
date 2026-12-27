@@ -33,7 +33,7 @@ horizontal_alignment = 1
 
 [node name="HintLabel" type="Label" parent="Margin/Column"]
 layout_mode = 2
-text = "Drag pieces anywhere on the bench. Snap them together, turn with R, and right-click to remove."
+text = "Drag pieces anywhere on the bench. Snap them together, turn with R, flip a head with F, and right-click to remove."
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -52,7 +52,22 @@ layout_mode = 2
 text = "PARTS"
 theme_type_variation = &"SectionLabel"
 
-[node name="PartList" type="VBoxContainer" parent="Margin/Column/Workspace/PartsPanel"]
+[node name="Scroll" type="ScrollContainer" parent="Margin/Column/Workspace/PartsPanel"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Trays" type="VBoxContainer" parent="Margin/Column/Workspace/PartsPanel/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 7
+
+[node name="PartList" type="VBoxContainer" parent="Margin/Column/Workspace/PartsPanel/Scroll/Trays"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="SpareList" type="VBoxContainer" parent="Margin/Column/Workspace/PartsPanel/Scroll/Trays"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 7
@@ -79,6 +94,7 @@ theme_type_variation = &"SectionLabel"
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"HeadingLabel"
+autowrap_mode = 3
 
 [node name="PowerLabel" type="Label" parent="Margin/Column/Workspace/InfoPanel"]
 unique_name_in_owner = true
@@ -89,6 +105,10 @@ autowrap_mode = 3
 unique_name_in_owner = true
 layout_mode = 2
 autowrap_mode = 3
+
+[node name="HeadsLabel" type="Label" parent="Margin/Column/Workspace/InfoPanel"]
+unique_name_in_owner = true
+layout_mode = 2
 
 [node name="SegmentsLabel" type="Label" parent="Margin/Column/Workspace/InfoPanel"]
 unique_name_in_owner = true

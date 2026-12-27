@@ -9,5 +9,6 @@ id = &"emberstone"
 display_name = "Emberstone"
 description = "Still warm, long after the fire is out."
 price = 16
+rarity = 1
 color = Color(1, 0.541176, 0.239216, 1)
 sky = ExtResource("2_vt45w")

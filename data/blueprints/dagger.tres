@@ -15,6 +15,6 @@ mold_shape = ExtResource("4_mold")
 head = ExtResource("1_fjwbp")
 handle_socket = Vector2(0.5, 0.92)
 groove = PackedVector2Array(0.5, 0.11, 0.5, 0.92)
-cavities = Array[float]([0.1, 0.3, 0.7, 0.9])
+cavities = Array[float]([0.08, 0.2, 0.32, 0.62, 0.78, 0.93])
 inlet = 0.5
 cooling_seconds = 8.0

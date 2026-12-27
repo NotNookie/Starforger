@@ -9,5 +9,6 @@ id = &"moonsilver"
 display_name = "Moonsilver"
 description = "Shines in the dark and never warms up."
 price = 20
+rarity = 2
 color = Color(1, 0.941176, 0.721569, 1)
 sky = ExtResource("2_ultyg")

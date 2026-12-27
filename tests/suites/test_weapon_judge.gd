@@ -6,6 +6,7 @@ var _axe: BlueprintData = BlueprintData.new()
 var _burning: TraitData = TraitData.new()
 var _bleed: TraitData = TraitData.new()
 var _order: OrderData = OrderData.new()
+var _rarity: MaterialData.Rarity = MaterialData.Rarity.COMMON
 
 
 func _init() -> void:
@@ -23,7 +24,7 @@ func _judge(
 	weapon.power = power
 	weapon.traits = traits
 	weapon.quality = quality
-	return WeaponJudge.judge(weapon, _order)
+	return WeaponJudge.judge(weapon, _order, _rarity)
 
 
 func test_perfect_weapon_earns_full_pay() -> void:
@@ -51,3 +52,40 @@ func test_wrong_weapon_pays_a_little() -> void:
 	var verdict := _judge(BlueprintData.new(), _burning, [_bleed], 1.0)
 	check_equal(verdict.mood, Mood.WRONG_WEAPON, "mood")
 	check_equal(verdict.pay, 25, "pay")
+
+
+func test_a_double_axe_order_wants_both_heads() -> void:
+	_order.wanted_heads = [_axe, _axe]
+	var hammer := BlueprintData.new()
+	check_equal(_judge_heads([_axe, _axe]).pay, 100, "double axe")
+	check_equal(_judge_heads([_axe, _axe, hammer]).pay, 100, "with one head too many")
+	for verdict: WeaponJudge.Verdict in [_judge_heads([_axe]), _judge_heads([_axe, hammer])]:
+		check_equal(verdict.missing_heads, [_axe] as Array[BlueprintData], "missing heads")
+		check(verdict.pay < 100, "full pay without the second axe")
+	_order.wanted_heads = []
+
+
+func test_extra_heads_do_not_matter_to_a_normal_order() -> void:
+	check_equal(_judge_heads([_axe, BlueprintData.new(), _axe]).pay, 100, "pay")
+
+
+func _judge_heads(heads: Array[BlueprintData]) -> WeaponJudge.Verdict:
+	var weapon := ForgedWeapon.new()
+	weapon.blueprint = heads[0]
+	weapon.heads = heads
+	weapon.power = _burning
+	weapon.traits = [_bleed]
+	weapon.quality = 1.0
+	return WeaponJudge.judge(weapon, _order, _rarity)
+
+
+func test_rare_customers_are_harder_to_please() -> void:
+	for rarity: MaterialData.Rarity in [0, 1, 2]:
+		_rarity = rarity
+		var needed := _judge(_axe, _burning, [_bleed], 1.0).happy_quality
+		check_equal(_judge(_axe, _burning, [_bleed], needed + 0.01).mood, Mood.HAPPY, "just enough")
+		check_equal(_judge(_axe, _burning, [_bleed], needed - 0.01).mood, Mood.OKAY, "just short")
+		check_equal(_judge(_axe, _burning, [], 1.0).mood, Mood.OKAY, "without the trait")
+	check_equal(_judge(_axe, _burning, [_bleed], 0.7).mood, Mood.OKAY, "rare at 70%")
+	_rarity = MaterialData.Rarity.COMMON
+	check_equal(_judge(_axe, _burning, [_bleed], 0.7).mood, Mood.HAPPY, "common at 70%")

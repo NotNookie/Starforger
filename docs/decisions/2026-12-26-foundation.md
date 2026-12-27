@@ -19,18 +19,27 @@ What we chose and why. Add a row when we decide something new, and move old idea
 | Sidebar during minigames | It stays, but dimmed | - |
 | Rooms | The shop, where customers walk in, and a separate forge room while making the weapon | - |
 | Arriving | Customers walk in from the left edge. The door is only scenery | Compared side by side with walking through the door |
-| Heat and pour | Two different games: hold to keep the metal in a drifting zone, then fill a mold up to 3 lines | They were the same timing bar with one key press each |
+| Heat and pour | Two different games: tap when two lights meet, then tilt the metal from star to star, in order (jush-ua's rework, see [FORGE_REWORK.md](../FORGE_REWORK.md)) | They were the same timing bar with one key press each |
+| Harder bellows and pour | Uneven beats that speed up. Stars filled one at a time, in different places per weapon. A rarer material makes both harder | The first two minigames were too easy |
 | Hammering | About 20 sparks in random spots, speeding up. Some jumps fork into a gold star and a fake blue dot. A miss lowers quality | Dragging from spark to spark is the most fun part, so it is longer and harder than the rest |
 | Quality | Hammering is half, heat and pour share the other half | Hammering is the longest part, and connects the dots |
 | Power | The player picks one of the material's 2 powers, sees its shape, and drags single stars until it matches | No fog, and the choice still comes from reading the customer |
-| Finishing a shape | Lines glow when right, and all of them must glow. Stars never lock | Checking exact star positions refused shapes that were clearly right |
+| Finishing a shape | Lines glow when right, and all of them must glow. Stars never lock | Checking exact star positions refused shapes that were clearly right. Checking each line alone let bent shapes pass and made tangles glow by luck, so now the whole shape is compared |
+| Moonlit shape | Two extra lines that make a small triangle at each tip | One star on the wrong side of a tip looked like a perfect moon, but was refused |
 | Shuffle and hint | Shuffle gives a new scramble. A hint moves one star into place, free once, then for coins | - |
 | One weapon | The chosen weapon is the mold, then lies behind the sparks, and the last sparks become the stars | The minigames should blend, not feel random |
 | Assembly | A freeform bench instead of the grid (jush-ua's rework, see [ASSEMBLY_REWORK.md](../ASSEMBLY_REWORK.md)) | - |
+| Parts per weapon | No limit to heads, handles or fittings. The same fitting twice gives its trait once | Building a double axe is fun, and orders can be more flexible |
+| Extra heads | Each one is forged with all three minigames. Any weapon the player owns can be mixed in, and the first head decides what weapon it is | - |
+| Orders for extras | Only some orders ask for them and pay more. The others ignore extras | - |
 | Constellation lines | A happy order adds a line. It draws itself in the shop window | Ties the theme to the customers and gives a goal |
 | New blueprints | The customer hands theirs over with the last line, with their own words | - |
 | Sky map | Shows every constellation, only for looking | - |
-| Difficulty | More stars out of place each order, then the shape has to be remembered | Easy to learn, then harder |
+| Difficulty | The rarity of the material decides how hard all four minigames are | - |
+| Rare requests | They want more traits or heads and better quality, and only show up bit by bit | - |
+| The shape to copy | Always stays visible | Remembering it as well was too hard |
+| Rent | Due after every 5 orders. It grows each day and then stops growing | Coins piled up with nothing to use them for |
+| Game over | When the rent cannot be paid. Constellations and weapons stay, the rest starts over | - |
 | Ending | None. Customers keep coming, even after every constellation are finished | We looked at a "you completed the sky" screen and chose to leave it out |
 
 ## The project
@@ -52,7 +61,7 @@ What we chose and why. Add a row when we decide something new, and move old idea
 |---|---|
 | Connecting dots to draw the weapon's mold | Scrapped. The player just picks a blueprint |
 | Uncovering the power by linking stars in fog | Set aside for now in the [vault](../../vault/README.md). It still works and may come back |
-| Checking exact star positions in the power puzzle | It refused shapes that were clearly right. Lines are judged instead |
+| Checking exact star positions in the power puzzle | It refused shapes that were clearly right. The shape may now move, resize and wobble |
 | Hammering along the weapon's outline | Less fun than random spots |
 | Red sparks in the way of the next one | They broke the flow. Forks with a fake spark replaced them |
 | A broken ring to mark the fake spark | Too hard to spot. A gold star and a blue dot replaced it |
@@ -81,15 +90,19 @@ These were filled in to make the game playable. Nobody has agreed to them, so ch
 - Four new powers, so each material has two: Magnetic, Reborn, Unseen and Frozen.
 - Bow, flail and whip as the first three rewards. Each reward weapon has one order.
 - Pisces' lines, what they ask for, and what they pay.
-- Heat: 6 seconds, and 90% of the time in the zone is already perfect.
-- Pour: 3 lines, from a quarter to half of the mold each second.
-- Hammering: from 1.4 down to 0.8 seconds. A fork about every 3 sparks, from the 5th on, with 0.3 seconds extra. Touching the fake cancels one good link.
-- Constellations: 4 stars out of place at first, one more each order. After 6 orders the shape shows for 6 seconds, and "Look again" is free. A hint costs 5 coins after the first one in each order.
+- Heat: 4 beats of 1.5 seconds at first. At the hardest, 8 beats that speed up towards 0.9 seconds, each up to 35% shorter or longer.
+- Pour: 4 stars in 8 seconds at first, 6 in 10 seconds at the hardest. The trident gets about 1 second more, because its mold is the widest.
+- Hammering: from 1.6 down to 1 second at the easiest, and from 1.2 down to 0.7 at the hardest. A fork every 4 or every 2 sparks, from the 5th on, with 0.3 seconds extra. Touching the fake cancels one good link.
+- Constellations: 4 stars out of place at the easiest, 12 at the hardest.
+- Rarity: Iron is common, Emberstone and Adderglass uncommon, Moonsilver rare. Uncommon requests start after 2 orders and rare ones after 5. Customers are happy from 60%, 70% and 80% quality. Every filled order still makes things a little harder, up to 8.
+- Two new Iron requests, so that every customer has an easy one. New lines, wishes and prices for some of the others, so that rare ones want more and pay more.
+- A hint costs 5 coins after the first one in each order.
 - Materials and fittings are used up with each weapon. Blueprints are kept.
 - Iron and handles are free, so nobody gets stuck. Axe and dagger are owned from the start.
-- At most 2 fittings per weapon.
+- Extra heads use the same material and power as the first, and quality is the average of all heads. Orders for them start after 3 filled orders. The five new orders, their words and what they pay.
 - The wrong weapon still earns a quarter of its price.
 - Customers only ask for weapons the player has a blueprint for.
 - All prices, character lines, and the names of materials, fittings and powers.
+- The rent is 100 coins on day 1, 30 more each day, and at most 220. After a game over, customers start with easy requests again, and the hammer stays even though it was bought.
 - Mouse and keyboard only, English only, one save.
 - No Git LFS. Add it if the art files grow large.

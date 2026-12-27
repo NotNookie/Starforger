@@ -33,18 +33,30 @@ var has_started: bool = false
 var _area: Vector2
 var _step: ForgeStepData
 var _random: RandomNumberGenerator
+var _first_seconds: float
+var _last_seconds: float
+var _fork_every: int
 var _spark_seconds: float
 var _time_left: float
 var _next_fork: int
 var _mouse: Vector2
 
 
-func _init(area: Vector2, step: ForgeStepData, random: RandomNumberGenerator) -> void:
+## The difficulty goes from 0.0 to 1.0.
+func _init(
+	area: Vector2, step: ForgeStepData, difficulty: float, random: RandomNumberGenerator
+) -> void:
 	_area = area
 	_step = step
 	_random = random
 	_next_fork = step.first_fork
-	_spark_seconds = step.spark_seconds
+	_first_seconds = lerpf(step.spark_seconds, step.hardest_spark_seconds, difficulty)
+	_last_seconds = lerpf(
+		step.spark_seconds_at_end, step.hardest_spark_seconds_at_end, difficulty
+	)
+	if step.fork_every > 0:
+		_fork_every = roundi(lerpf(step.fork_every, step.hardest_fork_every, difficulty))
+	_spark_seconds = _first_seconds
 	_time_left = _spark_seconds
 	spark = area / 2.0
 
@@ -122,8 +134,8 @@ func _show_next_spark(start: Vector2) -> void:
 	spark = _random_spot_near(spark)
 	fake_spark = NO_SPARK
 	fork_start = start
-	_spark_seconds = lerpf(_step.spark_seconds, _step.spark_seconds_at_end, _progress())
-	if _step.fork_every > 0 and _jumps_done() >= _next_fork:
+	_spark_seconds = lerpf(_first_seconds, _last_seconds, _progress())
+	if _fork_every > 0 and _jumps_done() >= _next_fork:
 		_add_fake_spark()
 	_time_left = _spark_seconds
 
@@ -135,7 +147,7 @@ func _add_fake_spark() -> void:
 		if _is_fair_fork(spot):
 			fake_spark = spot
 			_spark_seconds += _step.fork_extra_seconds
-			_next_fork = _jumps_done() + _step.fork_every
+			_next_fork = _jumps_done() + _fork_every
 			return
 
 

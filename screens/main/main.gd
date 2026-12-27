@@ -9,6 +9,7 @@ var _screens: Dictionary[GameSession.Stage, PackedScene] = {
 	GameSession.Stage.ASSEMBLY: preload("res://screens/assembly/assembly_screen.tscn"),
 	GameSession.Stage.HANDOVER: preload("res://screens/handover/handover_screen.tscn"),
 	GameSession.Stage.SKY_MAP: preload("res://screens/sky_map/sky_map_screen.tscn"),
+	GameSession.Stage.DAY_END: preload("res://screens/day_end/day_end_screen.tscn"),
 }
 var _current_screen: Control
 var _current_stage: GameSession.Stage
@@ -22,9 +23,6 @@ var _waiting_stage: GameSession.Stage
 
 func _ready() -> void:
 	GameSession.stage_changed.connect(_show_screen)
-	# Opens the assembly screen again, so the new fitting is in its parts list.
-	# The parts on the grid stay, because GameSession keeps them.
-	GameSession.fitting_bought.connect(_show_screen.bind(GameSession.Stage.ASSEMBLY).unbind(1))
 	EventBus.customer_arrived.connect(_drop_waiting_screen.unbind(1))
 	_show_screen(GameSession.stage)
 

@@ -8,14 +8,16 @@ signal part_placed(part: PartData)
 enum PieceKind { NONE, HEAD, HANDLE, FITTING }
 
 const SNAP_RADIUS: float = WeaponAssembly.CONNECTION_RADIUS
-const HEAD_SIZE: Vector2 = WeaponAssembly.HEAD_SIZE
 const HANDLE_WIDTH: float = 30.0
 const GUIDE_SPACING: float = 52.0
 const GOLD := Color("ffda82")
 const LIGHT := Color("fff0c7")
 const WOOD := Color("9a6943")
 const DARK := Color("10162d")
+const HEAD_COLOR := Color("9aabc4")
 const MUTED := Color("8da1c8")
+## Mirrors a head, for example to give an axe a second blade.
+const FLIP_KEY: Key = KEY_F
 
 var held_part: PartData:
 	set(value):
@@ -73,7 +75,7 @@ func new_handle_snap_position() -> Vector2:
 
 func fitting_snap_position(index: int) -> Vector2:
 	var offset := Vector2(-54.0, 8.0) if index % 2 == 0 else Vector2(54.0, 8.0)
-	return _world_to_screen(_assembly.head_position + offset)
+	return _world_to_screen(_assembly.heads[0].position + offset)
 
 
 func show_whole_weapon() -> void:
@@ -82,13 +84,7 @@ func show_whole_weapon() -> void:
 		_zoom = 1.0
 		queue_redraw()
 		return
-	var bounds := Rect2(_assembly.head_position - HEAD_SIZE * 0.5, HEAD_SIZE)
-	for index in _assembly.handles.size():
-		bounds = bounds.expand(_assembly.handle_positions[index])
-		bounds = bounds.expand(_assembly.handle_end(index))
-	for position in _assembly.fitting_positions:
-		bounds = bounds.expand(position)
-	bounds = bounds.grow(HANDLE_WIDTH)
+	var bounds := _assembly.bounds().grow(HANDLE_WIDTH)
 	_zoom = minf(
 		(size.x - 48.0) / maxf(bounds.size.x, 1.0),
 		(size.y - 48.0) / maxf(bounds.size.y, 1.0)
@@ -135,7 +131,7 @@ func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
 		and _assembly != null
 		and not _binding_held
 		and not _binding_reveal
-		and _assembly.has_room_for(data)
+		and GameSession.can_place(data)
 	)
 
 
@@ -150,6 +146,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(&"rotate_piece"):
 		_rotate_selected_piece()
+	elif event is InputEventKey and event.pressed and event.physical_keycode == FLIP_KEY:
+		_flip_selected_head()
 	elif event.is_action_pressed(&"ui_cancel"):
 		held_part = null
 		_selected_kind = PieceKind.NONE
@@ -163,7 +161,7 @@ func _draw() -> void:
 	var origin := size * 0.5 - _camera * _zoom
 	draw_set_transform(origin, 0.0, Vector2.ONE * _zoom)
 	_draw_guide_field()
-	_draw_head()
+	_draw_heads()
 	_draw_handles()
 	_draw_fittings()
 	_draw_connections()
@@ -186,25 +184,19 @@ func _draw_guide_field() -> void:
 			draw_circle(point, 2.0, Color(MUTED, 0.18))
 
 
-func _draw_head() -> void:
-	if _assembly.head == null or _assembly.blueprint.mold_shape == null:
-		return
+func _draw_heads() -> void:
 	var origin := size * 0.5 - _camera * _zoom
-	var head_center := origin + _assembly.head_position * _zoom
-	draw_set_transform(
-		head_center, float(_assembly.head_turns) * PI * 0.5, Vector2.ONE * _zoom
-	)
-	draw_texture_rect(
-		_assembly.blueprint.mold_shape,
-		Rect2(-HEAD_SIZE * 0.5, HEAD_SIZE),
-		false,
-		Color("9aabc4")
-	)
-	var socket := _assembly.head_handle_socket()
+	for head in _assembly.heads:
+		var scale_to := Vector2(-_zoom if head.is_flipped else _zoom, _zoom)
+		draw_set_transform(origin + head.position * _zoom, head.turns * PI / 2.0, scale_to)
+		draw_texture_rect(
+			head.blueprint.mold_shape, Rect2(-WeaponHead.SIZE / 2.0, WeaponHead.SIZE), false, HEAD_COLOR
+		)
 	draw_set_transform(origin, 0.0, Vector2.ONE * _zoom)
-	_draw_connector(socket, _is_selected(PieceKind.HEAD, -1))
-	if _binding_reveal:
-		draw_circle(_assembly.head_position, 10.0, GOLD)
+	for index in _assembly.heads.size():
+		_draw_connector(_assembly.heads[index].socket(), _is_selected(PieceKind.HEAD, index))
+		if _binding_reveal:
+			draw_circle(_assembly.heads[index].position, 10.0, GOLD)
 
 
 func _draw_handles() -> void:
@@ -252,25 +244,27 @@ func _draw_connector(position: Vector2, selected: bool = false) -> void:
 
 
 func _draw_connections() -> void:
-	var head_socket := _assembly.head_handle_socket()
 	for index in _assembly.handles.size():
-		var start := _assembly.handle_positions[index]
-		var finish := _assembly.handle_end(index)
-		if start.distance_to(head_socket) <= SNAP_RADIUS:
-			draw_line(head_socket, start, Color(GOLD, 0.48), 3.0, true)
-		if finish.distance_to(head_socket) <= SNAP_RADIUS:
-			draw_line(head_socket, finish, Color(GOLD, 0.48), 3.0, true)
+		var ends: Array[Vector2] = [_assembly.handle_positions[index], _assembly.handle_end(index)]
+		for head in _assembly.heads:
+			for end in ends:
+				_draw_join(head.socket(), end)
 		for other in range(index + 1, _assembly.handles.size()):
-			var other_start := _assembly.handle_positions[other]
-			var other_finish := _assembly.handle_end(other)
-			for first: Vector2 in [start, finish]:
-				for second: Vector2 in [other_start, other_finish]:
-					if first.distance_to(second) <= SNAP_RADIUS:
-						draw_line(first, second, Color(GOLD, 0.48), 3.0, true)
+			for end in ends:
+				_draw_join(end, _assembly.handle_positions[other])
+				_draw_join(end, _assembly.handle_end(other))
+
+
+func _draw_join(from: Vector2, to: Vector2) -> void:
+	if from.distance_to(to) <= SNAP_RADIUS:
+		draw_line(from, to, Color(GOLD, 0.48), 3.0, true)
 
 
 func _draw_constellation() -> void:
-	var path: Array[Vector2] = [_assembly.head_position, _assembly.head_handle_socket()]
+	var path: Array[Vector2] = []
+	for head in _assembly.heads:
+		_append_unique(path, head.position)
+		_append_unique(path, head.socket())
 	for position in _assembly.fitting_positions:
 		_append_unique(path, position)
 	for index in _assembly.handles.size():
@@ -357,7 +351,7 @@ func _finish_drag() -> void:
 	if _drag_kind == PieceKind.NONE:
 		return
 	if _drag_kind == PieceKind.HEAD:
-		_snap_head()
+		_snap_head(_drag_index)
 	elif _drag_kind == PieceKind.HANDLE:
 		_snap_handle(_drag_index)
 	elif _drag_kind == PieceKind.FITTING:
@@ -371,7 +365,7 @@ func _finish_drag() -> void:
 
 func _move_dragged_piece(to: Vector2) -> void:
 	if _drag_kind == PieceKind.HEAD:
-		_assembly.move_head(to, _assembly.head_turns)
+		_assembly.heads[_drag_index].position = to
 	elif _drag_kind == PieceKind.HANDLE:
 		_assembly.move_handle(_drag_index, to, _assembly.handle_turns[_drag_index])
 	elif _drag_kind == PieceKind.FITTING:
@@ -383,7 +377,7 @@ func _rotate_selected_piece() -> void:
 	if held_part != null:
 		_quarter_turns = posmod(_quarter_turns + 1, 4)
 	elif _selected_kind == PieceKind.HEAD:
-		_assembly.move_head(_assembly.head_position, _assembly.head_turns + 1)
+		_assembly.heads[_selected_index].turn()
 		assembly_changed.emit()
 	elif _selected_kind == PieceKind.HANDLE and _selected_index >= 0:
 		_assembly.move_handle(
@@ -400,8 +394,16 @@ func _rotate_selected_piece() -> void:
 	queue_redraw()
 
 
+func _flip_selected_head() -> void:
+	if held_part != null or _selected_kind != PieceKind.HEAD:
+		return
+	_assembly.heads[_selected_index].flip()
+	assembly_changed.emit()
+	queue_redraw()
+
+
 func _place_part_at(part: PartData, world: Vector2) -> void:
-	if not _assembly.has_room_for(part):
+	if not GameSession.can_place(part):
 		return
 	if part.kind == PartData.Kind.HANDLE:
 		var direction := Vector2.DOWN.rotated(float(_quarter_turns) * PI * 0.5)
@@ -434,7 +436,9 @@ func _nearest_handle_snap(start: Vector2, finish: Vector2, except_index: int) ->
 	var best_distance := SNAP_RADIUS
 	var best_start := start
 	var found := false
-	var anchors: Array[Vector2] = [_assembly.head_handle_socket()]
+	var anchors: Array[Vector2] = []
+	for head in _assembly.heads:
+		anchors.append(head.socket())
 	for index in _assembly.handles.size():
 		if index == except_index:
 			continue
@@ -466,14 +470,13 @@ func _nearest_surface_point(world: Vector2) -> Dictionary:
 	var best_position := world
 	var best_distance := SNAP_RADIUS
 	var found := false
-	var local := (world - _assembly.head_position).rotated(-float(_assembly.head_turns) * PI * 0.5)
-	var nearest_local := local.clamp(-HEAD_SIZE * 0.5, HEAD_SIZE * 0.5)
-	var head_point := _assembly.head_position + nearest_local.rotated(float(_assembly.head_turns) * PI * 0.5)
-	var head_distance := world.distance_to(head_point)
-	if head_distance < best_distance:
-		best_distance = head_distance
-		best_position = head_point
-		found = true
+	for head in _assembly.heads:
+		var head_point := head.nearest_point(world)
+		var head_distance := world.distance_to(head_point)
+		if head_distance < best_distance:
+			best_distance = head_distance
+			best_position = head_point
+			found = true
 	for index in _assembly.handles.size():
 		var start := _assembly.handle_positions[index]
 		var finish := _assembly.handle_end(index)
@@ -486,18 +489,27 @@ func _nearest_surface_point(world: Vector2) -> Dictionary:
 	return {"found": found, "position": best_position}
 
 
-func _snap_head() -> void:
-	var socket := _assembly.head_handle_socket()
-	var best_distance := SNAP_RADIUS
-	var best_delta := Vector2.ZERO
-	for index in _assembly.handles.size():
-		for endpoint in [_assembly.handle_positions[index], _assembly.handle_end(index)]:
-			var distance := socket.distance_to(endpoint)
-			if distance < best_distance:
-				best_distance = distance
-				best_delta = endpoint - socket
-	if best_delta != Vector2.ZERO:
-		_assembly.move_head(_assembly.head_position + best_delta, _assembly.head_turns)
+## Joins the end of a handle or another head if one is close, or else anywhere along a handle.
+func _snap_head(index: int) -> void:
+	var head := _assembly.heads[index]
+	var joints: Array[Vector2] = []
+	var sides: Array[Vector2] = []
+	for other in _assembly.heads:
+		if other != head:
+			joints.append(other.socket())
+	for handle in _assembly.handles.size():
+		var start := _assembly.handle_positions[handle]
+		var finish := _assembly.handle_end(handle)
+		joints.append_array([start, finish])
+		sides.append(_closest_point_on_segment(head.socket(), start, finish))
+	for points: Array[Vector2] in [joints, sides]:
+		var best := Vector2.INF
+		for point in points:
+			if head.socket().distance_to(point) < minf(SNAP_RADIUS, head.socket().distance_to(best)):
+				best = point
+		if best != Vector2.INF:
+			head.move_socket_to(best)
+			return
 
 
 func _piece_at(world: Vector2) -> Dictionary:
@@ -515,20 +527,17 @@ func _piece_at(world: Vector2) -> Dictionary:
 			best_handle = index
 	if best_handle >= 0:
 		return {"kind": PieceKind.HANDLE, "index": best_handle}
-	if _point_inside_head(world):
-		return {"kind": PieceKind.HEAD, "index": -1}
+	# The newest head is drawn on top.
+	for index in range(_assembly.heads.size() - 1, -1, -1):
+		if _assembly.heads[index].has_point(world):
+			return {"kind": PieceKind.HEAD, "index": index}
 	return {"kind": PieceKind.NONE, "index": -1}
-
-
-func _point_inside_head(world: Vector2) -> bool:
-	var local := (world - _assembly.head_position).rotated(-float(_assembly.head_turns) * PI * 0.5)
-	return Rect2(-HEAD_SIZE * 0.5, HEAD_SIZE).has_point(local)
 
 
 func _piece_position(kind: PieceKind, index: int) -> Vector2:
 	match kind:
 		PieceKind.HEAD:
-			return _assembly.head_position
+			return _assembly.heads[index].position
 		PieceKind.HANDLE:
 			return _assembly.handle_positions[index]
 		PieceKind.FITTING:
@@ -542,7 +551,7 @@ func _remove_near(world: Vector2) -> void:
 		_assembly.remove_fitting(piece.index)
 	elif piece.kind == PieceKind.HANDLE:
 		_assembly.remove_handle(piece.index)
-	else:
+	elif piece.kind != PieceKind.HEAD or not _assembly.remove_head(piece.index):
 		return
 	_selected_kind = PieceKind.NONE
 	_selected_index = -1

@@ -34,6 +34,8 @@ const BRASS := Color("ffd87a")
 
 ## The whole room, door and window included. The stars appear inside WINDOW. Drawn instead of the plain shapes.
 @export var background: Texture2D
+## After closing time there is no customer.
+@export var is_empty: bool = false
 
 ## 0 is off screen, 1 is at the counter.
 var _progress: float = 1.0:
@@ -44,12 +46,15 @@ var _tween: Tween
 
 @onready var _constellation: ConstellationView = %ConstellationView
 @onready var _portrait: CustomerPortrait = %CustomerPortrait
+@onready var _rent_label: RentLabel = %RentLabel
 
 
 func _ready() -> void:
 	_portrait.size = PORTRAIT_SIZE
 	_portrait.pivot_offset = Vector2(PORTRAIT_SIZE.x / 2.0, PORTRAIT_SIZE.y)
 	_constellation.line_drawn.connect(line_drawn.emit)
+	_portrait.visible = not is_empty
+	_rent_label.visible = not is_empty
 	resized.connect(_fit)
 	_fit()
 

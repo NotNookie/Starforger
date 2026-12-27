@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="OrderData" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="OrderData" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://core/data/blueprint_data.gd" id="1_4yku0"]
 [ext_resource type="Resource" path="res://data/blueprints/hammer.tres" id="2_wxb38"]
@@ -7,12 +7,13 @@
 [ext_resource type="Resource" path="res://data/traits/frozen.tres" id="5_tte1i"]
 [ext_resource type="Script" path="res://core/data/trait_data.gd" id="6_1bdtm"]
 [ext_resource type="Resource" path="res://data/traits/stun.tres" id="7_mkx2p"]
+[ext_resource type="Resource" path="res://data/traits/steady.tres" id="x_steady"]
 
 [resource]
 script = ExtResource("4_s6fy7")
 id = &"taurus_river_rival"
-message = "There's a fellow in the river who keeps charging at me. I want him to cool RIGHT off. Then he can sit down and think about it."
+message = "There's a fellow in the river who keeps charging at me. I want him to cool RIGHT off. Then he can sit down and think about it. The current shoves me around, so it had better swing straight."
 accepted_blueprints = Array[ExtResource("1_4yku0")]([ExtResource("2_wxb38"), ExtResource("3_aaue1")])
 wanted_power = ExtResource("5_tte1i")
-wanted_traits = Array[ExtResource("6_1bdtm")]([ExtResource("7_mkx2p")])
-full_pay = 70
+wanted_traits = Array[ExtResource("6_1bdtm")]([ExtResource("7_mkx2p"), ExtResource("x_steady")])
+full_pay = 120

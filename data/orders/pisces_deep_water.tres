@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="OrderData" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="OrderData" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://core/data/blueprint_data.gd" id="s1"]
 [ext_resource type="Script" path="res://core/data/order_data.gd" id="s2"]
@@ -6,12 +6,13 @@
 [ext_resource type="Resource" path="res://data/blueprints/dagger.tres" id="b_dagger"]
 [ext_resource type="Resource" path="res://data/traits/moonlit.tres" id="t_moonlit"]
 [ext_resource type="Resource" path="res://data/traits/steady.tres" id="t_steady"]
+[ext_resource type="Resource" path="res://data/traits/swift.tres" id="x_swift"]
 
 [resource]
 script = ExtResource("s2")
 id = &"pisces_deep_water"
-message = "It's so dark at the bottom of the sea, and we cry when we lose each other. Could we have a dagger that shows us the way? Our hands tremble, so it should know where to go."
+message = "It's so dark at the bottom of the sea, and we cry when we lose each other. Could we have a dagger that shows us the way? Our hands tremble and our arms are so tired, so please, nothing heavy."
 accepted_blueprints = Array[ExtResource("s1")]([ExtResource("b_dagger")])
 wanted_power = ExtResource("t_moonlit")
-wanted_traits = Array[ExtResource("s3")]([ExtResource("t_steady")])
-full_pay = 65
+wanted_traits = Array[ExtResource("s3")]([ExtResource("t_steady"), ExtResource("x_swift")])
+full_pay = 120

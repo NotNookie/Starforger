@@ -1,12 +1,15 @@
 class_name Progress
 extends RefCounted
-## The shop's money, stock, blueprints and sky map. Converts to and from plain data for saving.
+## The shop's money, stock, days, blueprints and sky map. Converts to and from plain data for saving.
 
 const VERSION: int = 3
 const STARTING_MONEY: int = 60
 
 var money: int = STARTING_MONEY
 var orders_filled: int = 0
+## Counted from 1. A day is over once enough orders are filled and the rent is due.
+var day: int = 1
+var orders_today: int = 0
 ## Blueprints that were bought or earned. Free ones are not listed.
 var bought_blueprints: Array[StringName] = []
 ## Material or fitting id to how many are left.
@@ -35,9 +38,13 @@ func spend(price: int) -> bool:
 	return true
 
 
-## Free items never run out.
 func has_item(id: StringName, price: int) -> bool:
-	return price == 0 or stock.get(id, 0) > 0
+	return has_items(id, price, 1)
+
+
+## How many the player can use. Free items never run out.
+func has_items(id: StringName, price: int, count: int) -> bool:
+	return price == 0 or stock.get(id, 0) >= count
 
 
 func buy_item(id: StringName, price: int) -> bool:
@@ -72,11 +79,52 @@ func is_constellation_finished(customer: CustomerData) -> bool:
 	return line_count(customer) >= customer.constellation_links.size()
 
 
+func fill_order() -> void:
+	orders_filled += 1
+	orders_today += 1
+
+
+func rent() -> int:
+	return RentRules.rent_for(day)
+
+
+func orders_left_today() -> int:
+	return maxi(RentRules.ORDERS_PER_DAY - orders_today, 0)
+
+
+func is_rent_due() -> bool:
+	return orders_left_today() == 0
+
+
+func can_pay_rent() -> bool:
+	return money >= rent()
+
+
+## Pays the rent and starts the next day. Returns false if it is not due or too expensive.
+func pay_rent() -> bool:
+	if not is_rent_due() or not spend(rent()):
+		return false
+	day += 1
+	orders_today = 0
+	return true
+
+
+## After a game over. Constellations and blueprints stay, everything else starts over.
+func open_new_shop() -> void:
+	money = STARTING_MONEY
+	stock.clear()
+	orders_filled = 0
+	day = 1
+	orders_today = 0
+
+
 func to_dict() -> Dictionary:
 	return {
 		"version": VERSION,
 		"money": money,
 		"orders_filled": orders_filled,
+		"day": day,
+		"orders_today": orders_today,
 		"bought_blueprints": bought_blueprints.map(func(id: StringName) -> String: return String(id)),
 		"stock": _with_text_keys(stock),
 		"lines": _with_text_keys(lines),
@@ -92,6 +140,9 @@ static func from_dict(data: Dictionary) -> Progress:
 		return progress
 	progress.money = _whole_number(data.get("money"), STARTING_MONEY)
 	progress.orders_filled = _whole_number(data.get("orders_filled"), 0)
+	# Saves from before the rent start on day 1.
+	progress.day = maxi(_whole_number(data.get("day"), 1), 1)
+	progress.orders_today = _whole_number(data.get("orders_today"), 0)
 	var saved_blueprints: Variant = data.get("bought_blueprints")
 	if saved_blueprints is Array:
 		for id: Variant in saved_blueprints:

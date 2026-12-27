@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://components/shop_room/shop_room.gd" id="1"]
 [ext_resource type="PackedScene" path="res://components/customer_portrait/customer_portrait.tscn" id="2"]
 [ext_resource type="Script" path="res://components/constellation_view/constellation_view.gd" id="3"]
+[ext_resource type="Script" path="res://components/rent_label/rent_label.gd" id="4"]
 
 [node name="ShopRoom" type="Control"]
 clip_contents = true
@@ -22,3 +23,15 @@ script = ExtResource("3")
 [node name="CustomerPortrait" parent="." instance=ExtResource("2")]
 unique_name_in_owner = true
 layout_mode = 0
+
+[node name="RentLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 330.0
+offset_top = 34.0
+offset_right = -520.0
+horizontal_alignment = 1
+script = ExtResource("4")
+shows_money = true

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="OrderData" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="OrderData" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://core/data/blueprint_data.gd" id="1_j3425"]
 [ext_resource type="Resource" path="res://data/blueprints/whip.tres" id="2_wpuoa"]
@@ -6,12 +6,13 @@
 [ext_resource type="Resource" path="res://data/traits/frozen.tres" id="4_cnwuw"]
 [ext_resource type="Script" path="res://core/data/trait_data.gd" id="5_it8bu"]
 [ext_resource type="Resource" path="res://data/traits/bleed.tres" id="6_kw5lc"]
+[ext_resource type="Resource" path="res://data/traits/swift.tres" id="x_swift"]
 
 [resource]
 script = ExtResource("3_52830")
 id = &"scorpio_cold_whip"
-message = "A whip, darling. One lash and they stop where they stand, stiff and blue. With a little cut that never heals, to remember me by."
+message = "A whip, darling, light as gossip. One lash and they stop where they stand, stiff and blue. With a little cut that never heals, to remember me by."
 accepted_blueprints = Array[ExtResource("1_j3425")]([ExtResource("2_wpuoa")])
 wanted_power = ExtResource("4_cnwuw")
-wanted_traits = Array[ExtResource("5_it8bu")]([ExtResource("6_kw5lc")])
-full_pay = 90
+wanted_traits = Array[ExtResource("5_it8bu")]([ExtResource("6_kw5lc"), ExtResource("x_swift")])
+full_pay = 135

@@ -86,7 +86,7 @@ Sound works now, with no code needed:
 | Slot | When it plays |
 |---|---|
 | `title_music` | Title screen |
-| `shop_music` | Shop, handover, sky map |
+| `shop_music` | Shop, handover, sky map, end of the day |
 | `crafting_music` | From Start forging to assembly |
 | `customer_arrived` | A customer walks in |
 | `item_bought` | Something is bought |
@@ -98,6 +98,7 @@ Sound works now, with no code needed:
 | `forge_struck` | Each linked spark, and each newly filled casting star. Up to 20 in a row, so keep it short |
 | `fake_spark_touched` | The player goes for a fake spark |
 | `constellation_finished` | A customer hands over their blueprint, after the last line |
+| `shop_lost` | Game over, the rent could not be paid |
 | `part_placed` | A part lands on the bench |
 
 Do not rely on Godot's reverb or other bus effects. They do not work in the browser, so put them in the file itself.

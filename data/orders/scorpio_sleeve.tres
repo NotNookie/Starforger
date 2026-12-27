@@ -14,4 +14,4 @@ message = "Something that fits up a sleeve. I'll be gone before they notice, and
 accepted_blueprints = Array[ExtResource("1_fv70u")]([ExtResource("2_efda1")])
 wanted_power = ExtResource("4_18ckp")
 wanted_traits = Array[ExtResource("5_lht8c")]([ExtResource("6_5vbbg")])
-full_pay = 70
+full_pay = 80

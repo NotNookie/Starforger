@@ -6,6 +6,7 @@ const REVEAL_SECONDS: float = 1.0
 const PART_BUTTON_SCRIPT: Script = preload("res://screens/assembly/assembly_part_button.gd")
 
 var _buttons: Dictionary[PartData, Button] = {}
+var _spare_buttons: Dictionary[WeaponHead, Button] = {}
 var _binding_progress: float = 0.0
 var _binding_held: bool = false
 var _mouse_down: bool = false
@@ -19,6 +20,8 @@ var _reveal_elapsed: float = 0.0
 @onready var _weapon_label: Label = %WeaponLabel
 @onready var _power_label: Label = %PowerLabel
 @onready var _traits_label: Label = %TraitsLabel
+@onready var _spare_list: VBoxContainer = %SpareList
+@onready var _heads_label: Label = %HeadsLabel
 @onready var _segments_label: Label = %SegmentsLabel
 @onready var _fittings_label: Label = %FittingsLabel
 @onready var _view_button: Button = %ViewWeaponButton
@@ -34,12 +37,14 @@ func _ready() -> void:
 	_bind_button.button_up.connect(_end_binding)
 	_bind_button.mouse_exited.connect(_pause_binding)
 	_view_button.pressed.connect(_assembly_board.show_whole_weapon)
-	for handle in GameSession.library.handles:
-		_add_part(handle)
-	for fitting in GameSession.library.fittings:
-		if SaveManager.progress.has_item(fitting.id, fitting.price):
-			_add_part(fitting)
+	for part: PartData in GameSession.library.handles + GameSession.library.fittings:
+		_add_part(part)
+	GameSession.fitting_bought.connect(_refresh.unbind(1))
 	_refresh()
+	if GameSession.assembly.heads.size() > 1:
+		# A new head lies beside the weapon. The bench gets its size after this frame.
+		await get_tree().process_frame
+		_assembly_board.show_whole_weapon()
 
 
 func _input(event: InputEvent) -> void:
@@ -77,15 +82,47 @@ func _add_part(part: PartData) -> void:
 	var button := Button.new()
 	button.set_script(PART_BUTTON_SCRIPT)
 	button.set("part", part)
-	button.text = part.display_name
-	if part.granted_trait != null:
-		button.text += "\n" + part.granted_trait.display_name
 	button.tooltip_text = part.description
 	button.toggle_mode = true
 	button.custom_minimum_size = Vector2(0, 64)
 	button.pressed.connect(_hold.bind(part))
 	_part_list.add_child(button)
 	_buttons[part] = button
+
+
+func _describe(part: PartData) -> String:
+	if part.kind != PartData.Kind.FITTING:
+		return part.display_name
+	var owned: int = SaveManager.progress.stock.get(part.id, 0)
+	return "%s\n%s, %d left" % [
+		part.display_name, part.granted_trait.display_name,
+		owned - GameSession.assembly.fittings.count(part)
+	]
+
+
+## Heads that were taken off the weapon wait here.
+func _show_spare_heads() -> void:
+	var spares := GameSession.assembly.spare_heads
+	# Only touch what changed: this also runs in the middle of a click on one of the buttons.
+	for head: WeaponHead in _spare_buttons.keys():
+		if head not in spares:
+			_spare_buttons[head].queue_free()
+			_spare_buttons.erase(head)
+	for head in spares:
+		if head not in _spare_buttons:
+			var button := Button.new()
+			button.text = "%s\nput back" % head.part().display_name
+			button.custom_minimum_size = Vector2(0, 64)
+			button.pressed.connect(_put_back.bind(head))
+			_spare_list.add_child(button)
+			_spare_buttons[head] = button
+		_spare_buttons[head].disabled = _binding_held or _revealing or _finishing
+
+
+func _put_back(head: WeaponHead) -> void:
+	GameSession.assembly.put_back_head(head)
+	_assembly_board.show_whole_weapon()
+	_on_assembly_changed()
 
 
 func _hold(part: PartData) -> void:
@@ -142,20 +179,24 @@ func _refresh() -> void:
 	var assembly := GameSession.assembly
 	for part in _buttons:
 		_buttons[part].set_pressed_no_signal(part == _assembly_board.held_part)
+		_buttons[part].text = _describe(part)
+		_buttons[part].visible = SaveManager.progress.has_item(part.id, part.price)
 		_buttons[part].disabled = (
-			_binding_held or _revealing or _finishing or not assembly.has_room_for(part)
+			_binding_held or _revealing or _finishing or not GameSession.can_place(part)
 		)
-	_weapon_label.text = GameSession.blueprint.display_name
+	_show_spare_heads()
+	_weapon_label.text = ForgedWeapon.title_of(ForgedWeapon.blueprints_of(assembly.heads))
 	_power_label.text = "Power  ·  %s" % GameSession.power.display_name
 	var installed_traits: Array[String] = []
 	for fitting in assembly.fittings:
-		if fitting.granted_trait != null:
+		if fitting.granted_trait.display_name not in installed_traits:
 			installed_traits.append(fitting.granted_trait.display_name)
-	_traits_label.text = "Fittings  ·  %s" % (
-		", ".join(installed_traits) if not installed_traits.is_empty() else "None installed"
+	_traits_label.text = "Traits  ·  %s" % (
+		", ".join(installed_traits) if not installed_traits.is_empty() else "None"
 	)
 	_segments_label.text = "Handle segments  ·  %d" % assembly.handles.size()
-	_fittings_label.text = "Fittings  ·  %d / %d" % [assembly.fittings.size(), WeaponAssembly.MAX_FITTINGS]
+	_heads_label.text = "Heads  ·  %d" % assembly.heads.size()
+	_fittings_label.text = "Fittings  ·  %d" % assembly.fittings.size()
 	if not assembly.is_finished():
 		_problem_label.text = assembly.problem()
 	else:

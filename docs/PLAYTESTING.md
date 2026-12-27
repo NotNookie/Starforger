@@ -8,16 +8,21 @@ Play one order per mold in the browser and again on Windows. Include the trident
 - [ ] Dragging a star takes its lines along, and it stays where it is dropped
 - [ ] Both powers of a material can be finished, and they give the right power
 - [ ] Lines glow when they are right, and the shape finishes as soon as all of them glow
+- [ ] A shape that looks right is never refused, and one that looks wrong never finishes. If either happens, take a screenshot before moving anything
 - [ ] Shuffle gives a new tangle. Hint moves one star to its right spot: free once per order, then 5 coins
 - [ ] Hammering: dragging links sparks, and missing one does not stop the game
 - [ ] Hammering: at a fork, the real spark is a gold star, and the blue fake is never in its way
 - [ ] A happy customer's new line draws itself in the shop window, and nobody else gets one
 - [ ] With the 5th line, they hand over their blueprint, and the weapon is in the sidebar
 - [ ] Finishing a constellation teaches its blueprint
-- [ ] After 6 orders, the shape disappears, and "Look again" brings it back
+- [ ] The shape to copy stays visible until the puzzle is finished
 - [ ] Buying takes the right amount of money, and items show up when crafting
 - [ ] The dotted bench has no cell restrictions. Head, handles and fittings can be dragged to different positions
 - [ ] Handle ends snap together when close, and fittings attach anywhere on the head or handle
+- [ ] Forge a second axe head, flip it with F and join it on. It should look like a double axe, and be easy to work out without help
+- [ ] Right-click an extra head: it goes to the parts list and can be put back
+- [ ] Buy the same fitting twice and use both. Try a silly amount of heads, handles and fittings
+- [ ] An order that hints at two heads is clear enough, and worth the extra work
 - [ ] R rotates loose and installed parts, and right-click removes installed handles and fittings
 - [ ] All parts must connect into one weapon before binding
 - [ ] Short and long segments extend the weapon without charging gold
@@ -28,6 +33,11 @@ Play one order per mold in the browser and again on Windows. Include the trident
 - [ ] Assembly shows weapon information without predicting the customer’s verdict
 - [ ] Click and Space both start the bellows. Tap on each meeting with sound off. Check early, late and missed taps.
 - [ ] Try A/D, arrows and mouse steering. Release to coast, reverse to brake and release the mouse outside the board.
+- [ ] Iron feels easy, Emberstone and Adderglass medium, and Moonsilver hard, in all four minigames
+- [ ] Moonsilver is hard but fair: can you reach 80% quality after some practice?
+- [ ] Rare requests feel worth the extra work, and do not come too early (after 5 orders)
+- [ ] The bellows: steady with Iron at first, uneven with the others. Is it still fair with Moonsilver?
+- [ ] The pour: only the glowing star fills, and it is clear which one is next. Is there enough time with Moonsilver?
 - [ ] Check that losing focus pauses the forge until fresh input.
 - [ ] Waiting costs no cooling time. Returning to a filled star never changes its grade. Early completion and timeout both reach hammering.
 - [ ] Still holding Space when heat ends does not start the pour
@@ -39,6 +49,9 @@ Play one order per mold in the browser and again on Windows. Include the trident
 - [ ] The Shop and Forge tabs go back and forth, and nothing is lost: picks, star puzzle, parts on the bench. They are gone while heating, pouring and hammering
 - [ ] The sidebar only shows in the forge, and cannot be clicked during a minigame
 - [ ] A bought fitting shows up in the parts list, and the weapon on the bench stays
+- [ ] After 5 orders the rent is due. Paying starts the next day. Closing the game does not skip it
+- [ ] Without enough coins it is game over. Constellations and weapons stay, the rest starts over
+- [ ] The rent is a worry, but not hopeless. Which day did you reach?
 - [ ] Money, supplies and the sky map are still right after closing and reopening
 
 Then try to break it: click fast, drag off the edge, resize the window, spend all the money, make the wrong weapon.
@@ -56,8 +69,6 @@ Do not explain anything. Write down where they stop, what they say, and what the
 5. Was the hammering too easy, too hard, or about right? How did you tell the fake sparks apart?
 6. Which part was the most fun, and which was the dullest?
 7. Would you serve another customer?
-
-Watch closely after the 6th order, when the shape starts disappearing. Do they understand what changed?
 
 ## Reporting a problem
 

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CustomerData" load_steps=8 format=3 uid="uid://dx68v68e8xcui"]
+[gd_resource type="Resource" script_class="CustomerData" load_steps=9 format=3 uid="uid://dx68v68e8xcui"]
 
 [ext_resource type="Script" uid="uid://c60xugwrx4dj3" path="res://core/data/order_data.gd" id="1_6c6vv"]
 [ext_resource type="Resource" uid="uid://cunrvwc1u4t0j" path="res://data/blueprints/whip.tres" id="1_jexws"]
@@ -7,13 +7,14 @@
 [ext_resource type="Script" uid="uid://d4jn8ohf5bor4" path="res://core/data/customer_data.gd" id="4_jexws"]
 [ext_resource type="Resource" path="res://data/orders/scorpio_no_fetching.tres" id="5_5rfvy"]
 [ext_resource type="Resource" path="res://data/orders/scorpio_cold_whip.tres" id="6_w5sl7"]
+[ext_resource type="Resource" path="res://data/orders/scorpio_two_stings.tres" id="o_scorpio_two_stings"]
 
 [resource]
 script = ExtResource("4_jexws")
 id = &"scorpio"
 display_name = "Scorpio"
 color = Color(0.419608, 0.247059, 0.619608, 1)
-orders = Array[ExtResource("1_6c6vv")]([ExtResource("2_14k5l"), ExtResource("3_ho4rx"), ExtResource("5_5rfvy"), ExtResource("6_w5sl7")])
+orders = Array[ExtResource("1_6c6vv")]([ExtResource("2_14k5l"), ExtResource("3_ho4rx"), ExtResource("5_5rfvy"), ExtResource("6_w5sl7"), ExtResource("o_scorpio_two_stings")])
 constellation_stars = PackedVector2Array(0.12, 0.12, 0.4, 0.24, 0.56, 0.5, 0.52, 0.78, 0.74, 0.9, 0.9, 0.68)
 constellation_links = Array[Vector2i]([Vector2i(0, 1), Vector2i(1, 2), Vector2i(2, 3), Vector2i(3, 4), Vector2i(4, 5)])
 constellation_reward = ExtResource("1_jexws")

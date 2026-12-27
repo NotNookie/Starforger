@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="BlueprintData" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="BlueprintData" load_steps=4 format=3 uid="uid://dosav24ac32fq"]
 
 [ext_resource type="Resource" path="res://data/parts/trident_head.tres" id="1"]
-[ext_resource type="Script" path="res://core/data/blueprint_data.gd" id="2"]
-[ext_resource type="Texture2D" path="res://assets/art/molds/trident.svg" id="3"]
+[ext_resource type="Script" uid="uid://br5war0tro2m7" path="res://core/data/blueprint_data.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://dokwwwfidc2v5" path="res://assets/art/molds/trident.svg" id="3"]
 
 [resource]
 script = ExtResource("2")
@@ -15,3 +15,6 @@ mold_shape = ExtResource("3")
 head = ExtResource("1")
 handle_socket = Vector2(0.5, 0.8)
 groove = PackedVector2Array(0.195, 0.16, 0.195, 0.43, 0.21, 0.51, 0.25, 0.57, 0.31, 0.61, 0.39, 0.625, 0.61, 0.625, 0.69, 0.61, 0.75, 0.57, 0.79, 0.51, 0.805, 0.43, 0.805, 0.16)
+cavities = Array[float]([0.05, 0.16, 0.34, 0.66, 0.84, 0.95])
+inlet = 0.5
+cooling_seconds = 9.0

@@ -3,6 +3,11 @@ extends TestSuite
 const FRAME: float = 1.0 / 60.0
 
 var _step: ForgeStepData = ForgeStepData.new()
+var _random: RandomNumberGenerator = RandomNumberGenerator.new()
+
+
+func _init() -> void:
+	_random.seed = 7
 
 
 func test_bellows_wait_and_do_not_score_the_start_press() -> void:
@@ -35,9 +40,31 @@ func test_early_attempt_spends_only_one_pair() -> void:
 	heat.tap()
 	heat.advance(heat.meeting(0))
 	heat.tap()
-	heat.advance(heat.interval)
+	heat.advance(heat.beats[1])
 	heat.tap()
 	check_equal(heat.scores, [0.0, 1.0] as Array[float], "early and perfect")
+
+
+func test_bellows_start_steady_then_get_uneven_and_faster() -> void:
+	var easy := HeatBalance.new(_step, 0.0, _random)
+	check_equal(easy.beats, [1.5, 1.5, 1.5, 1.5] as Array[float], "first customer")
+	for i in 20:
+		var hard := HeatBalance.new(_step, 1.0, _random)
+		check_equal(hard.beats.size(), _step.most_pairs, "beats at the hardest")
+		for beat in hard.beats.size():
+			check(hard.beats[beat] >= HeatBalance.SHORTEST_BEAT, "too fast to react")
+			check(hard.meeting(beat) > hard.beat_start(beat) + 0.35, "no time to watch the lights")
+		var changes := hard.beats.map(func(beat: float) -> int: return roundi(beat * 10.0))
+		check(changes.min() + 2 <= changes.max(), "steady rhythm %s" % [hard.beats])
+
+
+func test_every_uneven_beat_can_be_perfect() -> void:
+	var heat := HeatBalance.new(_step, 1.0, _random)
+	heat.tap()
+	for i in heat.beats.size():
+		heat.advance(heat.meeting(i) - heat.elapsed)
+		heat.tap()
+	check_equal(heat.score(), 1.0, "score")
 
 
 func test_grooves_fit_each_mask() -> void:
@@ -45,8 +72,10 @@ func test_grooves_fit_each_mask() -> void:
 		var image := bp.mold_shape.get_image()
 		check(bp.groove.size() >= 2 and bp.cooling_seconds > 0, str(bp.id))
 		var last := 0.0
+		check(bp.cavities.size() >= _step.most_stars, "%s has too few stars" % bp.id)
 		for star in bp.cavities:
-			check(star > last and star < 1.0 and star != bp.inlet, str(bp.id))
+			check(star >= last + 0.05 and star < 1.0, "%s stars too close" % bp.id)
+			check(absf(star - bp.inlet) >= 0.09, "%s star too close to the start" % bp.id)
 			last = star
 		for i in range(1, bp.groove.size()):
 			check(bp.groove[i] != bp.groove[i - 1], "zero length")
@@ -56,33 +85,65 @@ func test_grooves_fit_each_mask() -> void:
 				check(image.get_pixelv(pixel).a > 0.5, "%s off mask %s" % [bp.id, point])
 
 
-func test_perfect_from_both_sides() -> void:
+func test_every_mold_can_be_perfect() -> void:
 	for bp in GameSession.library.blueprints:
-		for first: int in [-1, 1]:
-			var pour := MoldPour.new(_step, bp)
-			var direction := first
-			for frame in 600:
-				if pour.is_finished():
-					break
-				if pour.scores.count(0.0) == 2:
-					direction = -first
-				var steer := direction if pour.velocity * direction < 0.24 else 0
-				pour.advance(FRAME, steer)
-			check(pour.is_finished() and pour.time_left > 0.0, "early finish")
-			check_equal(pour.score(), 1.0, str(bp.id))
+		for difficulty: float in [0.0, 0.5, 1.0]:
+			var pour := MoldPour.new(_step, bp, difficulty, _random)
+			while not pour.is_finished():
+				pour.advance(FRAME, _steer(pour))
+			check(pour.time_left > 0.0, "%s ran out of time at %.1f" % [bp.id, difficulty])
+			check_equal(pour.score(), 1.0, "%s at %.1f" % [bp.id, difficulty])
 
 
-func test_timeout_and_return_pass() -> void:
-	var pour := MoldPour.new(_step, GameSession.library.blueprints[0])
+## Fast between stars, slow when reaching one.
+func _steer(pour: MoldPour) -> int:
+	var gap := pour.stars[pour.next_star()] - pour.distance
+	var way := int(signf(gap))
+	var wanted := 0.24 if absf(gap) < 0.12 else 0.55
+	if pour.velocity * way > wanted + 0.04:
+		return -way
+	return way if pour.velocity * way < wanted else 0
+
+
+func test_pour_gets_more_stars_and_longer_routes() -> void:
+	var travel := func(pour: MoldPour) -> float:
+		var total := 0.0
+		var at := pour.layout.inlet
+		for star in pour.route:
+			total += absf(pour.stars[star] - at)
+			at = pour.stars[star]
+		return total
+	var axe := GameSession.library.blueprints[0]
+	for i in 10:
+		var easy := MoldPour.new(_step, axe, 0.0, _random)
+		var hard := MoldPour.new(_step, axe, 1.0, _random)
+		check_equal(easy.stars.size(), _step.stars, "stars for the first customer")
+		check_equal(hard.stars.size(), _step.most_stars, "stars at the hardest")
+		check(travel.call(hard) > travel.call(easy) * 1.5, "the hard route is not longer")
+		var visited := hard.route.duplicate()
+		visited.sort()
+		check_equal(visited, range(hard.stars.size()), "every star once")
+
+
+func test_only_the_next_star_fills() -> void:
+	var pour := MoldPour.new(_step, _simple_mold())
+	pour.route = [1, 0, 2, 3]
 	pour.advance(20.0, 0)
 	check_equal(pour.time_left, 8.0, "idle")
 	pour.advance(2.0, 1)
-	check_equal(pour.scores, [0.0, 0.0, 0.4, 0.4] as Array[float], "fast crossing")
-	pour.advance(0.4, -1)
+	check_equal(pour.scores, [0.0, 0.0, 0.0, 0.0] as Array[float], "wrong side first")
+	pour.advance(2.5, -1)
+	check_equal(pour.scores, [0.4, 0.4, 0.0, 0.0] as Array[float], "fast crossing in order")
+	check_equal(pour.next_star(), 2, "next star")
 	pour.advance(8.0, 0)
 	check(pour.is_finished(), "timeout")
-	check_equal(pour.scores[3], 0.4, "return cannot rescore")
-	check_equal(pour.scores[0], 0.0, "unreached")
+	check_equal(pour.scores[3], 0.0, "unreached")
+
+
+func _simple_mold() -> BlueprintData:
+	var mold := BlueprintData.new()
+	mold.cavities = [0.1, 0.3, 0.7, 0.9]
+	return mold
 
 
 func test_braking_and_neutral() -> void:
@@ -96,7 +157,8 @@ func test_braking_and_neutral() -> void:
 
 
 func test_revisit_keeps_first_grade_and_emits_once() -> void:
-	var pour := MoldPour.new(_step, GameSession.library.blueprints[0])
+	var pour := MoldPour.new(_step, _simple_mold())
+	pour.route = [2, 3, 1, 0]
 	var hits: Array[int] = []
 	pour.filled.connect(func(index: int, _grade: float) -> void: hits.append(index))
 	for frame in 90:

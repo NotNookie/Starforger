@@ -77,7 +77,12 @@ func test_every_order_can_be_filled_perfectly() -> void:
 		for blueprint in order.accepted_blueprints:
 			check(blueprint in _library.blueprints, "%s wants an unlisted blueprint" % order.id)
 		check(order.wanted_power in powers, "%s: no sky hides that power" % order.id)
-		check(order.wanted_traits.size() <= WeaponAssembly.MAX_FITTINGS, "%s wants too much" % order.id)
+		check(order.wanted_heads.size() != 1, "%s: leave wanted_heads empty for one head" % order.id)
+		for head in order.wanted_heads:
+			check(head in _library.blueprints, "%s wants an unlisted head" % order.id)
+		if not order.wanted_heads.is_empty():
+			for blueprint in order.accepted_blueprints:
+				check(blueprint in order.wanted_heads, "%s accepts a head it does not want" % order.id)
 		for wanted in order.wanted_traits:
 			check(wanted in traits, "%s: no fitting gives %s" % [order.id, wanted.id])
 
@@ -158,3 +163,18 @@ func test_ids_are_unique() -> void:
 			var id: StringName = item.get(&"id")
 			check(not id.is_empty() and id not in seen, "missing or repeated id in %s" % item.resource_path)
 			seen[id] = true
+
+
+func test_rarer_requests_want_more_and_pay_more() -> void:
+	var pays: Array[Array] = [[], [], []]
+	for order in _all_orders():
+		var rarity := GameSession.wanted_rarity(order)
+		var extras := order.wanted_traits.size() + maxi(order.wanted_heads.size() - 1, 0)
+		pays[rarity].append(order.full_pay)
+		match rarity:
+			MaterialData.Rarity.COMMON:
+				check(extras <= 1, "%s wants a lot for a common material" % order.id)
+			MaterialData.Rarity.RARE:
+				check(extras >= 2, "%s wants too little for a rare material" % order.id)
+	check(pays[0].max() < pays[1].min(), "a common request pays more than an uncommon one")
+	check(pays[1].max() < pays[2].min(), "an uncommon request pays more than a rare one")

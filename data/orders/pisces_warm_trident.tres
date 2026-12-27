@@ -14,4 +14,4 @@ message = "A trident! We both dreamed of one, so it must mean something. The dee
 accepted_blueprints = Array[ExtResource("s1")]([ExtResource("b_trident")])
 wanted_power = ExtResource("t_burning")
 wanted_traits = Array[ExtResource("s3")]([ExtResource("t_swift")])
-full_pay = 90
+full_pay = 100

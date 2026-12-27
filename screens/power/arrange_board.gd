@@ -50,6 +50,12 @@ func give_hint() -> void:
 	)
 
 
+func _notification(what: int) -> void:
+	# The button may be let go outside the game, where it cannot be seen.
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_drop_star()
+
+
 func _gui_input(event: InputEvent) -> void:
 	if not can_change() or not event is InputEventMouse:
 		return
@@ -60,12 +66,14 @@ func _gui_input(event: InputEvent) -> void:
 			if _held_star != NO_STAR:
 				_grab_offset = stars[_held_star] - pointer
 				_hinted_star = NO_STAR
-		elif _held_star != NO_STAR:
-			_held_star = NO_STAR
-			_check_shape()
+		else:
+			_drop_star()
 	elif event is InputEventMouseMotion and _held_star != NO_STAR:
-		_puzzle.move_star(_held_star, pointer + _grab_offset)
-		_show_puzzle()
+		if event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+			_puzzle.move_star(_held_star, pointer + _grab_offset)
+			_show_puzzle()
+		else:
+			_drop_star()
 	var pointed := _held_star if _held_star != NO_STAR else _star_near(pointer)
 	if pointed != _pointed_star:
 		_pointed_star = pointed
@@ -76,6 +84,12 @@ func _scramble(count: int) -> void:
 	var random := RandomNumberGenerator.new()
 	random.randomize()
 	_puzzle.scramble(count, random)
+
+
+func _drop_star() -> void:
+	if _held_star != NO_STAR:
+		_held_star = NO_STAR
+		_check_shape()
 
 
 func _show_puzzle() -> void:
@@ -99,6 +113,7 @@ func _check_shape() -> void:
 ## More steps can be added to the tween. They run after the stars arrive.
 func _glide_to(positions: PackedVector2Array) -> Tween:
 	_is_gliding = true
+	_held_star = NO_STAR
 	_pointed_star = NO_STAR
 	var from := stars.duplicate()
 	var to := positions.duplicate()

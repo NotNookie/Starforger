@@ -13,6 +13,7 @@ extends Resource
 @export var item_bought: AudioStream
 @export var weapon_sold: AudioStream
 @export var constellation_finished: AudioStream
+@export var shop_lost: AudioStream
 
 @export_group("Crafting")
 @export var star_moved: AudioStream

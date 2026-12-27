@@ -31,6 +31,7 @@ func _ready() -> void:
 	EventBus.constellation_finished.connect(
 		func(_customer: CustomerData) -> void: _play_sfx(LIBRARY.constellation_finished)
 	)
+	EventBus.shop_lost.connect(func() -> void: _play_sfx(LIBRARY.shop_lost))
 	_play_music(LIBRARY.title_music)
 
 
@@ -62,7 +63,8 @@ func _on_stage_changed(stage: GameSession.Stage) -> void:
 	match stage:
 		GameSession.Stage.TITLE:
 			_play_music(LIBRARY.title_music)
-		GameSession.Stage.SHOP, GameSession.Stage.HANDOVER, GameSession.Stage.SKY_MAP:
+		GameSession.Stage.SHOP, GameSession.Stage.HANDOVER, GameSession.Stage.SKY_MAP, \
+		GameSession.Stage.DAY_END:
 			_play_music(LIBRARY.shop_music)
 		_:
 			_play_music(LIBRARY.crafting_music)

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="OrderData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://core/data/order_data.gd" id="s_order"]
+[ext_resource type="Script" path="res://core/data/blueprint_data.gd" id="s_blueprint"]
+[ext_resource type="Script" path="res://core/data/trait_data.gd" id="s_trait"]
+[ext_resource type="Resource" path="res://data/blueprints/hammer.tres" id="b_hammer"]
+[ext_resource type="Resource" path="res://data/traits/frozen.tres" id="t_frozen"]
+[ext_resource type="Resource" path="res://data/traits/steady.tres" id="t_steady"]
+[ext_resource type="Resource" path="res://data/traits/bleed.tres" id="t_bleed"]
+[ext_resource type="Resource" path="res://data/traits/stun.tres" id="t_stun"]
+
+[resource]
+script = ExtResource("s_order")
+id = &"taurus_more_things"
+message = "I met a fellow whose hammer had THINGS on it. I want more things than him. It should swing straight, leave a mark that stays, and make people sit down. And give it a nasty chill. He hates the cold."
+accepted_blueprints = Array[ExtResource("s_blueprint")]([ExtResource("b_hammer")])
+wanted_power = ExtResource("t_frozen")
+wanted_traits = Array[ExtResource("s_trait")]([ExtResource("t_steady"), ExtResource("t_bleed"), ExtResource("t_stun")])
+full_pay = 145

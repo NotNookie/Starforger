@@ -2,8 +2,6 @@ extends Control
 ## Choose one of the powers the material offers, then rearrange its constellation.
 
 const CHOICE_SIZE: Vector2 = Vector2(570, 380)
-## How long the shape shows when it must be remembered.
-const LOOK_SECONDS: float = 6.0
 
 var _shape: PowerShape
 
@@ -13,8 +11,6 @@ var _shape: PowerShape
 @onready var _puzzle_row: HBoxContainer = %PuzzleRow
 @onready var _arrange_board: ArrangeBoard = %ArrangeBoard
 @onready var _target_view: ShapeView = %TargetView
-@onready var _look_button: Button = %LookButton
-@onready var _look_timer: Timer = %LookTimer
 @onready var _buttons: HBoxContainer = %Buttons
 @onready var _shuffle_button: Button = %ShuffleButton
 @onready var _hint_button: Button = %HintButton
@@ -31,8 +27,6 @@ func _ready() -> void:
 		views.append(_add_choice(PowerShape.from_sky(sky, picture)))
 	_arrange_board.star_moved.connect(EventBus.star_moved.emit)
 	_arrange_board.solved.connect(_on_solved)
-	_look_button.pressed.connect(_show_target)
-	_look_timer.timeout.connect(_hide_target)
 	_shuffle_button.pressed.connect(_on_shuffle_pressed)
 	_hint_button.pressed.connect(_on_hint_pressed)
 	_continue_button.pressed.connect(_on_continue_pressed)
@@ -66,7 +60,7 @@ func _choose(shape: PowerShape, view: ShapeView) -> void:
 	_title.text = shape.power.display_name
 	_target_view.show_shape(shape)
 	_arrange_board.start(shape, GameSession.scrambled_star_count())
-	_show_target()
+	_hint_label.text = "Drag the stars until they match the small shape. Lines glow when they are right."
 	_fly_stars(chosen_stars, [_arrange_board])
 
 
@@ -90,22 +84,6 @@ func _fly_stars(from: PackedVector2Array, views: Array[ShapeView]) -> void:
 	)
 
 
-func _show_target() -> void:
-	_target_view.show()
-	_look_button.hide()
-	if GameSession.is_shape_from_memory():
-		_hint_label.text = "Remember this shape. It will fade soon."
-		_look_timer.start(LOOK_SECONDS)
-	else:
-		_hint_label.text = "Drag the stars until they match the small shape. Lines glow when they are right."
-
-
-func _hide_target() -> void:
-	_target_view.hide()
-	_look_button.show()
-	_hint_label.text = "Drag the stars into the shape you saw."
-
-
 func _refresh_hint_button() -> void:
 	var price := GameSession.hint_price()
 	_hint_button.text = "Hint (free)" if price == 0 else "Hint (%d coins)" % price
@@ -124,9 +102,7 @@ func _on_hint_pressed() -> void:
 
 
 func _on_solved() -> void:
-	_look_timer.stop()
 	_target_view.hide()
-	_look_button.hide()
 	_hint_label.text = _shape.power.description
 	_shuffle_button.disabled = true
 	_hint_button.disabled = true

@@ -46,6 +46,8 @@ func test_save_and_load_round_trip() -> void:
 	before.bought_blueprints.append(&"hammer")
 	before.stock[&"moonsilver"] = 2
 	before.lines[&"orion"] = 3
+	before.day = 3
+	before.orders_today = 2
 	SaveManager.save_progress()
 	SaveManager.load_progress()
 	var after := SaveManager.progress
@@ -94,3 +96,53 @@ func test_bad_or_old_saves_are_safe() -> void:
 	check_equal(first_shop.money, 73, "money from a save made before the sky map")
 	var old := Progress.from_dict({"version": 1, "discovered": ["orion"], "best_stars": {}})
 	check_equal(old.to_dict(), Progress.new().to_dict(), "first prototype save")
+
+
+func test_rent_is_due_after_a_full_day() -> void:
+	var progress := Progress.new()
+	progress.money = 1000
+	check(not progress.pay_rent(), "paid before it was due")
+	for left in range(RentRules.ORDERS_PER_DAY - 1, -1, -1):
+		progress.fill_order()
+		check_equal(progress.orders_left_today(), left, "orders left today")
+	check(progress.is_rent_due(), "the rent is not due")
+	progress.money = RentRules.FIRST_RENT - 1
+	check(not progress.pay_rent(), "paid without enough coins")
+	check_equal(progress.day, 1, "day without paying")
+	progress.money = RentRules.FIRST_RENT
+	check(progress.pay_rent(), "exactly enough was refused")
+	check_equal(progress.money, 0, "coins left")
+	check_equal(progress.day, 2, "day after paying")
+	check(not progress.is_rent_due(), "due again at once")
+	check_equal(progress.orders_filled, RentRules.ORDERS_PER_DAY, "orders filled in total")
+
+
+func test_rent_grows_and_then_stops() -> void:
+	check_equal(RentRules.rent_for(1), RentRules.FIRST_RENT, "first day")
+	check(RentRules.rent_for(2) > RentRules.rent_for(1), "the second day costs the same")
+	check_equal(RentRules.rent_for(100), RentRules.HIGHEST_RENT, "much later")
+
+
+func test_a_new_shop_keeps_the_stars_and_the_weapons() -> void:
+	var progress := Progress.new()
+	var customer := _customer()
+	progress.earn_line(customer)
+	progress.bought_blueprints.append(&"hammer")
+	progress.stock[&"moonsilver"] = 2
+	progress.money = 3
+	progress.day = 4
+	for order in 7:
+		progress.fill_order()
+	progress.open_new_shop()
+	check_equal(progress.line_count(customer), 1, "lines")
+	check(&"hammer" in progress.bought_blueprints, "the hammer was lost")
+	progress.lines.clear()
+	progress.bought_blueprints.clear()
+	check_equal(progress.to_dict(), Progress.new().to_dict(), "everything else")
+
+
+func test_saves_from_before_the_rent_start_on_day_1() -> void:
+	var old := Progress.from_dict({"version": 3, "money": 300, "orders_filled": 12})
+	check_equal(old.day, 1, "day")
+	check_equal(old.orders_left_today(), RentRules.ORDERS_PER_DAY, "orders left")
+	check_equal(Progress.from_dict({"version": 3, "day": 0}).day, 1, "bad day")

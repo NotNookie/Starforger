@@ -24,3 +24,6 @@ signal part_placed(part: PartData)
 signal weapon_sold(verdict: WeaponJudge.Verdict)
 @warning_ignore("unused_signal")
 signal constellation_finished(customer: CustomerData)
+## The player could not pay the rent.
+@warning_ignore("unused_signal")
+signal shop_lost

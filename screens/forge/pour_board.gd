@@ -14,10 +14,19 @@ var _left: float
 var _right: float
 var _splash: float = 0.0
 var _impact: float
+var _cooling_seconds: float
+## Makes the next star breathe.
+var _pulse: float = 0.0
 
 
-func start(step: ForgeStepData, blueprint: BlueprintData, material: Color) -> void:
-	pour = MoldPour.new(step, blueprint)
+func start(
+	step: ForgeStepData, blueprint: BlueprintData, material: Color, difficulty: float = 0.0
+) -> void:
+	var random := RandomNumberGenerator.new()
+	random.randomize()
+	pour = MoldPour.new(step, blueprint, difficulty, random)
+	_cooling_seconds = pour.time_left
+	_pulse = 0.0
 	pour.filled.connect(_on_fill)
 	_material = material
 	_path = Curve2D.new()
@@ -35,7 +44,7 @@ func _point(distance: float) -> Vector2:
 
 func _on_fill(index: int, grade: float) -> void:
 	if grade < 1.0:
-		_impact = pour.layout.cavities[index]
+		_impact = pour.stars[index]
 		_splash = 0.28
 	star_filled.emit(grade)
 
@@ -81,6 +90,7 @@ func _gui_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	if paused:
 		return
+	_pulse += delta
 	_splash = maxf(0.0, _splash - delta)
 	_tilt = move_toward(_tilt, 0.15 * direction(), delta * 1.8)
 	if finishing:
@@ -98,7 +108,7 @@ func _draw() -> void:
 	if pour == null:
 		return
 	var center := size / 2.0 - Vector2(0, 14)
-	var fraction := pour.time_left / pour.layout.cooling_seconds
+	var fraction := pour.time_left / _cooling_seconds
 	var hot := _material.lerp(FIRE, 0.3 + fraction * 0.7)
 	var metal := Color("344265")
 	if finishing:
@@ -112,15 +122,20 @@ func _draw() -> void:
 		for i in 97:
 			trail.append(_point(lerpf(_left, _right, i / 96.0)))
 		draw_polyline(trail, hot, 8, true)
-	for i in pour.scores.size():
-		var at := _point(pour.layout.cavities[i])
+	var next := pour.next_star()
+	if next != -1 and not finishing:
+		_draw_way_to(pour.stars[next])
+	for i in pour.stars.size():
+		var at := _point(pour.stars[i])
 		var grade := pour.scores[i]
 		if grade > 0:
 			_glow(at, 38 * grade, GOLD)
 			_star(at, 15, FIRE.lerp(GOLD, grade).darkened((1.0 - grade) * 0.55))
+		elif i == next and not finishing:
+			_glow(at, 40.0 + 10.0 * sin(_pulse * 5.0), GOLD)
+			_star(at, 21, Color.WHITE)
 		else:
-			_star(at, 16, STEEL)
-			_star(at, 8, INK)
+			_star(at, 13, STEEL)
 	if _splash > 0.0:
 		for i in 7:
 			var offset := Vector2.UP.rotated(i * TAU / 7) * (54 - _splash * 150)
@@ -144,3 +159,11 @@ func _draw() -> void:
 	_label(bar + Vector2(530, 11), "%.1f s" % pour.time_left, GOLD)
 	if paused:
 		_label(bar - Vector2(140, -11), "Tilt to resume")
+
+
+## Lights up the groove between the metal and the next star.
+func _draw_way_to(star: float) -> void:
+	var way := PackedVector2Array()
+	for i in 33:
+		way.append(_point(lerpf(pour.distance, star, i / 32.0)))
+	draw_polyline(way, Color(GOLD, 0.6), 5, true)

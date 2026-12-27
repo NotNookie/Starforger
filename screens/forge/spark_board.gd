@@ -37,13 +37,15 @@ func _ready() -> void:
 	set_process(false)
 
 
-func start(step: ForgeStepData, weapon_shape: Texture2D, metal_color: Color) -> void:
+func start(
+	step: ForgeStepData, weapon_shape: Texture2D, metal_color: Color, difficulty: float
+) -> void:
 	_weapon_shape = weapon_shape
 	_metal_color = metal_color
 	var random := RandomNumberGenerator.new()
 	random.randomize()
 	# The size settles after this frame, so use the size this board always asks for.
-	trail = SparkTrail.new(custom_minimum_size, step, random)
+	trail = SparkTrail.new(custom_minimum_size, step, difficulty, random)
 	set_process(true)
 
 

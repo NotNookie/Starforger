@@ -14,6 +14,7 @@ var _refreshers: Array[Callable] = []
 @onready var _blueprint_list: VBoxContainer = %BlueprintList
 @onready var _material_list: VBoxContainer = %MaterialList
 @onready var _fitting_list: VBoxContainer = %FittingList
+@onready var _head_list: VBoxContainer = %HeadList
 
 
 func _ready() -> void:
@@ -23,6 +24,8 @@ func _ready() -> void:
 		_add_material(material)
 	for fitting in GameSession.library.fittings:
 		_add_fitting(fitting)
+	for blueprint in GameSession.library.blueprints:
+		_add_extra_head(blueprint)
 	GameSession.stage_changed.connect(_refresh.unbind(1))
 	GameSession.money_changed.connect(_refresh.unbind(1))
 	GameSession.pick_made.connect(_refresh)
@@ -45,7 +48,10 @@ func _add_material(material: MaterialData) -> void:
 	_refreshers.append(func() -> void:
 		var is_owned := SaveManager.progress.has_item(material.id, material.price)
 		button.disabled = not _is_open() or not (is_owned or _can_afford(material.price))
-		button.text = _describe(material, _stock_note(material.id, material.price))
+		button.text = "%s\n%s" % [
+			_describe(material, _stock_note(material.id, material.price)),
+			RarityRules.NAMES[material.rarity]
+		]
 	)
 
 
@@ -53,9 +59,31 @@ func _add_material(material: MaterialData) -> void:
 func _add_fitting(fitting: PartData) -> void:
 	var button := _add_button(_fitting_list, GameSession.buy_fitting.bind(fitting))
 	_refreshers.append(func() -> void:
-		var is_owned := SaveManager.progress.has_item(fitting.id, fitting.price)
-		button.disabled = not _is_open() or is_owned or not _can_afford(fitting.price)
-		button.text = _describe(fitting, _stock_note(fitting.id, fitting.price))
+		var count: int = SaveManager.progress.stock.get(fitting.id, 0)
+		var note := "%d coins" % fitting.price
+		if count > 0:
+			note += ", you have %d" % count
+		button.disabled = not _is_open() or not _can_afford(fitting.price)
+		button.text = _describe(fitting, note)
+	)
+
+
+## Each extra head is forged like the first one, from the same material.
+func _add_extra_head(blueprint: BlueprintData) -> void:
+	var button := _add_button(_head_list, GameSession.forge_extra_head.bind(blueprint))
+	_refreshers.append(func() -> void:
+		button.visible = SaveManager.progress.owns_blueprint(blueprint)
+		if not _head_list.visible:
+			return
+		var material := GameSession.material
+		var is_in_stock := SaveManager.progress.has_items(
+			material.id, material.price, GameSession.assembly.forged_count() + 1
+		)
+		button.disabled = not GameSession.can_forge_extra_head(blueprint)
+		button.text = "%s (%s)" % [
+			blueprint.head.display_name,
+			"uses 1 %s" % material.display_name if is_in_stock else "%d coins" % material.price
+		]
 	)
 
 
@@ -75,6 +103,7 @@ func _refresh() -> void:
 	_money_label.text = "%d coins" % SaveManager.progress.money
 	_blueprint_list.visible = GameSession.blueprint == null
 	_fitting_list.visible = stage == GameSession.Stage.ASSEMBLY
+	_head_list.visible = _fitting_list.visible
 	_material_list.visible = not _blueprint_list.visible and not _fitting_list.visible
 	_heading.text = _heading_text()
 	_show_picks()
@@ -106,7 +135,10 @@ func _heading_text() -> String:
 
 func _show_picks() -> void:
 	var names := PackedStringArray()
-	for pick: Resource in [GameSession.blueprint, GameSession.material, GameSession.power]:
+	var weapon := GameSession.forging_blueprint()
+	if weapon != null:
+		names.append(weapon.display_name)
+	for pick: Resource in [GameSession.material, GameSession.power]:
 		if pick != null:
 			names.append(pick.display_name)
 	_picks_label.visible = not names.is_empty()

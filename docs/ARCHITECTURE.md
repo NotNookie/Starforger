@@ -33,6 +33,7 @@ A screen reads what it needs from `GameSession` in `_ready()`, then calls one me
 | Power | `material.sky` | `finish_power(power)` |
 | Assembly | `assembly`, `blueprint.head`, `library` | `finish_assembly()` |
 | Handover | `weapon`, `verdict` | `call_next_customer()` or `go_to_title()` |
+| Day end | saved progress | `pay_rent()`, or `open_new_shop()` after a game over |
 | Sky map | `library.customers`, saved progress | `open_shop()` |
 
 The sidebar is not a screen. It sits beside the current one in `Main`, shows itself only while a weapon is being made, and decides by the stage what to offer. It never talks to a screen, only to `GameSession`: the forge screen waits for `pick_made`.
@@ -41,7 +42,11 @@ Screens never open other screens. You can rebuild one completely, as long as it 
 
 ### Fittings in the assembly
 
-When a fitting is bought, `GameSession` emits `fitting_bought`, and `Main` opens the assembly screen again so its parts list includes it. The weapon on the bench is kept, but the view goes back to the start. If the assembly screen listens to `fitting_bought` itself one day, for example to put the new fitting straight in the player's hand, remove that line from `Main`.
+When a fitting is bought, `GameSession` emits `fitting_bought`, and the assembly screen updates its parts list.
+
+### Days and rent
+
+`Progress` counts the orders of the day, and `RentRules` has the numbers. `call_next_customer()` opens the day end screen instead when the rent is due, so there is no way around it, also after closing the game. `RentLabel` shows the day and rent in the shop room and the sidebar.
 
 ### Going back to the shop
 
@@ -59,9 +64,12 @@ When a fitting is bought, `GameSession` emits `fitting_bought`, and `Main` opens
 |---|---|
 | `PowerShape` | Which stars and lines make up this one power? |
 | `ShapePuzzle` | Which stars start in the wrong place? Which lines are right? |
-| `WeaponAssembly` | Does this part fit, and is the weapon finished? |
-| `HeatBalance` | When do pulses meet, and how close was each tap? |
-| `MoldPour` | Where is the pool along the groove, how fast did it reach each star, and how much cooling time remains? |
+| `WeaponHead` | Where is this head, which way does it point, and where is its joint? |
+| `WeaponAssembly` | Which parts are on the bench, and are they all joined? |
+| `HeatBalance` | How long is each beat, when do pulses meet, and how close was each tap? |
+| `MoldPour` | Which star is next, where is the pool along the groove, how fast did it reach each star, and how much cooling time remains? |
+| `RarityRules` | How hard is this material, how picky are its customers, and when do they start asking? |
+| `RentRules` | How long is a day, and what is the rent? |
 | `ForgeScoring` | How good was this, and how much does each step count? |
 | `SparkTrail` | Was the spark linked in time? Was a fake one touched? Where is the next one? |
 | `ForgedWeapon` | Which power, traits and quality does the finished weapon have? |
@@ -80,17 +88,19 @@ When a fitting is bought, `GameSession` emits `fitting_bought`, and `Main` opens
 
 Every position is in **board units**, 1200 x 800, whatever size the board has on screen. `to_board()` and `to_pixels()` convert.
 
-`ShapePuzzle` looks at each line on its own: does it point the right way, and is it roughly the right length? `right_lines()` drives the gold glow, and the shape is finished when all of them are right, so the glow and the result always agree. Stars that look the same may trade places. `MAX_ANGLE`, `SLACK`, `SHORTEST` and `LONGEST` set how exact the player must be.
+`ShapePuzzle` lays the whole shape over the player's stars in the way that fits the most of them. It may move, resize and slightly tilt the shape to do so. A line is right when both of its stars are close to their spots, it points roughly the right way, and it does not cross another right line. `right_lines()` drives the gold glow, and the shape is finished when all of them are right, so the glow and the result always agree. Stars that look the same may trade places. `FIT_DISTANCE` sets how exact the player must be: higher is more forgiving. Run the tests after changing it, because they check both sides: wobbly shapes must pass, and squashed or crossed ones must not.
 
-`place_one_star()` is the hint. It works out where on the board the player is building, then puts one star in its spot there, the one that makes the most lines right. Using it again and again always finishes the shape. `GameSession.use_hint()` counts and charges for it.
+`place_one_star()` is the hint. It uses that same best fit, and puts one star in its spot there, the one that makes the most lines right. Using it again and again always finishes the shape. `GameSession.use_hint()` counts and charges for it.
 
 ## Stellar Binding
 
-`GameSession.finish_power()` creates one `WeaponAssembly` from the chosen blueprint. The model stores the forged head, ordered handle segments and fittings. It has no handle-length economy. It does not own shop stock. `GameSession.can_finish_assembly()` checks material and fitting stock, and `finish_assembly()` validates and completes the sale exactly once.
+`GameSession.finish_power()` creates one `WeaponAssembly` from the chosen blueprint. The model stores any number of heads, handle segments and fittings. `problem()` follows the joins from the first head to find loose parts. It has no handle-length economy. It does not own shop stock. `GameSession.can_finish_assembly()` checks material and fitting stock, and `finish_assembly()` validates and completes the sale exactly once.
 
 `AssemblyBoard` draws the blueprint head and an open dotted workbench. It supports free placement, moving and rotating installed pieces, magnetic endpoint joins, fitting attachment anywhere on the weapon, removal, panning and zoom. There is no cell occupancy or fixed fitting socket. The `WeaponAssembly` model checks that every piece connects to one structure. `AssemblyScreen` creates the tray buttons, shows weapon information and owns the held binding timer. Both click-to-place and drag-from-tray placement are supported. Editing while a bind is held is locked. Releasing or leaving the button pauses the same trail. An accepted edit clears progress. Handover remains the existing screen.
 
-The head's handle connector is normalized to the mold artwork. Handle segment lengths live in `PartData`. Other pieces use freeform positions and quarter-turn orientations stored per order in `WeaponAssembly`.
+`GameSession.forge_extra_head()` sets `extra_head` and opens the forge again. `finish_forging()` then adds a `WeaponHead` to the same assembly instead of going on to the power. The bench is a new screen after that, but nothing is lost, because the parts live in the assembly. `GameSession.can_place()` is the only limit on parts: the player must have them in stock.
+
+Each head's connector is normalized to the mold artwork. Handle segment lengths live in `PartData`. Other pieces use freeform positions and quarter-turn orientations stored per order in `WeaponAssembly`.
 
 ## The vault
 
@@ -127,7 +137,7 @@ Version 2 saves are from when players drew the lines by hand. Their lines are ke
 
 ## Forge controls
 
-HeatBoard draws from the same clock that HeatBalance uses for timing. PourBoard maps normalized distance to a Curve2D built from the blueprint groove. MoldPour steps at 120 Hz, scoring crossings in either direction. Both boards send one finished score. HoldBoard clears input on focus loss. Resume with a fresh press.
+HeatBoard draws from the same clock that HeatBalance uses for timing. PourBoard maps normalized distance to a Curve2D built from the blueprint groove. MoldPour steps at 120 Hz, scoring the next star when the pool crosses it in either direction. `GameSession.difficulty()` goes from 0.0 to 1.0, mostly by the rarity of the material and a little by the orders filled. `SparkTrail` uses it for the time and the forks, and the star puzzle for the stars out of place. `HeatBalance` uses it for the number, speed and unevenness of the beats. `MoldPour` uses it for the number of stars and the route: it sorts every possible route by length and picks one further down the list. Both boards send one finished score. HoldBoard clears input on focus loss. Resume with a fresh press.
 
 ## Tests
 

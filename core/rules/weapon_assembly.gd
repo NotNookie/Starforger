@@ -1,16 +1,15 @@
 class_name WeaponAssembly
 extends RefCounted
-## A freeform arrangement of forged parts on one workbench.
+## A freeform arrangement of forged parts on one workbench. It can hold any number of parts.
 
-const MAX_FITTINGS: int = 2
-const HEAD_SIZE: Vector2 = Vector2(280.0, 300.0)
 const CONNECTION_RADIUS: float = 28.0
 const FITTING_RADIUS: float = 24.0
+const GAP_BESIDE_WEAPON: float = 40.0
 
-var blueprint: BlueprintData
-var head: PartData
-var head_position: Vector2 = Vector2.ZERO
-var head_turns: int = 0
+## The first head decides what kind of weapon this is, and always stays on the bench.
+var heads: Array[WeaponHead] = []
+## Forged heads that were taken off. They can be put back.
+var spare_heads: Array[WeaponHead] = []
 var handles: Array[PartData] = []
 var handle_positions: Array[Vector2] = []
 var handle_turns: Array[int] = []
@@ -19,22 +18,43 @@ var fitting_positions: Array[Vector2] = []
 var fitting_turns: Array[int] = []
 
 
-func _init(for_blueprint: BlueprintData) -> void:
-	blueprint = for_blueprint
-	head = blueprint.head if blueprint != null else null
+func _init(blueprint: BlueprintData, quality: float = 0.0) -> void:
+	heads.append(WeaponHead.new(blueprint, quality))
 
 
-func has_room_for(part: PartData) -> bool:
-	if part == null:
+## Lays the head beside the weapon, for the player to join on.
+func add_head(head: WeaponHead) -> void:
+	var weapon := bounds()
+	head.position = Vector2(
+		weapon.end.x + GAP_BESIDE_WEAPON + WeaponHead.SIZE.x / 2.0, heads[0].position.y
+	)
+	heads.append(head)
+
+
+## Takes a head off the bench without losing it. The first one has to stay.
+func remove_head(index: int) -> bool:
+	if index <= 0 or index >= heads.size():
 		return false
-	match part.kind:
-		PartData.Kind.HEAD:
-			return head == null
-		PartData.Kind.HANDLE:
-			return true
-		PartData.Kind.FITTING:
-			return fittings.size() < MAX_FITTINGS and not fittings.has(part)
-	return false
+	spare_heads.append(heads.pop_at(index))
+	return true
+
+
+func put_back_head(head: WeaponHead) -> void:
+	spare_heads.erase(head)
+	add_head(head)
+
+
+## Every head that was forged for this weapon, on it or not.
+func forged_count() -> int:
+	return heads.size() + spare_heads.size()
+
+
+## The average of all heads on the weapon.
+func quality() -> float:
+	var total := 0.0
+	for head in heads:
+		total += head.quality
+	return total / heads.size()
 
 
 func add_handle(part: PartData, at: Vector2 = Vector2.ZERO, quarter_turns: int = 0) -> bool:
@@ -55,7 +75,7 @@ func move_handle(index: int, at: Vector2, quarter_turns: int) -> bool:
 
 
 func add_fitting(part: PartData, at: Vector2 = Vector2.ZERO, quarter_turns: int = 0) -> bool:
-	if not has_room_for(part) or part.kind != PartData.Kind.FITTING:
+	if part == null or part.kind != PartData.Kind.FITTING:
 		return false
 	fittings.append(part)
 	fitting_positions.append(at)
@@ -68,11 +88,6 @@ func move_fitting(index: int, at: Vector2) -> bool:
 		return false
 	fitting_positions[index] = at
 	return true
-
-
-func move_head(at: Vector2, quarter_turns: int) -> void:
-	head_position = at
-	head_turns = posmod(quarter_turns, 4)
 
 
 func remove_handle(index: int) -> bool:
@@ -93,31 +108,9 @@ func remove_fitting(index: int) -> bool:
 	return true
 
 
-func parts() -> Array[PartData]:
-	var result: Array[PartData] = []
-	if head != null:
-		result.append(head)
-	result.append_array(handles)
-	result.append_array(fittings)
-	return result
-
-
-func count_of(kind: PartData.Kind) -> int:
-	match kind:
-		PartData.Kind.HEAD:
-			return int(head != null)
-		PartData.Kind.HANDLE:
-			return handles.size()
-		PartData.Kind.FITTING:
-			return fittings.size()
-	return 0
-
-
+## Where the first handle goes.
 func head_handle_socket() -> Vector2:
-	if blueprint == null:
-		return head_position
-	var local := (blueprint.handle_socket - Vector2.ONE * 0.5) * HEAD_SIZE
-	return head_position + local.rotated(float(head_turns) * PI * 0.5)
+	return heads[0].socket()
 
 
 func handle_end(index: int) -> Vector2:
@@ -127,86 +120,95 @@ func handle_end(index: int) -> Vector2:
 	return handle_positions[index] + direction * maxf(handles[index].segment_length, 45.0)
 
 
+## Everything on the bench, joined or not.
+func bounds() -> Rect2:
+	var result := heads[0].bounds()
+	for head in heads:
+		result = result.merge(head.bounds())
+	for index in handles.size():
+		result = result.expand(handle_positions[index]).expand(handle_end(index))
+	for position in fitting_positions:
+		result = result.expand(position)
+	return result
+
+
 func is_finished() -> bool:
 	return problem().is_empty()
 
 
 func problem() -> String:
-	if head == null:
-		return "The forged head is missing."
 	if handles.is_empty():
 		return "Add a handle segment."
-	if fittings.size() > MAX_FITTINGS:
-		return "Remove a fitting."
-	if not _handles_connect_to_head():
-		return "Connect every handle to the weapon."
+	var joined := _joined_parts()
+	for index in handles.size():
+		if index not in joined.handles:
+			return "Connect every handle to the weapon."
+	for index in heads.size():
+		if index not in joined.heads:
+			return "Connect every head to the weapon."
 	if not _fittings_connect_to_weapon():
 		return "Connect every fitting to the weapon."
 	return ""
 
 
-func _handles_connect_to_head() -> bool:
-	var connected: Dictionary[int, bool] = {}
-	for index in handles.size():
-		if _handle_touches_head(index):
-			connected[index] = true
-	var changed := true
-	while changed:
-		changed = false
-		for index in handles.size():
-			if index in connected:
+## Follows the joins from the first head. Returns the numbers of the heads and handles it reaches.
+func _joined_parts() -> Dictionary:
+	var joined_heads: Dictionary[int, bool] = {0: true}
+	var joined_handles: Dictionary[int, bool] = {}
+	# Heads are listed as they are, handles as -1 and below.
+	var waiting: Array[int] = [0]
+	while not waiting.is_empty():
+		var next: int = waiting.pop_back()
+		var is_head := next >= 0
+		for index in heads.size():
+			if index in joined_heads:
 				continue
-			for linked: int in connected.keys():
-				if _handles_touch(index, linked):
-					connected[index] = true
-					changed = true
-					break
-	return connected.size() == handles.size()
+			if _heads_touch(next, index) if is_head else _handle_touches_head(-next - 1, index):
+				joined_heads[index] = true
+				waiting.append(index)
+		for index in handles.size():
+			if index in joined_handles:
+				continue
+			if _handle_touches_head(index, next) if is_head else _handles_touch(-next - 1, index):
+				joined_handles[index] = true
+				waiting.append(-index - 1)
+	return {"heads": joined_heads, "handles": joined_handles}
 
 
-func _handle_touches_head(index: int) -> bool:
-	var socket := head_handle_socket()
-	return (
-		handle_positions[index].distance_to(socket) <= CONNECTION_RADIUS
-		or handle_end(index).distance_to(socket) <= CONNECTION_RADIUS
-	)
+func _heads_touch(first: int, second: int) -> bool:
+	return heads[first].socket().distance_to(heads[second].socket()) <= CONNECTION_RADIUS
+
+
+## A head can sit anywhere along a handle.
+func _handle_touches_head(handle: int, head: int) -> bool:
+	return _distance_to_segment(
+		heads[head].socket(), handle_positions[handle], handle_end(handle)
+	) <= CONNECTION_RADIUS
 
 
 func _handles_touch(first: int, second: int) -> bool:
-	var first_start := handle_positions[first]
-	var first_end := handle_end(first)
-	var second_start := handle_positions[second]
-	var second_end := handle_end(second)
-	return (
-		first_start.distance_to(second_start) <= CONNECTION_RADIUS
-		or first_start.distance_to(second_end) <= CONNECTION_RADIUS
-		or first_end.distance_to(second_start) <= CONNECTION_RADIUS
-		or first_end.distance_to(second_end) <= CONNECTION_RADIUS
-	)
+	for first_end: Vector2 in [handle_positions[first], handle_end(first)]:
+		for second_end: Vector2 in [handle_positions[second], handle_end(second)]:
+			if first_end.distance_to(second_end) <= CONNECTION_RADIUS:
+				return true
+	return false
 
 
 func _fittings_connect_to_weapon() -> bool:
-	for index in fittings.size():
-		if _point_inside_head(fitting_positions[index]):
-			continue
-		var connected := false
-		for handle_index in handles.size():
-			if _distance_to_segment(
-				fitting_positions[index], handle_positions[handle_index], handle_end(handle_index)
-			) <= FITTING_RADIUS:
-				connected = true
+	for position in fitting_positions:
+		var connected := heads.any(
+			func(head: WeaponHead) -> bool: return head.has_point(position, FITTING_RADIUS)
+		)
+		for index in handles.size():
+			if connected:
 				break
+			connected = _distance_to_segment(
+				position, handle_positions[index], handle_end(index)
+			) <= FITTING_RADIUS
 		if not connected:
 			return false
 	return true
 
 
-func _point_inside_head(point: Vector2) -> bool:
-	var local := (point - head_position).rotated(-float(head_turns) * PI * 0.5)
-	return Rect2(-HEAD_SIZE * 0.5, HEAD_SIZE).grow(FITTING_RADIUS).has_point(local)
-
-
 func _distance_to_segment(point: Vector2, start: Vector2, finish: Vector2) -> float:
-	var axis := finish - start
-	var fraction := clampf((point - start).dot(axis) / maxf(axis.length_squared(), 0.001), 0.0, 1.0)
-	return point.distance_to(start + axis * fraction)
+	return Geometry2D.get_closest_point_to_segment(point, start, finish).distance_to(point)

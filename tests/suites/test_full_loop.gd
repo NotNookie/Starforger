@@ -28,7 +28,6 @@ func test_every_order_can_be_filled_perfectly() -> void:
 					return
 				check_equal(GameSession.verdict.mood, WeaponJudge.Mood.HAPPY, "%s mood" % order.id)
 				check_equal(GameSession.verdict.pay, order.full_pay, "%s pay" % order.id)
-	check(GameSession.is_shape_from_memory(), "shapes should be from memory by now")
 	GameSession.go_to_title()
 
 
@@ -180,6 +179,21 @@ func test_the_forge_waits_while_the_player_is_in_the_shop() -> void:
 	GameSession.go_to_title()
 
 
+func test_a_star_is_dropped_when_the_window_loses_focus() -> void:
+	var library := GameSession.library
+	var board := ArrangeBoard.new()
+	add_child(board)
+	board.size = PowerShape.BOARD
+	board.start(PowerShape.from_sky(library.materials[0].sky, library.materials[0].sky.pictures[0]), 4)
+	_mouse_button(board, board.to_pixels(board.stars[0]), true)
+	_mouse_move(board, board.to_pixels(Vector2(300, 300)))
+	check_equal(board.stars[0], Vector2(300, 300), "held star")
+	board.notification(NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	_mouse_move(board, board.to_pixels(Vector2(700, 500)))
+	check_equal(board.stars[0], Vector2(300, 300), "star after losing focus")
+	board.queue_free()
+
+
 func test_shuffle_and_hints_in_the_star_puzzle() -> void:
 	var progress := SaveManager.progress
 	var customer := GameSession.library.customers[0]
@@ -259,6 +273,130 @@ func test_buying_a_fitting_keeps_the_weapon() -> void:
 	GameSession.go_to_title()
 
 
+func test_parts_are_only_limited_by_what_the_player_has() -> void:
+	SaveManager.progress.money = 500
+	SaveManager.progress.stock.clear()
+	var customer := GameSession.library.customers[0]
+	var emberstone := GameSession.library.materials[1]
+	GameSession.start_visit(customer, customer.orders[0])
+	GameSession.enter_forge()
+	GameSession.choose_blueprint(customer.orders[0].accepted_blueprints[0])
+	GameSession.choose_material(emberstone)
+	GameSession.finish_forging(1.0)
+	GameSession.finish_power(customer.orders[0].wanted_power)
+	await _settle()
+	var fitting := GameSession.library.fittings[0]
+	for count in 3:
+		await _click(_button_starting_with(_find("FittingList"), fitting.display_name))
+	var bench: AssemblyBoard = _find("AssemblyBoard")
+	await _place_part(GameSession.library.handles[0], bench.new_handle_snap_position())
+	for count in 3:
+		check(GameSession.can_place(fitting), "no room for fitting %d" % count)
+		await _place_part(fitting, bench.fitting_snap_position(count % 2))
+	check_equal(GameSession.assembly.fittings.size(), 3, "fittings on the weapon")
+	check(not GameSession.can_place(fitting), "placed a fitting the player does not have")
+
+	var money := SaveManager.progress.money
+	GameSession.forge_extra_head(GameSession.library.blueprints[0])
+	check_equal(SaveManager.progress.money, money - emberstone.price, "coins after the extra head")
+	GameSession.finish_forging(0.5)
+	await _settle()
+	bench = _find("AssemblyBoard")
+	check_equal(GameSession.assembly.fittings.size(), 3, "fittings after forging another head")
+	var loose_head := bench._world_to_screen(GameSession.assembly.heads[1].position)
+	for is_pressed: bool in [true, false]:
+		_mouse_button(bench, loose_head, is_pressed, MOUSE_BUTTON_RIGHT)
+	await _settle()
+	check_equal(GameSession.assembly.spare_heads.size(), 1, "heads in the tray")
+	await _click(_button_starting_with(_find("SpareList"), "Axe head"))
+	check_equal(GameSession.assembly.heads.size(), 2, "heads on the bench")
+	GameSession.assembly.heads[1].move_socket_to(GameSession.assembly.head_handle_socket())
+	check(GameSession.finish_assembly(), "the finished weapon was rejected")
+	check_equal(GameSession.weapon.quality, 0.75, "quality")
+	check_equal(GameSession.weapon.traits.size(), 1, "the same trait counted more than once")
+	check(not SaveManager.progress.has_item(emberstone.id, emberstone.price), "metal left over")
+	check(not SaveManager.progress.has_item(fitting.id, fitting.price), "fittings left over")
+	GameSession.go_to_title()
+
+
+func test_new_players_are_not_asked_for_extra_heads() -> void:
+	for filled: int in [0, GameSession.EXTRA_HEADS_AFTER_ORDERS]:
+		SaveManager.progress.orders_filled = filled
+		var is_asked := GameSession._possible_visits().any(
+			func(visit: Array) -> bool: return not visit[1].wanted_heads.is_empty()
+		)
+		check_equal(is_asked, filled > 0, "asked for extra heads after %d orders" % filled)
+
+
+func test_rarer_requests_come_bit_by_bit() -> void:
+	SaveManager.progress.bought_blueprints.clear()
+	for filled in 12:
+		SaveManager.progress.orders_filled = filled
+		var asked: Dictionary[int, bool] = {}
+		for visit in GameSession._possible_visits():
+			asked[GameSession.wanted_rarity(visit[1])] = true
+		for rarity: MaterialData.Rarity in [0, 1, 2]:
+			var is_wanted := RarityRules.is_wanted_yet(rarity, filled)
+			check_equal(asked.has(rarity), is_wanted, "rarity %d after %d" % [rarity, filled])
+
+
+func test_rarer_materials_are_harder() -> void:
+	for filled: int in [0, 8, 50]:
+		SaveManager.progress.orders_filled = filled
+		var difficulty := -1.0
+		var scrambled := 0
+		for index: int in [0, 1, 3]:
+			GameSession.material = GameSession.library.materials[index]
+			check(GameSession.difficulty() > difficulty, "%s is not harder" % GameSession.material.id)
+			check(GameSession.scrambled_star_count() > scrambled, "not more stars out of place")
+			difficulty = GameSession.difficulty()
+			scrambled = GameSession.scrambled_star_count()
+		check(difficulty <= 1.0, "harder than the hardest")
+	SaveManager.progress.orders_filled = 0
+
+
+func test_the_day_ends_with_the_rent() -> void:
+	var progress := SaveManager.progress
+	var customer := GameSession.library.customers[0]
+	progress.orders_today = RentRules.ORDERS_PER_DAY - 1
+	_finish_order_quickly(customer, 1.0)
+	check_equal(_find("NextButton").text, "End the day", "handover button")
+	await _find("ShopRoom").line_drawn
+	await _click(_find("NextButton"))
+	await _find("ShopRoom").left
+	check_equal(GameSession.stage, GameSession.Stage.DAY_END, "stage after the last order")
+	# Leaving does not skip the rent.
+	GameSession.go_to_title()
+	GameSession.open_shop()
+	check_equal(GameSession.stage, GameSession.Stage.DAY_END, "stage after coming back")
+	await _settle()
+	var money := progress.money
+	await _click(_find("NextButton"))
+	check_equal(progress.money, money - RentRules.rent_for(1), "coins after the rent")
+	check_equal(progress.day, 2, "day")
+	check_equal(GameSession.stage, GameSession.Stage.SHOP, "stage on the new day")
+	check(GameSession.verdict == null, "no new customer")
+	GameSession.go_to_title()
+
+
+func test_no_coins_for_the_rent_is_game_over() -> void:
+	_finish_order_quickly(GameSession.library.customers[0], 1.0)
+	var progress := SaveManager.progress
+	progress.orders_today = RentRules.ORDERS_PER_DAY
+	progress.money = progress.rent() - 1
+	GameSession.open_shop()
+	await _settle()
+	check_equal(_find("Title").text, "Game over", "title")
+	GameSession.pay_rent()
+	check_equal(GameSession.stage, GameSession.Stage.DAY_END, "got away without paying")
+	await _click(_find("NextButton"))
+	check_equal(GameSession.stage, GameSession.Stage.SHOP, "stage in the new shop")
+	check_equal(progress.money, Progress.STARTING_MONEY, "coins in the new shop")
+	check_equal(progress.line_count(GameSession.library.customers[0]), 1, "constellation lines")
+	check_equal(GameSession.wanted_rarity(GameSession.order), 0, "rarity of the first order")
+	GameSession.go_to_title()
+
+
 func test_the_customer_walks_in_and_out() -> void:
 	var customer := GameSession.library.customers[0]
 	GameSession.start_visit(customer, customer.orders[0])
@@ -277,7 +415,8 @@ func test_the_customer_walks_in_and_out() -> void:
 func test_next_customer_is_someone_else() -> void:
 	GameSession.customer = null
 	GameSession.open_shop()
-	check_equal(GameSession.order, GameSession.library.customers[0].orders[0], "very first order")
+	check_equal(GameSession.customer, GameSession.library.customers[0], "very first customer")
+	check_equal(GameSession.wanted_rarity(GameSession.order), 0, "rarity of the very first order")
 	for i in 20:
 		var previous := GameSession.customer
 		GameSession.call_next_customer()
@@ -361,6 +500,9 @@ func _fill_order(blueprint: BlueprintData) -> bool:
 	# Place physical parts by bringing each connector to its socket.
 	var board: AssemblyBoard = _find("AssemblyBoard")
 	await _place_part(GameSession.library.handles[0], board.new_handle_snap_position(), 0, true)
+	for extra in WeaponJudge.extra_heads(order, blueprint):
+		await _forge_extra_head(extra)
+		board = _find("AssemblyBoard")
 	var fitting_index := 0
 	for fitting in _fittings_for(order):
 		await _place_part(fitting, board.fitting_snap_position(fitting_index))
@@ -373,6 +515,36 @@ func _fill_order(blueprint: BlueprintData) -> bool:
 	for frame in 80:
 		await get_tree().process_frame
 	return GameSession.stage == GameSession.Stage.HANDOVER
+
+
+## Forges it in the forge, then drags it onto the joint where the handle starts.
+func _forge_extra_head(extra: BlueprintData) -> void:
+	await _click(_button_starting_with(_find("HeadList"), extra.head.display_name))
+	check_equal(GameSession.stage, GameSession.Stage.FORGE, "stage while forging another head")
+	check(not GameSession.can_leave_forge(), "can leave while forging another head")
+	var frames := 0
+	while GameSession.stage == GameSession.Stage.FORGE and frames < MAX_FORGE_FRAMES:
+		frames += 1
+		_play_forge()
+		var sparks: SparkBoard = _find("SparkBoard")
+		if sparks.is_visible_in_tree() and not sparks.trail.is_finished():
+			_follow_sparks(sparks)
+		await get_tree().process_frame
+	await _settle()
+	var board: AssemblyBoard = _find("AssemblyBoard")
+	board.show_whole_weapon()
+	var assembly := GameSession.assembly
+	var head: WeaponHead = assembly.heads.back()
+	check_equal(head.blueprint, extra, "newest head")
+	check(not GameSession.can_finish_assembly(), "a loose head was accepted")
+	var from := head.position
+	var to := from + assembly.head_handle_socket() - head.socket() + Vector2(8, 6)
+	_mouse_button(board, board._world_to_screen(from), true)
+	_mouse_move(board, board._world_to_screen(to))
+	_mouse_button(board, board._world_to_screen(to), false)
+	_set_key(KEY_F, true)
+	check(head.is_flipped, "F did not flip the head")
+	check(head.socket().is_equal_approx(assembly.head_handle_socket()), "the head did not snap on")
 
 
 ## Holds the mouse down and goes straight to each real spark.
@@ -454,10 +626,7 @@ func _learn_rewards() -> void:
 
 
 func _material_for(order: OrderData) -> MaterialData:
-	for material in GameSession.library.materials:
-		if order.wanted_power in material.sky.powers():
-			return material
-	return null
+	return GameSession.library.material_with(order.wanted_power)
 
 
 func _fittings_for(order: OrderData) -> Array[PartData]:
@@ -483,9 +652,12 @@ func _click(control: Control) -> void:
 	await _settle()
 
 
-func _mouse_button(control: Control, local_position: Vector2, is_pressed: bool) -> void:
+func _mouse_button(
+	control: Control, local_position: Vector2, is_pressed: bool,
+	button: MouseButton = MOUSE_BUTTON_LEFT
+) -> void:
 	var event := InputEventMouseButton.new()
-	event.button_index = MOUSE_BUTTON_LEFT
+	event.button_index = button
 	event.pressed = is_pressed
 	event.position = control.get_global_transform_with_canvas() * local_position
 	event.global_position = event.position
@@ -509,13 +681,20 @@ func _play_forge() -> void:
 	if heat_board.is_visible_in_tree():
 		var heat := heat_board.heat
 		var i := heat.scores.size()
-		if not heat.started or (i < heat.step.pairs and heat.elapsed >= heat.meeting(i)):
+		if not heat.started or (i < heat.beats.size() and heat.elapsed >= heat.meeting(i)):
 			_set_key(KEY_SPACE, true)
 			_set_key(KEY_SPACE, false)
 	elif pour_board.is_visible_in_tree():
 		var pour := pour_board.pour
-		var direction := -1 if pour.scores[0] == 0.0 else 1
-		var steer := direction if not pour.is_finished() and pour.velocity * direction < 0.24 else 0
+		var steer := 0
+		if not pour.is_finished():
+			var gap := pour.stars[pour.next_star()] - pour.distance
+			var way := int(signf(gap))
+			var wanted := 0.22 if absf(gap) < 0.14 else 0.5
+			if pour.velocity * way > wanted + 0.05:
+				steer = -way
+			elif pour.velocity * way < wanted:
+				steer = way
 		if steer != pour_board.direction():
 			_set_key(KEY_LEFT, steer == -1)
 			_set_key(KEY_RIGHT, steer == 1)

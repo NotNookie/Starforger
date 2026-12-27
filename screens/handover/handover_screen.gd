@@ -25,10 +25,12 @@ func _ready() -> void:
 	_reaction_label.text = _reaction_to(verdict.mood)
 	_pay_label.text = "+%d coins" % verdict.pay
 	_weapon_label.text = "%s with %s, forged at %d%%" % [
-		weapon.blueprint.display_name, _names([weapon.power] + weapon.traits),
+		ForgedWeapon.title_of(weapon.heads), _names([weapon.power] + weapon.traits),
 		roundi(weapon.quality * 100.0)
 	]
 	_wishes_label.text = _describe_wishes(verdict)
+	if SaveManager.progress.is_rent_due():
+		_next_button.text = "End the day"
 	_next_button.pressed.connect(_see_them_out)
 	_shop_room.left.connect(GameSession.call_next_customer)
 	_title_button.pressed.connect(GameSession.go_to_title)
@@ -99,15 +101,22 @@ func _reaction_to(mood: WeaponJudge.Mood) -> String:
 
 func _describe_wishes(verdict: WeaponJudge.Verdict) -> String:
 	var lines := PackedStringArray()
-	if not verdict.matched.is_empty():
-		lines.append("Liked: %s" % _names(verdict.matched))
-	if not verdict.missing.is_empty():
-		lines.append("Hoped for: %s" % _names(verdict.missing))
+	var liked := _names(verdict.matched, verdict.matched_heads)
+	var hoped_for := _names(verdict.missing, verdict.missing_heads)
+	var is_well_forged := GameSession.weapon.quality >= verdict.happy_quality
+	if hoped_for.is_empty() and not is_well_forged:
+		hoped_for = "Better forging, at least %d%%" % roundi(verdict.happy_quality * 100.0)
+	if not liked.is_empty():
+		lines.append("Liked: %s" % liked)
+	if not hoped_for.is_empty():
+		lines.append("Hoped for: %s" % hoped_for)
 	return "\n".join(lines)
 
 
-func _names(traits: Array) -> String:
+func _names(traits: Array, extra_heads: Array[BlueprintData] = []) -> String:
 	var names := PackedStringArray()
 	for weapon_trait: TraitData in traits:
 		names.append(weapon_trait.display_name)
+	for head in extra_heads:
+		names.append("Extra %s" % head.head.display_name.to_lower())
 	return ", ".join(names)

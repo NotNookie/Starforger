@@ -10,7 +10,10 @@ extends Resource
 @export var accepted_blueprints: Array[BlueprintData] = []
 ## Must be hidden in some material's sky.
 @export var wanted_power: TraitData
-## Must come from distinct fittings. Keep this at or below WeaponAssembly.MAX_FITTINGS.
+## Must come from fittings.
 @export var wanted_traits: Array[TraitData] = []
+## Only for orders that ask for more than one head: every head they want, the first one included.
+## Two axes make a double axe. Leave it empty for a normal weapon.
+@export var wanted_heads: Array[BlueprintData] = []
 ## What they pay for a perfect weapon.
 @export_range(1, 1000) var full_pay: int = 50

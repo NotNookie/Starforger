@@ -9,16 +9,16 @@ The head, each handle segment and each fitting can be repositioned after placeme
 ## Rules
 
 - Handle segments are unlimited and never cost gold.
-- A weapon requires its forged head and at least one handle.
-- Every handle must connect to the head through one or more handle endpoints.
-- Each fitting must touch the head or a handle. At most two distinct fittings can be installed.
+- A weapon requires a forged head and at least one handle. More heads can be forged and joined on. The first one stays on the bench.
+- Every handle must connect to a head, or to another handle by its endpoints. A head joins anywhere along a handle, or to the connector of another head.
+- Each fitting must touch the head or a handle. There is no limit, and the same fitting can be used more than once.
 - Moving a part can disconnect it. The build is incomplete until the player reconnects or removes the loose part.
 - A successful edit resets Stellar Binding progress. Selecting a part, missing a snap or looking around does not.
 - Material and fitting stock is used once, after a successful binding reveal. Customer payment and handover stay unchanged.
 
 ## Bench interaction
 
-The left tray keeps the available short handle, long handle and owned fittings. Players can drag from the tray or select a part and place it anywhere. Clicking a placed piece starts a drag. The forged head can move too. R rotates the selected part in quarter turns. Right-click removes a handle or fitting. Middle-drag pans, the wheel zooms, and Show whole weapon frames the current arrangement.
+The left tray keeps the available short handle, long handle and owned fittings. Players can drag from the tray or select a part and place it anywhere. Clicking a placed piece starts a drag. The forged head can move too. R rotates the selected part in quarter turns, and F mirrors a head. Heads turn around their connector, so they stay joined. Right-click removes a handle, a fitting or an extra head. A removed head waits in the tray. Middle-drag pans, the wheel zooms, and Show whole weapon frames the current arrangement.
 
 The guide field is made from staggered constellation dots. It helps with visual spacing but does not constrain placement. When a handle endpoint comes within 28 workbench pixels of another compatible endpoint, it magnetically snaps into place. A fitting snaps to the nearest point on the head or a handle within the same range. Parts outside snap range remain visible and movable as loose pieces.
 

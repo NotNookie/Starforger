@@ -14,4 +14,4 @@ message = "A dagger, darling. One tiny cut that never quite closes, and somethin
 accepted_blueprints = Array[ExtResource("1_ffujx")]([ExtResource("2_1eids")])
 wanted_power = ExtResource("4_ianl1")
 wanted_traits = Array[ExtResource("5_epwuw")]([ExtResource("6_2lenr")])
-full_pay = 75
+full_pay = 85

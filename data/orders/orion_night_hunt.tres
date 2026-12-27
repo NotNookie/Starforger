@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="OrderData" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="OrderData" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://core/data/blueprint_data.gd" id="1_ih0lr"]
 [ext_resource type="Resource" path="res://data/blueprints/dagger.tres" id="2_3fthm"]
@@ -7,12 +7,13 @@
 [ext_resource type="Resource" path="res://data/traits/moonlit.tres" id="5_63w5m"]
 [ext_resource type="Script" path="res://core/data/trait_data.gd" id="6_orpjv"]
 [ext_resource type="Resource" path="res://data/traits/swift.tres" id="7_dw80e"]
+[ext_resource type="Resource" path="res://data/traits/bleed.tres" id="x_bleed"]
 
 [resource]
 script = ExtResource("4_kujxw")
 id = &"orion_night_hunt"
-message = "My quarry only comes out when it's pitch black, and it never stays in one place. I keep losing it, and I do not lose things."
+message = "My quarry only comes out when it's pitch black, and it never stays in one place. I keep losing it, and I do not lose things. One cut should leave me a trail that doesn't dry up."
 accepted_blueprints = Array[ExtResource("1_ih0lr")]([ExtResource("2_3fthm"), ExtResource("3_4n0k6")])
 wanted_power = ExtResource("5_63w5m")
-wanted_traits = Array[ExtResource("6_orpjv")]([ExtResource("7_dw80e")])
-full_pay = 70
+wanted_traits = Array[ExtResource("6_orpjv")]([ExtResource("7_dw80e"), ExtResource("x_bleed")])
+full_pay = 120

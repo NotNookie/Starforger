@@ -9,5 +9,6 @@ id = &"adderglass"
 display_name = "Adderglass"
 description = "Green, glossy and easy to see through. Do not lick it."
 price = 16
+rarity = 1
 color = Color(0.607843, 0.882353, 0.364706, 1)
 sky = ExtResource("2_3ob2k")

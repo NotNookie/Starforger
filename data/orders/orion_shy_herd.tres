@@ -14,4 +14,4 @@ message = "A bow, this time. The herd bolts as if it sees me coming. I will get 
 accepted_blueprints = Array[ExtResource("1_7mrfp")]([ExtResource("2_7rvq8")])
 wanted_power = ExtResource("4_1kg3j")
 wanted_traits = Array[ExtResource("5_01hx7")]([ExtResource("6_b38h5")])
-full_pay = 85
+full_pay = 95

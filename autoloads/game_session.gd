@@ -10,14 +10,15 @@ signal money_changed(money: int)
 signal pick_made
 signal fitting_bought(fitting: PartData)
 
-enum Stage { TITLE, SHOP, FORGE, POWER, ASSEMBLY, HANDOVER, SKY_MAP }
+enum Stage { TITLE, SHOP, FORGE, POWER, ASSEMBLY, HANDOVER, SKY_MAP, DAY_END }
 
-## Stars out of place in the first order's constellation. Each later order scrambles one more.
-const FIRST_SCRAMBLED_STARS: int = 4
-## After this many orders, the shape to copy disappears after a short look.
-const HIDE_SHAPE_AFTER_ORDERS: int = 6
+## Stars out of place in the star puzzle, at the easiest and at the hardest.
+const FEWEST_SCRAMBLED_STARS: int = 4
+const MOST_SCRAMBLED_STARS: int = 12
 ## The first hint of each order is free.
 const HINT_PRICE: int = 5
+## New players only get orders for weapons with one head.
+const EXTRA_HEADS_AFTER_ORDERS: int = 3
 
 ## A variable, not a constant: Godot 4.4 mistypes items read from a constant resource.
 var library: ContentLibrary = preload("res://data/content_library.tres")
@@ -28,6 +29,8 @@ var order: OrderData
 var blueprint: BlueprintData
 var material: MaterialData
 var forge_quality: float = 0.0
+## Set while the player forges one more head for a weapon that is already on the bench.
+var extra_head: BlueprintData
 ## Where the last sparks were linked on screen. They fly off and become the power's stars.
 var last_sparks: PackedVector2Array = PackedVector2Array()
 var hints_used: int = 0
@@ -54,11 +57,28 @@ func open_shop() -> void:
 		_change_stage(Stage.SHOP)
 
 
+## The rent comes first if the day is over.
 func call_next_customer() -> void:
+	if SaveManager.progress.is_rent_due():
+		_change_stage(Stage.DAY_END)
+		return
 	var visits := _possible_visits()
 	var is_first_order := SaveManager.progress.orders_filled == 0 and customer == null
 	var visit: Array = visits.front() if is_first_order else visits.pick_random()
 	start_visit(visit[0], visit[1])
+
+
+func pay_rent() -> void:
+	if _finish_purchase(SaveManager.progress.pay_rent()):
+		call_next_customer()
+
+
+## Starts over after a game over.
+func open_new_shop() -> void:
+	SaveManager.progress.open_new_shop()
+	SaveManager.save_progress()
+	customer = null
+	call_next_customer()
 
 
 func start_visit(new_customer: CustomerData, new_order: OrderData) -> void:
@@ -67,6 +87,7 @@ func start_visit(new_customer: CustomerData, new_order: OrderData) -> void:
 	blueprint = null
 	material = null
 	forge_quality = 0.0
+	extra_head = null
 	last_sparks = PackedVector2Array()
 	hints_used = 0
 	power = null
@@ -126,7 +147,39 @@ func buy_fitting(item: PartData) -> void:
 		fitting_bought.emit(item)
 
 
+## Goes back to the forge to make one more head from the same material.
+## Buys the material first if there is not enough. It is only used up at the handover.
+func forge_extra_head(chosen: BlueprintData) -> void:
+	if not can_forge_extra_head(chosen):
+		return
+	if not _has_material_for(assembly.forged_count() + 1):
+		if not _finish_purchase(SaveManager.progress.buy_item(material.id, material.price)):
+			return
+	extra_head = chosen
+	_change_stage(Stage.FORGE)
+
+
+func can_forge_extra_head(chosen: BlueprintData) -> bool:
+	if stage != Stage.ASSEMBLY or not SaveManager.progress.owns_blueprint(chosen):
+		return false
+	return (
+		_has_material_for(assembly.forged_count() + 1)
+		or SaveManager.progress.money >= material.price
+	)
+
+
+## What is in the forge right now.
+func forging_blueprint() -> BlueprintData:
+	return extra_head if extra_head != null else blueprint
+
+
 func finish_forging(quality: float, sparks: PackedVector2Array = PackedVector2Array()) -> void:
+	if extra_head != null:
+		# It gets the power the weapon has already.
+		assembly.add_head(WeaponHead.new(extra_head, quality))
+		extra_head = null
+		_change_stage(Stage.ASSEMBLY)
+		return
 	forge_quality = quality
 	last_sparks = sparks
 	_change_stage(Stage.POWER)
@@ -147,7 +200,7 @@ func use_hint() -> bool:
 
 func finish_power(drawn_power: TraitData) -> void:
 	power = drawn_power
-	assembly = WeaponAssembly.new(blueprint)
+	assembly = WeaponAssembly.new(blueprint, forge_quality)
 	_change_stage(Stage.ASSEMBLY)
 
 
@@ -157,12 +210,19 @@ func can_finish_assembly() -> bool:
 		return false
 	if not assembly.is_finished():
 		return false
-	if material == null or not SaveManager.progress.has_item(material.id, material.price):
+	if material == null or not _has_material_for(assembly.forged_count()):
 		return false
-	for fitting in assembly.fittings:
-		if not SaveManager.progress.has_item(fitting.id, fitting.price):
-			return false
-	return true
+	return assembly.fittings.all(func(fitting: PartData) -> bool:
+		return SaveManager.progress.has_items(
+			fitting.id, fitting.price, assembly.fittings.count(fitting)
+		)
+	)
+
+
+## A weapon can hold any number of parts, as long as the player has them.
+func can_place(part: PartData) -> bool:
+	var placed := assembly.handles.count(part) + assembly.fittings.count(part)
+	return SaveManager.progress.has_items(part.id, part.price, placed + 1)
 
 
 func finish_assembly() -> bool:
@@ -174,15 +234,16 @@ func finish_assembly() -> bool:
 	if not can_finish_assembly():
 		return false
 	_assembly_sale_completed = true
-	weapon = ForgedWeapon.build(blueprint, power, assembly, forge_quality)
-	verdict = WeaponJudge.judge(weapon, order)
+	weapon = ForgedWeapon.build(power, assembly)
+	verdict = WeaponJudge.judge(weapon, order, wanted_rarity(order))
 
 	var progress := SaveManager.progress
-	progress.use_item(material.id, material.price)
+	for head in assembly.forged_count():
+		progress.use_item(material.id, material.price)
 	for fitting in assembly.fittings:
 		progress.use_item(fitting.id, fitting.price)
 	progress.money += verdict.pay
-	progress.orders_filled += 1
+	progress.fill_order()
 	has_earned_line = verdict.mood == WeaponJudge.Mood.HAPPY and progress.earn_line(customer)
 	SaveManager.save_progress()
 
@@ -197,25 +258,47 @@ func is_crafting(during: Stage) -> bool:
 	return during in [Stage.FORGE, Stage.POWER, Stage.ASSEMBLY]
 
 
+## How hard the minigames are, from 0.0 to 1.0. Mostly up to the material.
+func difficulty() -> float:
+	return RarityRules.difficulty(material.rarity, SaveManager.progress.orders_filled)
+
+
 func scrambled_star_count() -> int:
-	return FIRST_SCRAMBLED_STARS + SaveManager.progress.orders_filled
+	return roundi(lerpf(FEWEST_SCRAMBLED_STARS, MOST_SCRAMBLED_STARS, difficulty()))
 
 
-func is_shape_from_memory() -> bool:
-	return SaveManager.progress.orders_filled >= HIDE_SHAPE_AFTER_ORDERS
+## The rarity of the material this order needs.
+func wanted_rarity(wanted_order: OrderData) -> MaterialData.Rarity:
+	return library.material_with(wanted_order.wanted_power).rarity
 
 
-## Pairs of customer and order that the player owns a blueprint for.
+## Pairs of customer and order that the player owns a blueprint for and is ready for.
 ## Avoids the same customer twice in a row when it can.
 func _possible_visits() -> Array[Array]:
 	var visits: Array[Array] = []
 	var repeats: Array[Array] = []
 	for candidate in library.customers:
 		for candidate_order in candidate.orders:
-			if candidate_order.accepted_blueprints.any(SaveManager.progress.owns_blueprint):
+			if _can_ask_for(candidate_order):
 				var list := repeats if candidate == customer else visits
 				list.append([candidate, candidate_order])
 	return repeats if visits.is_empty() else visits
+
+
+func _can_ask_for(candidate: OrderData) -> bool:
+	var progress := SaveManager.progress
+	if not candidate.wanted_heads.is_empty() and progress.orders_filled < EXTRA_HEADS_AFTER_ORDERS:
+		return false
+	if not RarityRules.is_wanted_yet(wanted_rarity(candidate), progress.orders_filled):
+		return false
+	return (
+		candidate.accepted_blueprints.any(progress.owns_blueprint)
+		and candidate.wanted_heads.all(progress.owns_blueprint)
+	)
+
+
+func _has_material_for(head_count: int) -> bool:
+	return SaveManager.progress.has_items(material.id, material.price, head_count)
 
 
 func _finish_purchase(was_bought: bool) -> bool:

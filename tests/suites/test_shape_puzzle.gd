@@ -99,21 +99,18 @@ func test_scrambling_more_stars_than_there_are() -> void:
 
 
 func test_hints_always_finish_every_shape() -> void:
-	var library: ContentLibrary = load("res://data/content_library.tres")
-	for material in library.materials:
-		for picture in material.sky.pictures:
-			var shape := PowerShape.from_sky(material.sky, picture)
-			for count: int in [4, 9, 99]:
-				var puzzle := ShapePuzzle.new(shape)
-				puzzle.scramble(count, _random)
-				var hints := 0
-				while not puzzle.is_solved() and hints <= shape.stars.size():
-					puzzle.place_one_star()
-					hints += 1
-				check(
-					puzzle.is_solved() and hints <= mini(count, shape.stars.size()),
-					"%s took %d hints for %d stars" % [picture.power.display_name, hints, count]
-				)
+	for shape in _all_shapes():
+		for count: int in [4, 9, 99]:
+			var puzzle := ShapePuzzle.new(shape)
+			puzzle.scramble(count, _random)
+			var hints := 0
+			while not puzzle.is_solved() and hints <= shape.stars.size():
+				puzzle.place_one_star()
+				hints += 1
+			check(
+				puzzle.is_solved() and hints <= mini(count, shape.stars.size()),
+				"%s took %d hints for %d stars" % [shape.power.display_name, hints, count]
+			)
 
 
 func test_hints_follow_a_shape_built_elsewhere() -> void:
@@ -124,3 +121,68 @@ func test_hints_follow_a_shape_built_elsewhere() -> void:
 	check_equal(puzzle.place_one_star(), 3, "hinted star")
 	check_equal(puzzle.stars[3], _shape.stars[3] + shift, "hinted spot")
 	check(puzzle.is_solved(), "the hint did not finish the shape")
+
+
+func test_wobbly_and_smaller_shapes_are_accepted() -> void:
+	for shape in _all_shapes():
+		for size: float in [1.0, 0.75, 1.1]:
+			for attempt in 10:
+				var puzzle := ShapePuzzle.new(shape)
+				for star in shape.stars.size():
+					var spot := (shape.stars[star] - PowerShape.BOARD / 2.0) * size
+					var wobble := Vector2.from_angle(_random.randf() * TAU) * _random.randf_range(0.0, 35.0)
+					puzzle.move_star(star, spot + PowerShape.BOARD / 2.0 + wobble)
+				check(puzzle.is_solved(), "%s refused at size %.2f" % [shape.power.display_name, size])
+
+
+## Every line still points roughly the right way here, but the shape is clearly wrong.
+func test_squashed_shapes_are_refused() -> void:
+	for shape in _all_shapes():
+		var puzzle := ShapePuzzle.new(shape)
+		for star in shape.stars.size():
+			var spot := (shape.stars[star] - PowerShape.BOARD / 2.0) * Vector2(1.35, 0.55)
+			puzzle.move_star(star, spot + PowerShape.BOARD / 2.0)
+		check(not puzzle.is_solved(), "squashed %s was accepted" % shape.power.display_name)
+
+
+func test_swapped_stars_are_refused_unless_it_looks_the_same() -> void:
+	for shape in _all_shapes():
+		var wanted := _drawn_lines(shape, shape.stars)
+		for a in shape.stars.size():
+			for b in range(a + 1, shape.stars.size()):
+				var puzzle := ShapePuzzle.new(shape)
+				puzzle.stars[a] = shape.stars[b]
+				puzzle.stars[b] = shape.stars[a]
+				check_equal(
+					puzzle.is_solved(), _drawn_lines(shape, puzzle.stars) == wanted,
+					"%s with stars %d and %d swapped" % [shape.power.display_name, a, b]
+				)
+
+
+func test_a_tangle_does_not_glow_by_luck() -> void:
+	for shape in _all_shapes():
+		var glowing := 0
+		for attempt in 20:
+			var puzzle := ShapePuzzle.new(shape)
+			puzzle.scramble(99, _random)
+			glowing += puzzle.right_lines().count(true)
+		check(glowing <= 15, "%s: %d lucky lines in 20 tangles" % [shape.power.display_name, glowing])
+
+
+func _drawn_lines(shape: PowerShape, stars: PackedVector2Array) -> Array:
+	var lines := shape.links.map(func(link: Vector2i) -> Array:
+		var ends := [stars[link.x], stars[link.y]]
+		ends.sort()
+		return ends
+	)
+	lines.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
+	return lines
+
+
+func _all_shapes() -> Array[PowerShape]:
+	var shapes: Array[PowerShape] = []
+	var library: ContentLibrary = load("res://data/content_library.tres")
+	for material in library.materials:
+		for picture in material.sky.pictures:
+			shapes.append(PowerShape.from_sky(material.sky, picture))
+	return shapes
