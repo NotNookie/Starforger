@@ -45,7 +45,7 @@ func _finish(score: float) -> void:
 	remaining = FINISH_PAUSE
 	_clear_input()
 	queue_redraw()
-	create_tween().tween_callback(finished.emit.bind(score)).set_delay(FINISH_PAUSE)
+	finished.emit(score)
 
 
 func _star(at: Vector2, radius: float, color: Color) -> void:

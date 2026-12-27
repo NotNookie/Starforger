@@ -10,7 +10,7 @@
 [resource]
 script = ExtResource("s_order")
 id = &"pisces_sunk_dagger"
-message = "We dropped our dagger off the pier. It sank, and we cried. Could we have one that swims back to us? It's only for the crabs, and we don't want to hurt them. A little bonk is enough."
+message = "Our dagger went over the pier. We cried. Could the next one find its way back to our hands? A tap should leave a crab dazed just long enough for us to swim past."
 accepted_blueprints = Array[ExtResource("s_blueprint")]([ExtResource("b_dagger")])
 wanted_power = ExtResource("t_magnetic")
 wanted_traits = Array[ExtResource("s_trait")]([ExtResource("t_stun")])

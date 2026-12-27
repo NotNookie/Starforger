@@ -10,7 +10,7 @@
 [resource]
 script = ExtResource("3_26rsu")
 id = &"taurus_fence_posts"
-message = "My fence posts need chopping down to size. My hands shake when I'm cross, and I am always cross. Nothing fancy, just don't let it break."
+message = "I'm chopping fence posts, so I need a good wedge of a blade. No chips in the edge this time. And it has to cut straight even when my hands shake with rage."
 accepted_blueprints = Array[ExtResource("1_dwxwn")]([ExtResource("2_2w88j")])
 wanted_power = ExtResource("4_bqwh0")
 wanted_traits = Array[ExtResource("5_ecvm3")]([ExtResource("6_u8ccu")])

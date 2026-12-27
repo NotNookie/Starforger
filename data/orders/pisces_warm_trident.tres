@@ -10,7 +10,7 @@
 [resource]
 script = ExtResource("s2")
 id = &"pisces_warm_trident"
-message = "A trident! We both dreamed of one, so it must mean something. The deep is so cold, and in the dream it never cooled down. We poked things with it and were gone before they got cross."
+message = "We dreamed of three prongs that made the seawater sizzle. Could you make us one like that? We need to jab and be gone before the eel turns around."
 accepted_blueprints = Array[ExtResource("s1")]([ExtResource("b_trident")])
 wanted_power = ExtResource("t_burning")
 wanted_traits = Array[ExtResource("s3")]([ExtResource("t_swift")])

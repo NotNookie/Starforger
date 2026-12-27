@@ -10,6 +10,8 @@ enum PieceKind { NONE, HEAD, HANDLE, FITTING }
 const SNAP_RADIUS: float = WeaponAssembly.CONNECTION_RADIUS
 const HANDLE_WIDTH: float = 30.0
 const GUIDE_SPACING: float = 52.0
+const JOINED := Color("79ecd5")
+const LOOSE := Color("ff997e")
 const GOLD := Color("ffda82")
 const LIGHT := Color("fff0c7")
 const WOOD := Color("9a6943")
@@ -28,7 +30,7 @@ var held_part: PartData:
 		queue_redraw()
 
 var _assembly: WeaponAssembly
-var _hover: Vector2 = Vector2.ZERO
+var _hover: Vector2 = Vector2.INF
 var _camera: Vector2 = Vector2.ZERO
 var _zoom: float = 1.0
 var _pan_origin: Vector2
@@ -40,9 +42,10 @@ var _selected_index: int = -1
 var _drag_kind: PieceKind = PieceKind.NONE
 var _drag_index: int = -1
 var _drag_offset: Vector2 = Vector2.ZERO
-var _drag_origin: Vector2 = Vector2.ZERO
+var _tray_part: PartData
+var _strokes: Array[Vector2] = []
 var _drag_initial_position: Vector2 = Vector2.ZERO
-var _drag_changed: bool = false
+var _drag_moved: bool = false
 var _binding_progress: float = 0.0
 var _binding_reveal: bool = false
 var _binding_held: bool = false
@@ -51,6 +54,10 @@ var _binding_held: bool = false
 func _ready() -> void:
 	clip_contents = true
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	mouse_exited.connect(func() -> void:
+		_hover = Vector2.INF
+		queue_redraw()
+	)
 
 
 func setup(assembly: WeaponAssembly) -> void:
@@ -59,6 +66,8 @@ func setup(assembly: WeaponAssembly) -> void:
 
 
 func set_binding(progress: float, reveal: bool = false) -> void:
+	if progress > 0.0 and _binding_progress == 0.0:
+		_strokes = _assembly.binding_strokes(_assembly.connections())
 	_binding_progress = clampf(progress, 0.0, 1.0)
 	_binding_reveal = reveal
 	queue_redraw()
@@ -102,15 +111,22 @@ func _gui_input(event: InputEvent) -> void:
 		if _is_panning:
 			_camera = _pan_camera - (event.position - _pan_origin) / _zoom
 		elif _drag_kind != PieceKind.NONE:
-			_move_dragged_piece(_screen_to_world(event.position) + _drag_offset)
+			if event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+				_move_dragged_piece(_screen_to_world(event.position) + _drag_offset)
+			else:
+				_finish_drag()
 		queue_redraw()
 	elif event is InputEventMouseButton:
 		_hover = event.position
 		if event.button_index == MOUSE_BUTTON_MIDDLE:
 			_is_panning = event.pressed
 			if event.pressed:
+				_cancel_drag()
 				_pan_origin = event.position
 				_pan_camera = _camera
+			_hover = Vector2.INF
+		elif _is_panning:
+			return
 		elif event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
 			_zoom_at(event.position, 1.12)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
@@ -121,18 +137,45 @@ func _gui_input(event: InputEvent) -> void:
 			else:
 				_finish_drag()
 		elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
-			_remove_near(_screen_to_world(event.position))
+			if _drag_kind == PieceKind.NONE:
+				_remove_near(_screen_to_world(event.position))
 		queue_redraw()
 
 
-func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
-	return (
+func _cancel_drag() -> void:
+	if _drag_moved:
+		_move_dragged_piece(_drag_initial_position)
+	_drag_moved = false
+	_drag_kind = PieceKind.NONE
+	_drag_index = -1
+	queue_redraw()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT or (
+		what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree()
+	):
+		_is_panning = false
+		_cancel_drag()
+	if what == NOTIFICATION_DRAG_END:
+		_tray_part = null
+		queue_redraw()
+
+
+func _can_drop_data(at_position: Vector2, data: Variant) -> bool:
+	var allowed := (
 		data is PartData
 		and _assembly != null
 		and not _binding_held
+		and not _is_panning
 		and not _binding_reveal
 		and GameSession.can_place(data)
 	)
+	if allowed:
+		_tray_part = data
+		_hover = at_position
+		queue_redraw()
+	return allowed
 
 
 func _drop_data(at_position: Vector2, data: Variant) -> void:
@@ -164,9 +207,15 @@ func _draw() -> void:
 	_draw_heads()
 	_draw_handles()
 	_draw_fittings()
-	_draw_connections()
-	_draw_constellation()
-	_draw_held_preview()
+	if _binding_progress > 0.0 and not _drag_moved:
+		_draw_constellation()
+	else:
+		_draw_connections()
+	if not _is_panning and not _binding_held and not _binding_reveal and Rect2(Vector2.ZERO, size).has_point(_hover):
+		if _tray_part != null or held_part != null:
+			_draw_held_preview(_tray_part if _tray_part != null else held_part)
+		elif _drag_moved:
+			_draw_drag_target()
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -244,61 +293,114 @@ func _draw_connector(position: Vector2, selected: bool = false) -> void:
 
 
 func _draw_connections() -> void:
+	var joined := _assembly.connections()
+	for index in _assembly.heads.size():
+		var socket := _assembly.heads[index].socket()
+		if index == 0:
+			_draw_star(socket, GOLD, 16.0)
+		else:
+			_draw_status(socket, index in joined.heads)
 	for index in _assembly.handles.size():
-		var ends: Array[Vector2] = [_assembly.handle_positions[index], _assembly.handle_end(index)]
-		for head in _assembly.heads:
-			for end in ends:
-				_draw_join(head.socket(), end)
-		for other in range(index + 1, _assembly.handles.size()):
-			for end in ends:
-				_draw_join(end, _assembly.handle_positions[other])
-				_draw_join(end, _assembly.handle_end(other))
+		var start := _assembly.handle_positions[index]
+		var finish := _assembly.handle_end(index)
+		var linked: bool = index in joined.handles
+		draw_line(start, finish, Color(JOINED if linked else LOOSE, 0.55), 3.0, true)
+		_draw_status(start.lerp(finish, 0.5), linked)
+	for index in _assembly.fittings.size():
+		_draw_status(_assembly.fitting_positions[index], index in joined.fittings, 19.0)
 
 
-func _draw_join(from: Vector2, to: Vector2) -> void:
-	if from.distance_to(to) <= SNAP_RADIUS:
-		draw_line(from, to, Color(GOLD, 0.48), 3.0, true)
+func _draw_status(at: Vector2, linked: bool, radius: float = 10.0) -> void:
+	if linked:
+		draw_arc(at, radius, 0, TAU, 32, JOINED, 2.5, true)
+		if radius < 19.0:
+			_draw_star(at, JOINED, 7.0)
+	else:
+		for side in [0.0, PI]:
+			draw_arc(at, radius + 3, side + 0.35, side + PI - 0.35, 20, LOOSE, 3.5, true)
+		if radius < 19.0:
+			draw_circle(at, 6.0, DARK)
+			draw_line(at - Vector2(3, 0), at + Vector2(3, 0), LOOSE, 2.5, true)
+
+
+func _draw_star(at: Vector2, color: Color, radius: float) -> void:
+	draw_circle(at, radius * 1.45, Color(color, 0.16))
+	var points := PackedVector2Array()
+	for i in 8:
+		points.append(at + Vector2.UP.rotated(i * PI / 4.0) * radius * (1.0 if i % 2 == 0 else 0.34))
+	draw_colored_polygon(points, color)
+	draw_circle(at, radius * 0.22, Color.WHITE)
 
 
 func _draw_constellation() -> void:
-	var path: Array[Vector2] = []
-	for head in _assembly.heads:
-		_append_unique(path, head.position)
-		_append_unique(path, head.socket())
-	for position in _assembly.fitting_positions:
-		_append_unique(path, position)
-	for index in _assembly.handles.size():
-		_append_unique(path, _assembly.handle_positions[index])
-		_append_unique(path, _assembly.handle_end(index))
-	if path.size() < 2:
-		return
-	var full_length := _polyline_length(path)
-	var reveal_to := full_length * _binding_progress
-	var passed := 0.0
-	for index in range(1, path.size()):
-		var start := path[index - 1]
-		var segment := path[index] - start
-		var length := segment.length()
-		if length > 0.001:
-			var visible := clampf(reveal_to - passed, 0.0, length)
-			if visible > 0.0:
-				var finish := start + segment * (visible / length)
-				draw_line(start, finish, Color(GOLD, 0.28), 13.0, true)
-				draw_line(start, finish, GOLD, 5.0, true)
-				draw_circle(finish, 8.0, LIGHT)
-		passed += length
-	for point in path:
-		var travelled := _distance_from_start(path, point)
-		draw_circle(point, 7.0, DARK)
-		draw_circle(point, 4.0, GOLD if reveal_to >= travelled else LIGHT)
+	var length := 0.0
+	for i in range(0, _strokes.size(), 2):
+		length += _strokes[i].distance_to(_strokes[i + 1])
+	var remaining := length * _binding_progress
+	var lit: Dictionary[Vector2, bool] = {}
+	var spark := Vector2.INF
+	for i in range(0, _strokes.size(), 2):
+		var a := _strokes[i]
+		var b := _strokes[i + 1]
+		var span := a.distance_to(b)
+		if remaining >= 0:
+			lit[a] = true
+		if remaining >= span or _binding_reveal:
+			lit[b] = true
+		if span > 0.01:
+			draw_line(a, b, Color(DARK, 0.65), 7.0, true)
+			if remaining > 0:
+				var tip := a.move_toward(b, remaining)
+				draw_line(a, tip, Color(GOLD, 0.28), 13.0, true)
+				draw_line(a, tip, GOLD, 4.0, true)
+				if remaining < span:
+					spark = tip
+		remaining -= span
+	for point in _strokes:
+		if point not in lit:
+			_draw_connector(point)
+	for point in lit:
+		_draw_star(point, GOLD, 13.0 if _binding_reveal else 8.0)
+	if spark != Vector2.INF:
+		_draw_star(spark, LIGHT, 16.0)
 
 
-func _draw_held_preview() -> void:
-	if held_part == null:
-		return
+func _draw_drag_target() -> void:
+	var target := Vector2.INF
+	match _drag_kind:
+		PieceKind.HEAD:
+			target = _head_target(_drag_index)
+		PieceKind.HANDLE:
+			target = _nearest_handle_snap(
+				_assembly.handle_positions[_drag_index], _assembly.handle_end(_drag_index), _drag_index
+			).target
+		PieceKind.FITTING:
+			var snap := _nearest_surface_point(_assembly.fitting_positions[_drag_index])
+			if snap.found:
+				target = snap.position
+	_draw_target(target)
+
+
+func _draw_target(target: Vector2) -> void:
+	var valid := target != Vector2.INF
+	if valid:
+		draw_arc(target, 23.0 / _zoom, 0, TAU, 40, JOINED, 3.0 / _zoom, true)
+		_draw_star(target, JOINED, 14.0 / _zoom)
+	draw_set_transform(Vector2.ZERO)
+	var verb := "Click" if _tray_part == null and held_part != null else "Release"
+	var caption := verb + (" to snap" if valid else " to place loose")
+	var font := get_theme_default_font()
+	var box := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 17) + Vector2(24, 12)
+	var corner := (_hover - Vector2(box.x * 0.5, box.y + 34)).clamp(Vector2.ZERO, size - box)
+	draw_rect(Rect2(corner, box), DARK)
+	draw_string(font, corner + Vector2(12, 6 + font.get_ascent(17)), caption,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 17, JOINED if valid else LOOSE)
+
+
+func _draw_held_preview(part: PartData) -> void:
 	var position := _screen_to_world(_hover)
-	if held_part.kind == PartData.Kind.HANDLE:
-		var length := maxf(held_part.segment_length, 45.0)
+	if part.kind == PartData.Kind.HANDLE:
+		var length := maxf(part.segment_length, 45.0)
 		var direction := Vector2.DOWN.rotated(float(_quarter_turns) * PI * 0.5)
 		var start := position
 		var finish := start + direction * length
@@ -306,13 +408,15 @@ func _draw_held_preview() -> void:
 		if snap.found:
 			start = snap.start
 			finish = snap.finish
-		_draw_wood(start, finish, Color(held_part.color, 0.65), true)
+		_draw_wood(start, finish, Color(part.color, 0.65), true)
 		_draw_connector(start, snap.found)
-		_draw_connector(finish, snap.found)
+		_draw_connector(finish, false)
+		_draw_target(snap.target)
 	else:
 		var snap := _nearest_surface_point(position)
 		var preview_position: Vector2 = snap.position if snap.found else position
-		_draw_fitting_glyph(preview_position, held_part.color, _quarter_turns, true)
+		_draw_fitting_glyph(preview_position, part.color, _quarter_turns, true)
+		_draw_target(preview_position if snap.found else Vector2.INF)
 
 
 func _draw_fitting_glyph(position: Vector2, color: Color, turns: int, selected: bool) -> void:
@@ -341,22 +445,23 @@ func _begin_left_action(screen_position: Vector2) -> void:
 	_selected_index = piece.index
 	_drag_kind = piece.kind
 	_drag_index = piece.index
-	_drag_origin = world
 	_drag_offset = _piece_position(piece.kind, piece.index) - world
 	_drag_initial_position = _piece_position(piece.kind, piece.index)
-	_drag_changed = false
+	_drag_moved = false
 
 
 func _finish_drag() -> void:
-	if _drag_kind == PieceKind.NONE:
+	if not _drag_moved:
+		_drag_kind = PieceKind.NONE
 		return
+	_drag_moved = false
 	if _drag_kind == PieceKind.HEAD:
 		_snap_head(_drag_index)
 	elif _drag_kind == PieceKind.HANDLE:
 		_snap_handle(_drag_index)
 	elif _drag_kind == PieceKind.FITTING:
 		_snap_fitting(_drag_index)
-	if _drag_changed or _piece_position(_drag_kind, _drag_index).distance_to(_drag_initial_position) > 0.1:
+	if _piece_position(_drag_kind, _drag_index).distance_to(_drag_initial_position) > 0.1:
 		assembly_changed.emit()
 	_drag_kind = PieceKind.NONE
 	_drag_index = -1
@@ -370,7 +475,7 @@ func _move_dragged_piece(to: Vector2) -> void:
 		_assembly.move_handle(_drag_index, to, _assembly.handle_turns[_drag_index])
 	elif _drag_kind == PieceKind.FITTING:
 		_assembly.move_fitting(_drag_index, to)
-	_drag_changed = _drag_changed or to.distance_to(_drag_origin) > 2.0
+	_drag_moved = true
 
 
 func _rotate_selected_piece() -> void:
@@ -406,9 +511,7 @@ func _place_part_at(part: PartData, world: Vector2) -> void:
 	if not GameSession.can_place(part):
 		return
 	if part.kind == PartData.Kind.HANDLE:
-		var direction := Vector2.DOWN.rotated(float(_quarter_turns) * PI * 0.5)
-		var start := world
-		_assembly.add_handle(part, start, _quarter_turns)
+		_assembly.add_handle(part, world, _quarter_turns)
 		_snap_handle(_assembly.handles.size() - 1)
 	elif part.kind == PartData.Kind.FITTING:
 		_assembly.add_fitting(part, world, _quarter_turns)
@@ -435,7 +538,7 @@ func _snap_handle(index: int) -> void:
 func _nearest_handle_snap(start: Vector2, finish: Vector2, except_index: int) -> Dictionary:
 	var best_distance := SNAP_RADIUS
 	var best_start := start
-	var found := false
+	var target := Vector2.INF
 	var anchors: Array[Vector2] = []
 	for head in _assembly.heads:
 		anchors.append(head.socket())
@@ -446,16 +549,24 @@ func _nearest_handle_snap(start: Vector2, finish: Vector2, except_index: int) ->
 		anchors.append(_assembly.handle_end(index))
 	for anchor in anchors:
 		var start_distance := start.distance_to(anchor)
-		if start_distance < best_distance:
+		if start_distance <= best_distance:
 			best_distance = start_distance
 			best_start = anchor
-			found = true
+			target = anchor
 		var finish_distance := finish.distance_to(anchor)
-		if finish_distance < best_distance:
+		if finish_distance <= best_distance:
 			best_distance = finish_distance
 			best_start = anchor - (finish - start)
-			found = true
-	return {"found": found, "start": best_start, "finish": best_start + (finish - start)}
+			target = anchor
+	# A head can also sit midway along the shaft.
+	if target == Vector2.INF:
+		for head in _assembly.heads:
+			var offset := head.socket() - _closest_point_on_segment(head.socket(), start, finish)
+			if offset.length() <= best_distance:
+				best_distance = offset.length()
+				best_start = start + offset
+				target = head.socket()
+	return {"found": target != Vector2.INF, "target": target, "start": best_start, "finish": best_start + (finish - start)}
 
 
 func _snap_fitting(index: int) -> void:
@@ -491,6 +602,12 @@ func _nearest_surface_point(world: Vector2) -> Dictionary:
 
 ## Joins the end of a handle or another head if one is close, or else anywhere along a handle.
 func _snap_head(index: int) -> void:
+	var target := _head_target(index)
+	if target != Vector2.INF:
+		_assembly.heads[index].move_socket_to(target)
+
+
+func _head_target(index: int) -> Vector2:
 	var head := _assembly.heads[index]
 	var joints: Array[Vector2] = []
 	var sides: Array[Vector2] = []
@@ -505,11 +622,11 @@ func _snap_head(index: int) -> void:
 	for points: Array[Vector2] in [joints, sides]:
 		var best := Vector2.INF
 		for point in points:
-			if head.socket().distance_to(point) < minf(SNAP_RADIUS, head.socket().distance_to(best)):
+			if head.socket().distance_to(point) <= minf(SNAP_RADIUS, head.socket().distance_to(best)):
 				best = point
 		if best != Vector2.INF:
-			head.move_socket_to(best)
-			return
+			return best
+	return Vector2.INF
 
 
 func _piece_at(world: Vector2) -> Dictionary:
@@ -568,28 +685,6 @@ func _zoom_at(screen_position: Vector2, factor: float) -> void:
 	var world_before := _screen_to_world(screen_position)
 	_zoom = clampf(_zoom * factor, 0.3, 1.5)
 	_camera = world_before - (screen_position - size * 0.5) / _zoom
-
-
-func _append_unique(points: Array[Vector2], point: Vector2) -> void:
-	if points.is_empty() or points.back().distance_to(point) > 6.0:
-		points.append(point)
-
-
-func _polyline_length(points: Array[Vector2]) -> float:
-	var total := 0.0
-	for index in range(1, points.size()):
-		total += points[index - 1].distance_to(points[index])
-	return total
-
-
-func _distance_from_start(points: Array[Vector2], target: Vector2) -> float:
-	var travelled := 0.0
-	for index in points.size():
-		if points[index].distance_to(target) < 0.1:
-			return travelled
-		if index + 1 < points.size():
-			travelled += points[index].distance_to(points[index + 1])
-	return travelled
 
 
 func _closest_point_on_segment(point: Vector2, start: Vector2, finish: Vector2) -> Vector2:

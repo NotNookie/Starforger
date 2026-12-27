@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_py0rn")
 id = &"pour"
-display_name = "Gravity Casting"
+display_name = "Pour"
 instruction = "Tilt with A/D, arrows or either side of the mold. Slow down as you reach the glowing star, then go for the next one."
 kind = 1
 quality_share = 1.0

@@ -139,23 +139,24 @@ func is_finished() -> bool:
 func problem() -> String:
 	if handles.is_empty():
 		return "Add a handle segment."
-	var joined := _joined_parts()
+	var joined := connections()
 	for index in handles.size():
 		if index not in joined.handles:
 			return "Connect every handle to the weapon."
 	for index in heads.size():
 		if index not in joined.heads:
 			return "Connect every head to the weapon."
-	if not _fittings_connect_to_weapon():
+	if joined.fittings.size() != fittings.size():
 		return "Connect every fitting to the weapon."
 	return ""
 
 
 ## Follows the joins from the first head. Returns the numbers of the heads and handles it reaches.
-func _joined_parts() -> Dictionary:
+func connections() -> Dictionary:
 	var joined_heads: Dictionary[int, bool] = {0: true}
 	var joined_handles: Dictionary[int, bool] = {}
 	# Heads are listed as they are, handles as -1 and below.
+	var parents: Dictionary[int, int] = {}
 	var waiting: Array[int] = [0]
 	while not waiting.is_empty():
 		var next: int = waiting.pop_back()
@@ -165,14 +166,65 @@ func _joined_parts() -> Dictionary:
 				continue
 			if _heads_touch(next, index) if is_head else _handle_touches_head(-next - 1, index):
 				joined_heads[index] = true
+				parents[index] = next
 				waiting.append(index)
 		for index in handles.size():
 			if index in joined_handles:
 				continue
 			if _handle_touches_head(index, next) if is_head else _handles_touch(-next - 1, index):
 				joined_handles[index] = true
+				parents[-index - 1] = next
 				waiting.append(-index - 1)
-	return {"heads": joined_heads, "handles": joined_handles}
+	var anchors: Dictionary[int, Vector2] = {}
+	for index in fitting_positions.size():
+		var at := fitting_positions[index]
+		var nearest := Vector2.INF
+		for handle in joined_handles:
+			var point := Geometry2D.get_closest_point_to_segment(
+				at, handle_positions[handle], handle_end(handle)
+			)
+			if at.distance_to(point) <= FITTING_RADIUS and at.distance_to(point) < at.distance_to(nearest):
+				nearest = point
+		if nearest == Vector2.INF:
+			for head in joined_heads:
+				if heads[head].has_point(at, FITTING_RADIUS):
+					nearest = heads[head].position
+					break
+		if nearest != Vector2.INF:
+			anchors[index] = nearest
+	return {"heads": joined_heads, "handles": joined_handles, "parents": parents, "fittings": anchors}
+
+
+## Each pair is a separate stroke. Parents are discovered before their children,
+## so a new branch always starts on a piece that has already lit up.
+func binding_strokes(joined: Dictionary) -> Array[Vector2]:
+	var strokes: Array[Vector2] = [heads[0].position, heads[0].socket()]
+	for child: int in joined.parents:
+		var parent: int = joined.parents[child]
+		if child >= 0:
+			var socket := heads[child].socket()
+			var source := heads[parent].socket() if parent >= 0 else Geometry2D.get_closest_point_to_segment(
+				socket, handle_positions[-parent - 1], handle_end(-parent - 1)
+			)
+			strokes.append_array([source, socket, socket, heads[child].position])
+		else:
+			var a := handle_positions[-child - 1]
+			var b := handle_end(-child - 1)
+			if parent >= 0:
+				var socket := heads[parent].socket()
+				var joint := Geometry2D.get_closest_point_to_segment(socket, a, b)
+				strokes.append_array([socket, joint, joint, a, joint, b])
+			else:
+				for end: Vector2 in [handle_positions[-parent - 1], handle_end(-parent - 1)]:
+					if end.distance_to(a) <= CONNECTION_RADIUS:
+						strokes.append_array([end, a, a, b])
+						break
+					if end.distance_to(b) <= CONNECTION_RADIUS:
+						strokes.append_array([end, b, b, a])
+						break
+	for index: int in joined.fittings:
+		strokes.append_array([joined.fittings[index], fitting_positions[index]])
+	return strokes
 
 
 func _heads_touch(first: int, second: int) -> bool:
@@ -192,22 +244,6 @@ func _handles_touch(first: int, second: int) -> bool:
 			if first_end.distance_to(second_end) <= CONNECTION_RADIUS:
 				return true
 	return false
-
-
-func _fittings_connect_to_weapon() -> bool:
-	for position in fitting_positions:
-		var connected := heads.any(
-			func(head: WeaponHead) -> bool: return head.has_point(position, FITTING_RADIUS)
-		)
-		for index in handles.size():
-			if connected:
-				break
-			connected = _distance_to_segment(
-				position, handle_positions[index], handle_end(index)
-			) <= FITTING_RADIUS
-		if not connected:
-			return false
-	return true
 
 
 func _distance_to_segment(point: Vector2, start: Vector2, finish: Vector2) -> float:

@@ -11,7 +11,7 @@
 [resource]
 script = ExtResource("s2")
 id = &"pisces_deep_water"
-message = "It's so dark at the bottom of the sea, and we cry when we lose each other. Could we have a dagger that shows us the way? Our hands tremble and our arms are so tired, so please, nothing heavy."
+message = "We keep losing each other in the deep. Could our dagger glow just enough to guide us home? Light enough for a quick jab, please, and true to its mark even when we tremble."
 accepted_blueprints = Array[ExtResource("s1")]([ExtResource("b_dagger")])
 wanted_power = ExtResource("t_moonlit")
 wanted_traits = Array[ExtResource("s3")]([ExtResource("t_steady"), ExtResource("x_swift")])

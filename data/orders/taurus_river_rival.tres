@@ -12,7 +12,7 @@
 [resource]
 script = ExtResource("4_s6fy7")
 id = &"taurus_river_rival"
-message = "There's a fellow in the river who keeps charging at me. I want him to cool RIGHT off. Then he can sit down and think about it. The current shoves me around, so it had better swing straight."
+message = "A heavy mallet or a chopping blade will do. The current shoves me about, so it has to swing true. I want ice on that fellow's whiskers and stars in front of his eyes."
 accepted_blueprints = Array[ExtResource("1_4yku0")]([ExtResource("2_wxb38"), ExtResource("3_aaue1")])
 wanted_power = ExtResource("5_tte1i")
 wanted_traits = Array[ExtResource("6_1bdtm")]([ExtResource("7_mkx2p"), ExtResource("x_steady")])

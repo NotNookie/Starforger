@@ -6,6 +6,9 @@ extends RefCounted
 signal filled(index: int, grade: float)
 
 const STEP: float = 1.0 / 120.0
+const PERFECT_LIMIT: float = 1.0 / 3.0
+const GOOD_LIMIT: float = 2.0 / 3.0
+
 ## All routes are sorted from short to long. This is how far down that list the hardest is.
 const HARDEST_ROUTE: float = 0.8
 ## How far from there a route may be picked, so that orders differ.
@@ -65,6 +68,17 @@ func advance(delta: float, direction: int) -> void:
 		_move(dt, direction)
 
 
+func speed_fraction() -> float:
+	return absf(velocity) / step.top_speed
+
+
+func speed_grade() -> float:
+	var speed := speed_fraction()
+	if speed <= PERFECT_LIMIT:
+		return 1.0
+	return 0.75 if speed <= GOOD_LIMIT else 0.4
+
+
 func _move(dt: float, direction: int) -> void:
 	var rate := step.friction if direction == 0 else step.acceleration
 	velocity = move_toward(velocity, direction * step.top_speed, rate * dt)
@@ -72,8 +86,7 @@ func _move(dt: float, direction: int) -> void:
 	distance = clampf(distance + velocity * dt, 0.0, 1.0)
 	var next := next_star()
 	if next != -1 and stars[next] >= minf(previous, distance) and stars[next] <= maxf(previous, distance):
-		var speed := absf(velocity) / step.top_speed
-		scores[next] = 1.0 if speed <= 1.0 / 3.0 else (0.75 if speed <= 2.0 / 3.0 else 0.4)
+		scores[next] = speed_grade()
 		_filled_count += 1
 		filled.emit(next, scores[next])
 	if distance == 0.0 or distance == 1.0:

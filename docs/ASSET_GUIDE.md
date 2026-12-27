@@ -68,7 +68,7 @@ Placeholders are in `assets/art/molds/`. Put yours beside them, open the weapon 
 
 ### Weapon parts
 
-Stellar Binding currently draws a procedural head, handle segments and fittings. For future art, align the head's handle connector with the blueprint's normalized `handle_socket`. Handle `segment_length` is measured in assembly-board units. Fittings are positioned freely over the head or handle, so their art should remain readable at different quarter-turn rotations.
+Put it together currently draws a procedural head, handle segments and fittings. For future art, align the head's handle connector with the blueprint's normalized `handle_socket`. Handle `segment_length` is measured in assembly-board units. Fittings are positioned freely over the head or handle, so their art should remain readable at different quarter-turn rotations.
 
 ## Music and sound
 

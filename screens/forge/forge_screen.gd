@@ -2,6 +2,8 @@ extends Control
 ## Waits for a weapon and a material from the sidebar, then the player heats, pours and hammers it.
 ## The material decides which powers can be made next. Each step adds to the quality.
 
+const RECAP_SECONDS: float = 1.8
+
 ## One score for each finished step.
 var _step_scores: Array[float] = []
 
@@ -62,7 +64,40 @@ func _begin_step() -> void:
 
 
 func _finish_step(score: float) -> void:
+	var step := _current_step()
 	_step_scores.append(score)
+	_title.text = "%s   %d%%" % [step.display_name, roundi(score * 100.0)]
+	match step.kind:
+		ForgeStepData.Kind.HEAT:
+			_instruction_label.text = _grade_summary(_heat_board.heat.scores, "missed")
+		ForgeStepData.Kind.POUR:
+			_instruction_label.text = _grade_summary(_pour_board.pour.scores, "empty")
+		ForgeStepData.Kind.SPARKS:
+			var trail := _spark_board.trail
+			_instruction_label.text = "%d linked   /   %d missed   /   %d decoys hit" % [
+				trail.linked_count(), trail.missed_count, trail.fake_count
+			]
+	var steps := GameSession.library.forge_steps
+	if _step_scores.size() < steps.size():
+		_result_label.text = "Next up: " + steps[_step_scores.size()].display_name
+	else:
+		_result_label.text = "Overall forge quality: %d%%" % [
+			roundi(ForgeScoring.quality(steps, _step_scores) * 100.0)
+		]
+	create_tween().tween_callback(_advance_step).set_delay(RECAP_SECONDS)
+
+
+func _grade_summary(scores: Array[float], missing: String) -> String:
+	var perfect := scores.count(1.0)
+	var empty := scores.count(0.0)
+	var weak := scores.count(0.4)
+	var good := scores.size() - perfect - weak - empty
+	return "%d perfect   /   %d good   /   %d weak   /   %d %s" % [
+		perfect, good, weak, empty, missing
+	]
+
+
+func _advance_step() -> void:
 	var steps := GameSession.library.forge_steps
 	if _step_scores.size() >= steps.size():
 		var quality := ForgeScoring.quality(steps, _step_scores)
@@ -72,7 +107,7 @@ func _finish_step(score: float) -> void:
 
 
 func _on_star_filled(score: float) -> void:
-	_result_label.text = _describe(score)
+	_result_label.text = "Last star - " + _describe(score)
 	EventBus.forge_struck.emit(score)
 
 
@@ -92,4 +127,4 @@ func _describe(score: float) -> String:
 		return "Perfect"
 	if score >= 0.5:
 		return "Good"
-	return "Rough"
+	return "Weak - Too fast"

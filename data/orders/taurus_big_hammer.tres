@@ -10,7 +10,7 @@
 [resource]
 script = ExtResource("3_qrvwu")
 id = &"taurus_big_hammer"
-message = "HAMMER, please. The last one snapped when I leaned on it. And when I hit something, I would like it to sit down for a while."
+message = "A HAMMER, please. One that won't crack when I lean on it. And if I give somebody a tap, they should see stars for a bit."
 accepted_blueprints = Array[ExtResource("1_r6fxp")]([ExtResource("2_3wosm")])
 wanted_power = ExtResource("4_ipdei")
 wanted_traits = Array[ExtResource("5_julw7")]([ExtResource("6_3owkt")])

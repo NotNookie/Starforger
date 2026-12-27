@@ -13,7 +13,7 @@ The head, each handle segment and each fitting can be repositioned after placeme
 - Every handle must connect to a head, or to another handle by its endpoints. A head joins anywhere along a handle, or to the connector of another head.
 - Each fitting must touch the head or a handle. There is no limit, and the same fitting can be used more than once.
 - Moving a part can disconnect it. The build is incomplete until the player reconnects or removes the loose part.
-- A successful edit resets Stellar Binding progress. Selecting a part, missing a snap or looking around does not.
+- A successful edit resets binding progress. Selecting a part, missing a snap or looking around does not.
 - Material and fitting stock is used once, after a successful binding reveal. Customer payment and handover stay unchanged.
 
 ## Bench interaction
@@ -22,7 +22,9 @@ The left tray keeps the available short handle, long handle and owned fittings. 
 
 The guide field is made from staggered constellation dots. It helps with visual spacing but does not constrain placement. When a handle endpoint comes within 28 workbench pixels of another compatible endpoint, it magnetically snaps into place. A fitting snaps to the nearest point on the head or a handle within the same range. Parts outside snap range remain visible and movable as loose pieces.
 
-The binding trail follows the built constellation through the head, fittings and handle segments. Holding the button draws the path. Releasing, moving the pointer away, or losing focus pauses it. A fresh hold resumes. A successful edit resets it. Completion locks the workbench, frames the weapon for at least a second and then invokes the existing sale flow once after mouse release.
+A gold star marks the first socket. A mint ring previews a snap. Solid rings mark parts connected to the first head, and broken coral rings mark loose ones. The shaft can also snap sideways to a head socket.
+
+The binding trail follows connected branches outward from the first head, regardless of placement order. The button shows progress as a percentage and a bar. Holding the button draws the path. Releasing, moving the pointer away, or losing focus pauses it. A fresh hold resumes. A successful edit resets it. Completion locks the workbench, frames the weapon for at least a second and then invokes the existing sale flow once after mouse release.
 
 ## Content data
 

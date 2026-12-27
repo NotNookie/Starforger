@@ -92,7 +92,7 @@ Every position is in **board units**, 1200 x 800, whatever size the board has on
 
 `place_one_star()` is the hint. It uses that same best fit, and puts one star in its spot there, the one that makes the most lines right. Using it again and again always finishes the shape. `GameSession.use_hint()` counts and charges for it.
 
-## Stellar Binding
+## Put it together
 
 `GameSession.finish_power()` creates one `WeaponAssembly` from the chosen blueprint. The model stores any number of heads, handle segments and fittings. `problem()` follows the joins from the first head to find loose parts. It has no handle-length economy. It does not own shop stock. `GameSession.can_finish_assembly()` checks material and fitting stock, and `finish_assembly()` validates and completes the sale exactly once.
 

@@ -15,6 +15,31 @@ func _ready() -> void:
 	add_child(_main)
 
 
+func test_forge_recaps_hold_the_finished_board_before_advancing() -> void:
+	SaveManager.progress.money = 200
+	var customer := GameSession.library.customers[0]
+	var order := customer.orders[0]
+	GameSession.start_visit(customer, order)
+	await _settle()
+	await _click(_find("ForgeTab"))
+	GameSession.choose_blueprint(order.accepted_blueprints[0])
+	GameSession.choose_material(_material_for(order))
+	await _settle()
+	var board: HeatBoard = _find("HeatBoard")
+	board.heat.tap()
+	board.heat.advance(board.heat.total_seconds())
+	await _settle()
+	var screen := board.owner
+	check(screen.get_node("%Title").text.ends_with("0%"), "missing heat score")
+	check(screen.get_node("%InstructionLabel").text.ends_with("missed"), "missing tap recap")
+	for frame in 30:
+		await get_tree().process_frame
+	check(board.is_visible_in_tree(), "heat recap skipped")
+	check(not _find("PourBoard").is_visible_in_tree(), "pour started during recap")
+	GameSession.go_to_title()
+	await _settle()
+
+
 func test_every_order_can_be_filled_perfectly() -> void:
 	_learn_rewards()
 	for customer in GameSession.library.customers:

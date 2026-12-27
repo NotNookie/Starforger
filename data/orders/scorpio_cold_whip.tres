@@ -11,7 +11,7 @@
 [resource]
 script = ExtResource("3_52830")
 id = &"scorpio_cold_whip"
-message = "A whip, darling, light as gossip. One lash and they stop where they stand, stiff and blue. With a little cut that never heals, to remember me by."
+message = "A whip as light as gossip, darling. I want frost on their sleeves and a little red line that keeps soaking through."
 accepted_blueprints = Array[ExtResource("1_j3425")]([ExtResource("2_wpuoa")])
 wanted_power = ExtResource("4_cnwuw")
 wanted_traits = Array[ExtResource("5_it8bu")]([ExtResource("6_kw5lc"), ExtResource("x_swift")])

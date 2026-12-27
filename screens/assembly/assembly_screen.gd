@@ -1,5 +1,5 @@
 extends Control
-## The weapon workbench, parts tray, price summary and held Stellar Binding action.
+## The weapon workbench, parts tray, weapon summary and hold-to-bind action.
 
 const BIND_SECONDS: float = 2.0
 const REVEAL_SECONDS: float = 1.0
@@ -25,6 +25,7 @@ var _reveal_elapsed: float = 0.0
 @onready var _segments_label: Label = %SegmentsLabel
 @onready var _fittings_label: Label = %FittingsLabel
 @onready var _view_button: Button = %ViewWeaponButton
+@onready var _meter: ProgressBar = %BindingMeter
 @onready var _bind_button: Button = %ContinueButton
 
 
@@ -69,6 +70,7 @@ func _process(delta: float) -> void:
 	if _binding_held and not _revealing:
 		_binding_progress = minf(1.0, _binding_progress + delta / BIND_SECONDS)
 		_assembly_board.set_binding(_binding_progress)
+		_update_meter()
 		if _binding_progress >= 1.0:
 			_begin_reveal()
 	elif _revealing:
@@ -143,6 +145,8 @@ func _on_assembly_changed() -> void:
 func _begin_binding() -> void:
 	if _revealing or _finishing or not GameSession.can_finish_assembly():
 		return
+	if _binding_progress == 0.0:
+		_assembly_board.show_whole_weapon()
 	_mouse_down = true
 	_binding_held = true
 	_assembly_board.set_binding_held(true)
@@ -169,8 +173,7 @@ func _begin_reveal() -> void:
 	_assembly_board.held_part = null
 	_assembly_board.set_binding_held(true)
 	_assembly_board.set_binding(1.0, true)
-	_problem_label.text = "The constellation is bound."
-	_bind_button.text = "Weapon complete"
+	_refresh()
 
 
 func _refresh() -> void:
@@ -197,11 +200,38 @@ func _refresh() -> void:
 	_segments_label.text = "Handle segments  ·  %d" % assembly.handles.size()
 	_heads_label.text = "Heads  ·  %d" % assembly.heads.size()
 	_fittings_label.text = "Fittings  ·  %d" % assembly.fittings.size()
-	if not assembly.is_finished():
-		_problem_label.text = assembly.problem()
+	var ready := GameSession.can_finish_assembly()
+	_bind_button.disabled = _revealing or _finishing or not ready
+	_problem_label.modulate = Color.WHITE
+	if _revealing:
+		_problem_label.text = "All parts bound. Release to finish."
+		_problem_label.modulate = AssemblyBoard.GOLD
+	elif _binding_held:
+		_problem_label.text = "Keep holding to connect the stars. Release to pause."
+	elif _binding_progress > 0.0:
+		_problem_label.text = "Paused. Hold to resume. Changing the weapon restarts binding."
+	elif assembly.handles.is_empty():
+		_problem_label.text = "Drag a handle end to the gold star on the head."
+	elif not assembly.is_finished():
+		_problem_label.text = assembly.problem() + " Look for the broken rings."
+		_problem_label.modulate = AssemblyBoard.LOOSE
+	elif not ready:
+		_problem_label.text = "Check your material and fitting stock."
 	else:
-		_problem_label.text = "Ready to bind." if not _revealing else "The constellation is bound."
-	_bind_button.disabled = _revealing or _finishing or not GameSession.can_finish_assembly()
-	_bind_button.text = "Hold to bind"
+		_problem_label.text = "All parts connected. Hold to bind the weapon."
+		_problem_label.modulate = AssemblyBoard.JOINED
+	_update_meter()
+
+
+func _update_meter() -> void:
+	var percent := floori(_binding_progress * 100.0)
+	_meter.value = percent
+	_meter.visible = _binding_progress > 0.0
 	if _revealing:
 		_bind_button.text = "Weapon complete"
+	elif _binding_held:
+		_bind_button.text = "Binding  ·  %d%%" % percent
+	elif percent > 0:
+		_bind_button.text = "Hold to resume  ·  %d%%" % percent
+	else:
+		_bind_button.text = "Hold to bind"

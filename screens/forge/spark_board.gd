@@ -15,7 +15,6 @@ const BRANCH_ALPHA: float = 0.3
 const METAL_COLOR: Color = Color(0.2, 0.13, 0.16)
 ## Older lines fade, so the newest ones stay easy to see.
 const OLD_LINE_ALPHA: float = 0.12
-const FINISH_PAUSE: float = 1.0
 const WEAPON_RECT: Rect2 = Rect2(360, 40, 480, 480)
 const HOT_COLOR: Color = Color(1.0, 0.45, 0.2)
 ## Faint, so the sparks always stand out.
@@ -91,7 +90,7 @@ func _update_trail(action: Callable) -> void:
 	if trail.is_finished():
 		set_process(false)
 		queue_redraw()
-		create_tween().tween_callback(finished.emit.bind(trail.score())).set_delay(FINISH_PAUSE)
+		finished.emit(trail.score())
 
 
 func _draw() -> void:

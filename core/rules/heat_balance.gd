@@ -9,6 +9,7 @@ const UNEVEN_GROWTH: float = 3.0
 
 var step: ForgeStepData
 var elapsed: float = 0.0
+var last_offset: float = 0.0
 var started: bool = false
 var scores: Array[float] = []
 ## How long each beat lasts, in seconds.
@@ -71,7 +72,8 @@ func tap() -> void:
 	var index := scores.size()
 	if index >= beats.size() or elapsed < beat_start(index):
 		return
-	var error := absf(elapsed - meeting(index))
+	last_offset = elapsed - meeting(index)
+	var error := absf(last_offset)
 	if error <= step.tap_windows.x + 0.000001:
 		scores.append(1.0)
 	elif error <= step.tap_windows.y + 0.000001:
@@ -87,6 +89,7 @@ func advance(delta: float) -> void:
 		return
 	elapsed = minf(total_seconds(), elapsed + delta)
 	while scores.size() < beats.size() and elapsed >= beat_start(scores.size() + 1):
+		last_offset = 0.0
 		scores.append(0.0)
 
 

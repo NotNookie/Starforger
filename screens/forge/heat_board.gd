@@ -5,6 +5,8 @@ signal feedback(message: String)
 
 var heat: HeatBalance
 var _material: Color
+var _result: String = ""
+var _burst: float = 0.0
 
 
 func start(step: ForgeStepData, material: Color, difficulty: float = 0.0) -> void:
@@ -12,6 +14,8 @@ func start(step: ForgeStepData, material: Color, difficulty: float = 0.0) -> voi
 	random.randomize()
 	heat = HeatBalance.new(step, difficulty, random)
 	_material = material
+	_result = ""
+	_burst = 0.0
 	_begin()
 
 
@@ -21,10 +25,10 @@ func _tap() -> void:
 	if not paused or not heat.started:
 		var previous := heat.scores.size()
 		heat.tap()
-		if previous == heat.scores.size():
-			feedback.emit("Tap as the lights meet.")
-		else:
+		if previous != heat.scores.size():
 			_report()
+		elif previous == 0:
+			feedback.emit("Watch the ring.")
 	paused = false
 	queue_redraw()
 
@@ -32,11 +36,15 @@ func _tap() -> void:
 func _report() -> void:
 	var grade: float = heat.scores.back()
 	if grade == 0.0:
-		feedback.emit("Missed")
+		_result = "Missed - Early" if heat.last_offset < -heat.window(heat.scores.size() - 1) else "Missed"
 	elif grade == 1.0:
-		feedback.emit("Perfect")
+		_result = "Perfect"
+		_burst = 0.3
+	elif grade > 0.5:
+		_result = "Good"
 	else:
-		feedback.emit("Good" if grade > 0.5 else "Rough")
+		_result = "Weak · Early" if heat.last_offset < 0.0 else "Weak · Late"
+	feedback.emit(_result)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -50,14 +58,15 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	if finishing:
-		remaining = maxf(0.0, remaining - delta)
-	elif not paused and heat.started:
+	if not paused:
+		_burst = maxf(0.0, _burst - delta)
+	if not finishing and not paused and heat.started:
 		var previous := heat.scores.size()
 		heat.advance(delta)
 		if previous != heat.scores.size():
 			_report()
 		if heat.is_finished():
+			set_process(false)
 			_finish(heat.score())
 	else:
 		return
@@ -68,10 +77,11 @@ func _draw() -> void:
 	if heat == null:
 		return
 	var center := size * 0.5
-	var radius := 192.0 * (remaining / FINISH_PAUSE if finishing else 1.0)
+	var radius := 192.0
 	var progress := heat.elapsed / heat.total_seconds()
-	var hot := _material.lerp(FIRE, progress).lerp(GOLD, progress * progress)
-	_glow(center, 130.0 + progress * 90.0, hot)
+	var energy := heat.score() * heat.scores.size() / heat.beats.size()
+	var hot := _material.lerp(FIRE, energy).lerp(GOLD, energy * energy)
+	_glow(center, 90.0 + energy * 130.0, hot)
 	for r: float in [202.0, 214.0, 220.0]:
 		draw_arc(center, r, 0, TAU, 128, Color(STEEL, 0.35), 2, true)
 	draw_arc(center, 214, -PI / 2, TAU * progress - PI / 2, 128, GOLD, 4, true)
@@ -86,22 +96,40 @@ func _draw() -> void:
 	draw_colored_polygon(ore, hot)
 	draw_circle(center - Vector2(6, 7), 14, Color(Color.WHITE, 0.22))
 	var active := heat.current_beat()
-	if heat.started and active >= heat.scores.size():
-		var t := (heat.meeting(active) - heat.elapsed) / (heat.beats[active] - heat.window(active))
+	var cue := "SPACE  /  CLICK"
+	if heat.started and active >= heat.scores.size() and not paused:
+		var until := heat.meeting(active) - heat.elapsed
+		var t := until / (heat.beats[active] - heat.window(active))
+		var in_zone := absf(until) <= heat.step.tap_windows.y
+		var perfect := absf(until) <= heat.step.tap_windows.x
+		var ring := lerpf(43.0, radius, absf(t))
+		var zone := 43.0 + (radius - 43.0) * heat.step.tap_windows.y / (heat.beats[active] - heat.window(active))
+		draw_arc(center, (zone + 43.0) / 2.0, 0, TAU, 80,
+			Color(GOLD, 0.32 if in_zone else 0.07), zone - 43.0, true)
+		draw_arc(center, ring, 0, TAU, 96, GOLD if in_zone else STEEL, 5 if perfect else 3, true)
+		if absf(until) < 0.08:
+			draw_arc(center, 43, 0, TAU, 64, Color.WHITE, 7, true)
+		cue = "Tap now" if in_zone else ("Wait" if until > 0 else "Late")
 		var offset := _axis(active) * radius * t
 		for pulse: Vector2 in [center + offset, center - offset]:
 			_glow(pulse, 38, FIRE)
 			draw_circle(pulse, 12, GOLD)
 			draw_circle(pulse, 6, Color.WHITE)
-	_label(Vector2(190, 216), "BELLOWS", STEEL)
-	_label(Vector2(190, 267), "%d / %d" % [heat.scores.size(), heat.beats.size()], GOLD, 36)
-	var cue := "SPACE  /  CLICK"
+	elif heat.started:
+		cue = "Next pair"
+	if _burst > 0.0:
+		var fade := _burst / 0.3
+		for i in 12:
+			var ray := Vector2.UP.rotated(i * TAU / 12)
+			draw_line(center + ray * (135 - 85 * fade), center + ray * (145 - 65 * fade),
+				Color(GOLD, fade), 4, true)
+	_label(Vector2(190, 216), "HITS", STEEL)
+	var hits := heat.scores.size() - heat.scores.count(0.0)
+	_label(Vector2(190, 267), "%d / %d" % [hits, heat.beats.size()], GOLD, 36)
 	if paused:
 		cue = "Tap to resume"
 	elif finishing:
 		cue = "Molten"
-	elif heat.started:
-		cue = "Watch the ore"
 	_label(Vector2(size.x - 190, 247), cue)
 
 

@@ -10,7 +10,7 @@
 [resource]
 script = ExtResource("3_85l0p")
 id = &"orion_broken_axes"
-message = "Eleven hunts, eleven broken axes. I am done carrying spares. I want one that heals faster than I do, and swings true when I'm tired."
+message = "Eleven hunts, eleven broken axes. Give me one that can mend its own edge overnight. By the end of a hunt my arms shake, but the blade still needs to land where I aim."
 accepted_blueprints = Array[ExtResource("1_f00hx")]([ExtResource("2_x74sk")])
 wanted_power = ExtResource("4_x0hgt")
 wanted_traits = Array[ExtResource("5_bac7n")]([ExtResource("6_hv372")])

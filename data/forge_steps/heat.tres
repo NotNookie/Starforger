@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_1322t")
 id = &"heat"
-display_name = "Celestial Bellows"
+display_name = "Heat"
 instruction = "Click or tap Space when the two lights meet at the ore. Watch them, their speed can change."
 kind = 0
 quality_share = 1.0

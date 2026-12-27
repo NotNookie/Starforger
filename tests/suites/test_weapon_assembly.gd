@@ -1,7 +1,42 @@
 extends TestSuite
-## Exercises the freeform Stellar Binding assembly model.
+## Exercises the freeform weapon assembly model.
 
 var _library: ContentLibrary = GameSession.library
+
+
+func test_binding_follows_joints_even_when_the_outer_handle_was_placed_first() -> void:
+	var assembly := WeaponAssembly.new(_library.blueprints[0])
+	var socket := assembly.head_handle_socket()
+	var handle := _library.handles[0]
+	var joint := socket + Vector2.DOWN * maxf(45.0, handle.segment_length)
+	assembly.add_handle(handle, joint, 1)
+	assembly.add_handle(handle, socket)
+	assembly.add_fitting(_library.fittings[0], assembly.handle_end(0))
+	var connected := assembly.connections()
+	var strokes := assembly.binding_strokes(connected)
+	check_equal(connected.parents[-1], -2, "outer handle parent")
+	check_equal(strokes[0], assembly.heads[0].position, "binding start")
+	check_equal(strokes[-1], assembly.fitting_positions[0], "fitting star")
+	for i in range(2, strokes.size(), 2):
+		check(strokes[i] in strokes.slice(0, i), "branch began on an unlit point")
+	assembly.remove_handle(1)
+	connected = assembly.connections()
+	check(connected.handles.is_empty(), "loose handle marked connected")
+	check(connected.fittings.is_empty(), "loose fitting marked connected")
+
+
+func test_side_snap_preview_matches_the_drop() -> void:
+	var assembly := WeaponAssembly.new(_library.blueprints[0])
+	var board := AssemblyBoard.new()
+	board.setup(assembly)
+	var socket := assembly.head_handle_socket()
+	assembly.add_handle(_library.handles[0], socket + Vector2(8, -35))
+	var preview := board._nearest_handle_snap(assembly.handle_positions[0], assembly.handle_end(0), 0)
+	check(preview.found, "missing shaft preview")
+	board._snap_handle(0)
+	check_equal(assembly.handle_positions[0], preview.start, "preview and drop disagree")
+	check(assembly.is_finished(), "shaft did not attach to head")
+	board.free()
 
 
 func test_freeform_handle_positions_can_be_reconnected() -> void:
@@ -129,3 +164,35 @@ func _axe_with_handle() -> WeaponAssembly:
 	var assembly := WeaponAssembly.new(_library.blueprints[0], 1.0)
 	assembly.add_handle(_library.handles[0], assembly.head_handle_socket())
 	return assembly
+
+
+func test_middle_pan_cancels_a_handle_drag_without_moving_the_weapon() -> void:
+	var assembly := _axe_with_handle()
+	var board := AssemblyBoard.new()
+	board.size = Vector2(800, 700)
+	board.setup(assembly)
+	var original := assembly.handle_positions[0]
+	var point := board._world_to_screen(original.lerp(assembly.handle_end(0), 0.5))
+	board._begin_left_action(point)
+	var motion := InputEventMouseMotion.new()
+	motion.position = point + Vector2(50, 0)
+	motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+	board._gui_input(motion)
+	check(assembly.handle_positions[0] != original, "test did not grab handle")
+	var middle := InputEventMouseButton.new()
+	middle.button_index = MOUSE_BUTTON_MIDDLE
+	middle.position = motion.position
+	middle.pressed = true
+	board._gui_input(middle)
+	motion.button_mask = MOUSE_BUTTON_MASK_MIDDLE
+	motion.position += Vector2(70, 20)
+	board._gui_input(motion)
+	check_equal(board._camera, Vector2(-70, -20), "camera did not pan")
+	middle.pressed = false
+	board._gui_input(middle)
+	motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+	motion.position += Vector2(60, 0)
+	board._gui_input(motion)
+	check_equal(assembly.handle_positions[0], original, "pan dragged handle")
+	check(assembly.is_finished(), "pan broke joint")
+	board.free()

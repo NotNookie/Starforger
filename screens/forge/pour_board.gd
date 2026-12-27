@@ -3,6 +3,8 @@ extends HoldBoard
 
 signal star_filled(score: float)
 
+const FAST := Color("ff665f")
+
 var pour: MoldPour
 var _keys: Dictionary = {}
 var _mouse: int = 0
@@ -43,7 +45,7 @@ func _point(distance: float) -> Vector2:
 
 
 func _on_fill(index: int, grade: float) -> void:
-	if grade < 1.0:
+	if grade < 0.5:
 		_impact = pour.stars[index]
 		_splash = 0.28
 	star_filled.emit(grade)
@@ -131,6 +133,10 @@ func _draw() -> void:
 		if grade > 0:
 			_glow(at, 38 * grade, GOLD)
 			_star(at, 15, FIRE.lerp(GOLD, grade).darkened((1.0 - grade) * 0.55))
+			if grade == 1.0:
+				draw_arc(at, 20, 0, TAU, 32, GOLD, 2, true)
+			elif grade < 0.5:
+				draw_line(at + Vector2(-8, 8), at + Vector2(8, -8), FAST, 4, true)
 		elif i == next and not finishing:
 			_glow(at, 40.0 + 10.0 * sin(_pulse * 5.0), GOLD)
 			_star(at, 21, Color.WHITE)
@@ -141,10 +147,24 @@ func _draw() -> void:
 			var offset := Vector2.UP.rotated(i * TAU / 7) * (54 - _splash * 150)
 			draw_circle(_point(_impact) + offset, 14 * _splash, FIRE)
 	var pool := _point(pour.distance)
-	_glow(pool, 48, hot)
-	draw_circle(pool, 14, hot)
-	draw_circle(pool, 7, GOLD)
+	var grade := pour.speed_grade()
+	var tint := GOLD if grade == 1.0 else (FIRE if grade > 0.5 else FAST)
+	if grade < 1.0 and not finishing:
+		for i in range(1, 10):
+			var behind := pour.distance - signf(pour.velocity) * i * 0.012
+			var point := _point(clampf(behind, 0.0, 1.0))
+			draw_circle(point, 13 - i, Color(tint, 1.0 - i * 0.1))
+			if grade < 0.5 and i % 2 == 0:
+				var spark := Vector2.UP.rotated(i * 2.4 + pour.time_left * 9.0)
+				draw_line(point + spark * 17, point + spark * 27, FAST, 3, true)
+	_glow(pool, 48, tint)
+	draw_circle(pool, 14, tint)
+	draw_circle(pool, 7, Color.WHITE)
 	draw_set_transform(Vector2.ZERO)
+	_draw_meter(center + Vector2(400, 130), tint)
+	_label(center + Vector2(-400, 145), "%d / %d filled" % [
+		pour.scores.size() - pour.scores.count(0.0), pour.scores.size()
+	])
 	for side in [-1, 1]:
 		var active: bool = side == direction()
 		var mark := GOLD if active else STEEL
@@ -167,3 +187,31 @@ func _draw_way_to(star: float) -> void:
 	for i in 33:
 		way.append(_point(lerpf(pour.distance, star, i / 32.0)))
 	draw_polyline(way, Color(GOLD, 0.6), 5, true)
+
+
+func _draw_meter(at: Vector2, tint: Color) -> void:
+	const WIDTH := 300.0
+	var left := at - Vector2(WIDTH / 2, 0)
+	var limits := [0.0, MoldPour.PERFECT_LIMIT, MoldPour.GOOD_LIMIT, 1.0]
+	var colors := [GOLD, FIRE, FAST]
+	var names := ["Perfect", "Good", "Weak"]
+	for i in 3:
+		var start: float = limits[i] * WIDTH
+		var width: float = limits[i + 1] * WIDTH - start
+		draw_rect(Rect2(left + Vector2(start, 0), Vector2(width - 2, 10)), colors[i])
+		_label(left + Vector2(start + width / 2, 33), names[i], colors[i], 17)
+	var marker := left + Vector2(WIDTH * pour.speed_fraction(), 0)
+	draw_line(marker - Vector2(0, 6), marker + Vector2(0, 16), INK, 9)
+	draw_line(marker - Vector2(0, 6), marker + Vector2(0, 16), Color.WHITE, 4)
+	var cue := "Steady"
+	if finishing:
+		cue = "Cooled" if pour.time_left <= 0.0 else "Filled"
+	elif paused:
+		cue = "Paused"
+	elif is_zero_approx(pour.velocity):
+		cue = "Tilt to move"
+	elif pour.speed_grade() < 0.5:
+		cue = "Reverse to brake"
+	elif pour.speed_grade() < 1.0:
+		cue = "Release to slow"
+	_label(at - Vector2(0, 18), cue, tint)

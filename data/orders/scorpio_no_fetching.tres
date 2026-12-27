@@ -10,7 +10,7 @@
 [resource]
 script = ExtResource("3_bgy0r")
 id = &"scorpio_no_fetching"
-message = "I throw it, I leave, I never look back. So the dagger had better follow me home, darling. And keep it light."
+message = "I throw my dagger once and I'm gone, darling. Make it light enough for a flick of the wrist. It can find its own way back to my hand."
 accepted_blueprints = Array[ExtResource("1_adb0d")]([ExtResource("2_2x1yb")])
 wanted_power = ExtResource("4_jgkiq")
 wanted_traits = Array[ExtResource("5_5x2ih")]([ExtResource("6_vk0pf")])

@@ -50,7 +50,7 @@ The forge connects stars through heat and flowing metal. Each stage continues af
 - **Gravity Casting.** Hold A/D, the arrow keys or either side of the mold to tilt toward the corresponding end. Release to coast and reverse to brake. One star glows at a time, and only that one can be filled, so the metal goes back and forth. The slower it arrives, the better the score. The first tilt starts the cooling. Fill every star or let the timer expire to move on. The easiest has four stars on a short route. The hardest has six on a long one, with a little more time. Each weapon has its stars in different places.
 - **A rarer material makes both harder** (see Rarity).
 
-## Stellar Binding
+## Put it together
 
 - The dotted workbench has no cell occupancy. Drag the head, handle segments and fittings to any clear-looking position, then move installed pieces again whenever needed. Press R to rotate a selected piece. Nearby handle ends and fitting anchors magnetically snap together.
 - Build a handle from as many short or long segments as desired. Adding length does not charge gold.

@@ -10,7 +10,7 @@
 [resource]
 script = ExtResource("s2")
 id = &"pisces_sorry_hammer"
-message = "We cried on our last hammer until it cracked. We'd like one that forgives us and is whole again by morning. And we don't want to hurt anybody. Could they just get a bit sleepy?"
+message = "We cracked our hammer and now we feel awful. Could the cracks close up on their own? We only want to leave the crabs a little dizzy."
 accepted_blueprints = Array[ExtResource("s1")]([ExtResource("b_hammer")])
 wanted_power = ExtResource("t_reborn")
 wanted_traits = Array[ExtResource("s3")]([ExtResource("t_stun")])

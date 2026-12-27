@@ -10,7 +10,7 @@
 [resource]
 script = ExtResource("3_xy8f3")
 id = &"orion_fire_axe"
-message = "I need an axe. The beast I'm tracking heals as fast as I can cut it, so its wounds must stay open. And it hates fire. I have checked."
+message = "I need an axe for a beast that heals between swings. Make the cuts keep weeping. Oh, and the smell of scorched fur sends it running. I checked."
 accepted_blueprints = Array[ExtResource("1_t6fci")]([ExtResource("2_ya7i3")])
 wanted_power = ExtResource("4_w0fo3")
 wanted_traits = Array[ExtResource("5_yb70h")]([ExtResource("6_3vela")])

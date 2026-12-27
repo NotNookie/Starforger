@@ -10,7 +10,7 @@
 [resource]
 script = ExtResource("s_order")
 id = &"orion_both_ways"
-message = "An axe that only cuts one way is half an axe. I want it to bite going out and bite again coming back. Keep both edges hot, and let the wounds stay open."
+message = "One haft, an axe blade on either side. I want to feel the heat on my face when I swing. And if the beast runs, those cuts had better keep dripping."
 accepted_blueprints = Array[ExtResource("s_blueprint")]([ExtResource("b_axe")])
 wanted_power = ExtResource("t_burning")
 wanted_traits = Array[ExtResource("s_trait")]([ExtResource("t_bleed")])
