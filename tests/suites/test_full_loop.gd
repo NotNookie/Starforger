@@ -1030,6 +1030,7 @@ func test_the_whole_order_is_on_a_note_that_never_grows() -> void:
 			GameSession.enter_forge()
 			await get_tree().process_frame
 			var note: OrderNote = _find("OrderNote")
-			check(_find("NoteText").text.contains(order.message), "%s is cut short" % order.message)
+			for place in ["OrderNote", "HangingNote"]:
+				check_equal(_find(place).get_node("NotePaper/NoteText").text, order.message, "order on the %s" % place)
 			check_equal(note.get_combined_minimum_size().y, 160.0, "height of the note")
 	GameSession.go_to_title()

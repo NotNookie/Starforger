@@ -71,6 +71,9 @@ func _ready() -> void:
 
 
 func _refresh_tools() -> void:
+	# The bench lets go of its pieces while it closes, when the buttons are already gone.
+	if is_queued_for_deletion():
+		return
 	_assembly_board.update_tools(%Rotate, %Flip, %Detach, %Remove)
 	var busy := not _assembly_board.can_restore_layout()
 	%Undo.disabled = busy or _cursor == 0

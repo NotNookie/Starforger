@@ -18,7 +18,6 @@ const PIN: Color = Color(0.78, 0.2, 0.16)
 
 ## The paper and the writing together. 1.0 is the size on the shelf.
 @export var zoom: float = 1.0
-@export var compact := false
 
 @onready var _paper: Button = %NotePaper
 @onready var _name: Label = %NoteName
@@ -46,8 +45,7 @@ func _refresh() -> void:
 	if GameSession.order == null or GameSession.customer == null:
 		return
 	_name.text = GameSession.customer.display_name
-	var order := GameSession.order
-	_text.text = order.reminder if compact and not order.reminder.is_empty() else order.message
+	_text.text = GameSession.order.message
 	_paper.tooltip_text = "Read the full order" if zoom <= 1.0 else ""
 	_fit_text()
 
