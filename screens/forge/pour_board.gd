@@ -249,7 +249,8 @@ func _draw() -> void:
 		prompt = "Braking" if is_braking() else "Tilt  %d%%" % roundi(absf(_mouse) * 100)
 	elif finishing:
 		prompt = ""
-	_label(center + Vector2(0, 152), prompt, GOLD, 28)
+	# Under the mold, so it never covers the stars.
+	_label(Vector2(center.x, size.y - 48), prompt, GOLD, 28)
 	for side in [-1, 1]:
 		var active: bool = side == direction() and not is_braking()
 		var mark := GOLD if active else STEEL
