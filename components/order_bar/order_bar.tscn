@@ -27,7 +27,7 @@ mouse_filter = 2
 unique_name_in_owner = true
 z_index = 1
 zoom = 0.9
-custom_minimum_size = Vector2(394, 0)
+custom_minimum_size = Vector2(373, 0)
 layout_mode = 2
 
 [node name="Middle" type="MarginContainer" parent="Stack/Row"]

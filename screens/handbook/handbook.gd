@@ -41,10 +41,6 @@ func toggle(topic := "") -> void:
 		$Page/Heading/Close.grab_focus()
 
 
-func read_request() -> void:
-	toggle("Order")
-
-
 func show_controls() -> void:
 	toggle("Controls")
 
@@ -74,14 +70,12 @@ func _show_topic(topic: String) -> void:
 	var library := GameSession.library
 	var progress := SaveManager.progress
 	match topic:
-		"Order":
-			_entry(GameSession.customer.display_name, GameSession.order.message)
 		"Controls":
 			for step in library.forge_steps:
 				_entry(step.display_name, step.instruction)
 			_entry("Power", "Drag stars to match the pattern. Correct lines glow.")
 			_entry("At the counter", "Listen for the weapon, then the problem. An unusual effect suggests a power. A request about weight or handling suggests a fitting.")
-			_entry("At the forge", "Pick a blueprint and a material on the shelf. Each material opens a different sky. The order is on the note.")
+			_entry("At the forge", "Pick a blueprint and a material on the shelf. Each material opens a different sky. The order is on the note. Click it to read it up close.")
 			_entry("Put it together", "Drag parts until the join lights up. Drag a group to move it, Shift-drag to separate a part. R rotates the group, Shift+R frees and rotates one piece. F flips a head. It joins the way you turned it. Right-click removes. Pan with the middle button and zoom with the wheel.")
 			_entry("Binding", "Hold the bind button to connect the stars. Release to pause. Editing the weapon restarts the binding.")
 			_entry("Sky map", "Happy customers add lines. Complete a constellation to learn its blueprint. Your journal stays with you when you reopen the shop.")

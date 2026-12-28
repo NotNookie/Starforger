@@ -25,12 +25,29 @@ func test_responsive_forge_controls() -> void:
 	GameSession.choose_material(_material_for(order))
 	await _settle()
 	check(_find("NoteText").text.contains(order.message), "the order is cut short")
-	_find("NotePaper").pressed.emit()
-	check(get_tree().paused and _find("Handbook").visible, "request must pause the forge")
+	var reader: NoteReader = _find("NoteReader")
+	_find("OrderNote").get_node("NotePaper").pressed.emit()
+	check(get_tree().paused and reader.visible, "the enlarged note must pause the forge")
+	check(not _find("Handbook").visible, "the note opened the handbook")
+	check(reader.get_node("BigNote/NotePaper/NoteText").text == order.message, "original request unavailable")
+	_set_key(KEY_SPACE, true)
+	_set_key(KEY_SPACE, false)
+	await get_tree().create_timer(NoteReader.LIFT_SECONDS + 0.1).timeout
+	check(not get_tree().paused and not reader.visible, "the note was not put back")
+	check_equal(_find("OrderNote").modulate.a, 1.0, "the note on the shelf")
+	for spot: Vector2 in [_find("OrderNote").get_node("NotePaper").get_global_rect().get_center(), _main.size / 2.0]:
+		for is_pressed: bool in [true, false]:
+			var click := InputEventMouseButton.new()
+			click.button_index = MOUSE_BUTTON_LEFT
+			click.pressed = is_pressed
+			click.position = spot
+			click.global_position = spot
+			get_viewport().push_input(click, true)
+		await get_tree().create_timer(NoteReader.LIFT_SECONDS + 0.1).timeout
+		check_equal(reader.visible, spot != _main.size / 2.0, "the note after a click")
+	check(not get_tree().paused, "a click did not put the note back")
+	check(not _find("HeatBoard").heat.started, "closing the note also started the minigame")
 	var entries := _find("Entries")
-	var full_text: Label = entries.get_child(0).get_child(0).get_child(1)
-	check(full_text.visible and full_text.text == order.message, "original request unavailable")
-	_find("Handbook").toggle()
 	_find("Help").pressed.emit()
 	for row in entries.get_children():
 		var entry := row.get_child(-1)

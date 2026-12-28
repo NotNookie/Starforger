@@ -13,7 +13,7 @@ What we chose and why. Add a row when we decide something new, and move old idea
 | Pace | One customer at a time, no rush | - |
 | Reward | Money, spent on materials, blueprints and fittings | - |
 | Shop and inventory | One sidebar for both. It shows weapons, then materials, then fittings, as each step needs them | - |
-| Order note | The whole order is always in the forge, on a paper note pinned to the shelf. The text gets smaller so the note does not have to grow | - |
+| Order note | The whole order is always in the forge, on a paper note pinned to the shelf. The text gets smaller so the note does not have to grow. A click enlarges the note itself, and does not open the handbook | - |
 | Turned heads | A head joins the way the player turned it. Only a head they never turned points itself away from the handle | It did not keep the given direction |
 | Weapon list | Only pictures. The name shows on hover, and a weapon for sale shows its price | - |
 | Where the sidebar shows | Only in the forge. The shop has a Start forging button instead | - |

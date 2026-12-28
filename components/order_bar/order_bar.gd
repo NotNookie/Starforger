@@ -5,15 +5,14 @@ extends PanelContainer
 
 const TAB_WIDTH: float = 206.0
 ## Where the hanging note starts, so it never covers a title.
-const NOTE_START: float = 330.0
-const POWER_NOTE_START: float = 150.0
+const NOTE_START: float = 345.0
+const POWER_NOTE_START: float = 165.0
 
 ## Keeps the rest clear of the shop and forge tabs.
 @onready var _tab_space: Control = %TabSpace
-@onready var _note: OrderNote = %HangingNote
+@onready var note: OrderNote = %HangingNote
 
 
-signal request_opened
 signal help_opened
 signal shelf_changed(collapsed: bool)
 
@@ -25,7 +24,6 @@ var _topic := ""
 func _ready() -> void:
 	if FileAccess.file_exists(_prefs_path):
 		_prefs.load(_prefs_path)
-	_note.opened.connect(request_opened.emit)
 	%Help.pressed.connect(help_opened.emit)
 	%Tip.pressed.connect(_dismiss)
 	%Shelf.pressed.connect(func() -> void:
@@ -67,7 +65,7 @@ func _dismiss() -> void:
 func _refresh() -> void:
 	var is_note_here := is_collapsed()
 	visible = GameSession.is_crafting(GameSession.stage)
-	_note.visible = is_note_here
+	note.visible = is_note_here
 	_tab_space.visible = is_note_here or GameSession.can_leave_forge()
 	_tab_space.custom_minimum_size.x = TAB_WIDTH
 	if is_note_here:

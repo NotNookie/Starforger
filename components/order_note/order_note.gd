@@ -5,6 +5,7 @@ extends Control
 
 signal opened
 
+const NAME_TEXT: int = 27
 const BIGGEST_TEXT: int = 27
 const SMALLEST_TEXT: int = 16
 const TILT: float = -0.022
@@ -15,7 +16,7 @@ const RULE: Color = Color(0.396, 0.529, 0.651, 0.4)
 const INK: Color = Color(0.106, 0.071, 0.063)
 const PIN: Color = Color(0.78, 0.2, 0.16)
 
-## Smaller than 1.0 for a tighter spot.
+## The paper and the writing together. 1.0 is the size on the shelf.
 @export var zoom: float = 1.0
 
 @onready var _paper: Button = %NotePaper
@@ -28,10 +29,13 @@ func _ready() -> void:
 	_paper.draw.connect(_draw_paper)
 	_paper.mouse_entered.connect(_tilt_to.bind(0.0))
 	_paper.mouse_exited.connect(_tilt_to.bind(TILT))
-	_paper.resized.connect(_on_paper_resized)
-	_on_paper_resized()
+	for part: Control in [_paper, _name, _text]:
+		var at := part.position
+		part.size *= zoom
+		part.position = at * zoom
+	_name.add_theme_font_size_override("font_size", roundi(NAME_TEXT * zoom))
+	_paper.pivot_offset = Vector2(_paper.size.x / 2.0, 0.0)
 	_paper.rotation = TILT
-	_paper.scale = Vector2.ONE * zoom
 	GameSession.stage_changed.connect(_refresh.unbind(1))
 	GameSession.pick_made.connect(_refresh)
 	_refresh()
@@ -45,15 +49,19 @@ func _refresh() -> void:
 	_fit_text()
 
 
-func _on_paper_resized() -> void:
-	_paper.pivot_offset = Vector2(_paper.size.x / 2.0, 0.0)
-	_fit_text()
+func paper_size() -> Vector2:
+	return _paper.size
+
+
+## For a note that is only there to be read.
+func ignore_mouse() -> void:
+	_paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 func _fit_text() -> void:
 	var font := _text.get_theme_font("font")
-	var font_size := BIGGEST_TEXT
-	while font_size > SMALLEST_TEXT and font.get_multiline_string_size(
+	var font_size := roundi(BIGGEST_TEXT * zoom)
+	while font_size > roundi(SMALLEST_TEXT * zoom) and font.get_multiline_string_size(
 		_text.text, HORIZONTAL_ALIGNMENT_LEFT, _text.size.x, font_size
 	).y > _text.size.y:
 		font_size -= 1
@@ -66,7 +74,9 @@ func _tilt_to(angle: float) -> void:
 
 
 func _draw_paper() -> void:
-	var area := _paper.size
+	# Drawn at the size on the shelf, then enlarged.
+	_paper.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * zoom)
+	var area := _paper.size / zoom
 	var random := RandomNumberGenerator.new()
 	random.seed = 11
 	var edge := PackedVector2Array()
@@ -84,8 +94,8 @@ func _draw_paper() -> void:
 	_paper.draw_colored_polygon(edge, PAPER)
 	# A ruled line under each line of writing.
 	var font_size := _text.get_theme_font_size("font_size")
-	var line_height := _text.get_theme_font("font").get_height(font_size)
-	var y := _text.position.y + line_height
+	var line_height := _text.get_theme_font("font").get_height(font_size) / zoom
+	var y := _text.position.y / zoom + line_height
 	while y < area.y - 8.0:
 		var right := area.x - 6.0 if y < area.y - FOLD else area.x - FOLD - 6.0
 		_paper.draw_line(Vector2(6.0, y), Vector2(right, y), RULE, 2.0)

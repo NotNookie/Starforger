@@ -6,8 +6,8 @@ Checked against the local game, including the latest uncommitted artwork. Start 
 
 - [ ] Orion portrait — `assets/art/customers/orion.png`
 - [ ] Scorpio portrait — `assets/art/customers/scorpio.png`
-- [ ] Flail ball — `assets/art/parts/flail_ball.png`
-- [ ] Mechanical crossbow frame — `assets/art/parts/crossbow_frame.png`
+- [x] Flail ball — `assets/art/parts/flail_ball.png`
+- [x] Mechanical crossbow frame — `assets/art/parts/crossbow_frame.png`
 - [ ] Furnace fire for Heat. This is separate from the flame power picture.
 
 Export portraits as transparent 840 × 1120 PNGs. Leave the bottom 125 pixels clear of important details. For each weapon part, make the handle attachment point easy to identify. Coder B can reuse the same art for the shelf, assembly, handbook and unlock preview.
@@ -20,9 +20,29 @@ The source drawings retain their white paper. Disable the portrait_on_white shad
 - [x] Taurus
 - [x] Pisces replaces the test portrait
 
-## Placeholder replacements
+## Code art we might redraw
 
-These screens already work with SVGs. Replace each placeholder when final art is available.
+A script or the game itself draws these, not one of our artists. Tick one when an artist's version is in the game. Constellations, stars, connecting lines, and the marks and glows of the minigames are not listed, because they have to be code.
+
+### On almost every screen · PNG
+
+- [ ] Paper button, 220 × 90 — `assets/art/ui/paper_button_normal.png`. Hover, pressed and greyed out can be recolored from it
+- [ ] Wood button on the shelf, 220 × 90 — `assets/art/ui/wood_button_normal.png`. Same as above
+- [ ] Paper panel behind the handbook and the end of the day, 480 × 360 — `assets/art/ui/paper_panel.png`
+
+The game stretches the middle of these three, so keep details near the corners.
+
+### In the forge · PNG
+
+- [ ] Order note with its pin, 414 × 184, without writing — drawn in `components/order_note/order_note.gd`
+- [ ] Wooden shelf behind the weapons and materials, 560 × 1080 — drawn in `components/sidebar/sidebar.gd`
+- [ ] Wooden bar at the top, 1920 × 106 — a flat color in `ui/theme/game_theme.tres`
+
+### Small ones
+
+- [ ] Speech bubble with its tail on the left, 799 × 285 — `assets/art/ui/speech_bubble_left.png`. This is our own bubble, only the tail was moved
+- [ ] Rarity stars on the materials — drawn in `components/star_row/star_row.gd`
+- [ ] Game icon, 512 × 512 — `icon.svg` is still the standard Godot icon
 
 ### Power pictures · transparent 1200 × 800 PNGs
 
@@ -63,8 +83,7 @@ Use solid white silhouettes touching the top and bottom edges. Check the groove,
 ## Handover, polish and release
 
 - [ ] Decide whether to render the assembled weapon at handover or use finished illustrations. If illustrated, start with the axe and use transparent images around 800 × 800. The other seven weapon types would also need pictures.
-- [x] Custom font and button styling. Artists can redraw the buttons, see [CREDITS.md](CREDITS.md)
-- [ ] Game icon to replace the default Godot icon
+- [x] Custom font and button styling. Artists can redraw the buttons, see [the code art](#code-art-we-might-redraw)
 - [ ] itch.io cover and gameplay screenshots
 - [ ] Credits and licenses for art and fonts. Sounds are in [CREDITS.md](CREDITS.md)
 
