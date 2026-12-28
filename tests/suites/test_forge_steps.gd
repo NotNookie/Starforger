@@ -69,7 +69,10 @@ func test_every_uneven_beat_can_be_perfect() -> void:
 
 func test_grooves_fit_each_mask() -> void:
 	for bp in GameSession.library.blueprints:
-		var image := bp.mold_shape.get_image()
+		var mask := BitMap.new()
+		mask.create_from_image_alpha(bp.mold_shape.get_image())
+		# Some molds have the groove cut out, so its edges count too.
+		mask.grow_mask(12, Rect2i(Vector2i.ZERO, mask.get_size()))
 		check(bp.groove.size() >= 2, str(bp.id))
 		var last := 0.0
 		check(bp.cavities.size() >= _step.most_stars, "%s has too few stars" % bp.id)
@@ -81,8 +84,8 @@ func test_grooves_fit_each_mask() -> void:
 			check(bp.groove[i] != bp.groove[i - 1], "zero length")
 			for j in 21:
 				var point := bp.groove[i - 1].lerp(bp.groove[i], j / 20.0)
-				var pixel := Vector2i(point * Vector2(image.get_size()))
-				check(image.get_pixelv(pixel).a > 0.5, "%s off mask %s" % [bp.id, point])
+				var pixel := Vector2i(point * Vector2(mask.get_size()))
+				check(mask.get_bitv(pixel), "%s off mask %s" % [bp.id, point])
 
 
 func test_short_tilt_is_precise_and_countersteering_stops_the_pool() -> void:

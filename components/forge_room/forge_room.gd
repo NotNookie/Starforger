@@ -13,11 +13,25 @@ const FIRE := Color("ff8744")
 const BRICK_SIZE: Vector2 = Vector2(170, 90)
 const FLOOR_Y: float = 930.0
 
+## The part of the background behind the assembly: only the anvil, without the hammer.
+const CALM_AREA := Rect2(410, 100, 1100, 830)
+const CALM_TINT := Color(0.56, 0.56, 0.62)
+
 ## Drawn instead of the plain shapes. Keep the middle dark and calm.
 @export var background: Texture2D
+## Closer and darker, so the weapon stands out.
+var is_calm: bool = false:
+	set(value):
+		is_calm = value
+		queue_redraw()
 
 
 func _draw() -> void:
+	if is_calm and background != null:
+		var shown := size * minf(CALM_AREA.size.x / size.x, CALM_AREA.size.y / size.y)
+		var corner := CALM_AREA.position + Vector2((CALM_AREA.size.x - shown.x) / 2.0, 0.0)
+		draw_texture_rect_region(background, Rect2(Vector2.ZERO, size), Rect2(corner, shown), CALM_TINT)
+		return
 	draw_set_transform(Vector2.ZERO, 0.0, size / ROOM)
 	if background != null:
 		draw_texture_rect(background, Rect2(Vector2.ZERO, ROOM), false)

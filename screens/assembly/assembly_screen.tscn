@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://screens/assembly/assembly_screen.gd" id="1"]
 [ext_resource type="Script" path="res://screens/assembly/assembly_board.gd" id="2"]
+[ext_resource type="Theme" path="res://ui/theme/paper_theme.tres" id="paper"]
 
 [node name="AssemblyScreen" type="Control"]
 layout_mode = 3
@@ -23,16 +24,16 @@ theme_override_constants/margin_bottom = 28
 
 [node name="Column" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 14
 
 [node name="Tools" type="HBoxContainer" parent="Margin/Column"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 12
 
 [node name="Title" type="Label" parent="Margin/Column/Tools"]
+layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 48
-layout_mode = 2
 theme_type_variation = &"TitleLabel"
 text = "Put it together"
 vertical_alignment = 1
@@ -40,176 +41,94 @@ vertical_alignment = 1
 [node name="Undo" type="Button" parent="Margin/Column/Tools"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_vertical = 4
 focus_mode = 0
+theme_override_font_sizes/font_size = 26
 text = "Undo"
 tooltip_text = "Undo the last assembly edit (Ctrl+Z)"
 
 [node name="Redo" type="Button" parent="Margin/Column/Tools"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_vertical = 4
 focus_mode = 0
+theme_override_font_sizes/font_size = 26
 text = "Redo"
 tooltip_text = "Restore an undone edit (Ctrl+Y or Ctrl+Shift+Z)"
-
-[node name="ViewWeaponButton" type="Button" parent="Margin/Column/Tools"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Fit weapon"
-
-[node name="Summary" type="Button" parent="Margin/Column/Tools"]
-unique_name_in_owner = true
-layout_mode = 2
-toggle_mode = true
-text = "Weapon stats"
-
-[node name="Edit" type="HBoxContainer" parent="Margin/Column"]
-layout_mode = 2
-alignment = 1
-theme_override_constants/separation = 12
-
-[node name="Rotate" type="Button" parent="Margin/Column/Edit"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-theme_override_font_sizes/font_size = 25
-text = "Rotate"
-tooltip_text = "Rotate the selected group (R)"
-
-[node name="Flip" type="Button" parent="Margin/Column/Edit"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-theme_override_font_sizes/font_size = 25
-text = "Flip"
-tooltip_text = "Mirror the selected head (F)"
-
-[node name="Detach" type="Button" parent="Margin/Column/Edit"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-theme_override_font_sizes/font_size = 25
-text = "Detach"
-tooltip_text = "Drag one piece away on your next move (Shift-drag)"
-toggle_mode = true
-
-[node name="Remove" type="Button" parent="Margin/Column/Edit"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-theme_override_font_sizes/font_size = 25
-text = "Remove"
-tooltip_text = "Remove the selected piece (right-click)"
-
-[node name="HintLabel" type="Label" parent="Margin/Column/Edit"]
-layout_mode = 2
-size_flags_vertical = 4
-custom_minimum_size = Vector2(470, 0)
-theme_override_font_sizes/font_size = 24
-text = "Select a part to edit it"
-horizontal_alignment = 1
-autowrap_mode = 3
 
 [node name="Workspace" type="HBoxContainer" parent="Margin/Column"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 16
+theme_override_constants/separation = 20
 
-[node name="AssemblyBoard" type="Control" parent="Margin/Column/Workspace"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(420, 330)
-clip_contents = true
+[node name="Bench" type="VBoxContainer" parent="Margin/Column/Workspace"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="AssemblyBoard" type="Control" parent="Margin/Column/Workspace/Bench"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(420, 280)
+clip_contents = true
 size_flags_vertical = 3
 script = ExtResource("2")
 
-[node name="InfoPanel" type="ScrollContainer" parent="Margin/Column/Workspace"]
-layout_mode = 2
-custom_minimum_size = Vector2(330, 0)
+[node name="PieceTools" type="VBoxContainer" parent="Margin/Column/Workspace/Bench/AssemblyBoard"]
+unique_name_in_owner = true
 visible = false
-unique_name_in_owner = true
-horizontal_scroll_mode = 0
+layout_mode = 0
+mouse_filter = 2
+theme_override_constants/separation = 4
 
-[node name="Stats" type="VBoxContainer" parent="Margin/Column/Workspace/InfoPanel"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 6
-
-[node name="InfoHeading" type="Label" parent="Margin/Column/Workspace/InfoPanel/Stats"]
-layout_mode = 2
-text = "YOUR WEAPON"
-theme_type_variation = &"SectionLabel"
-
-[node name="WeaponLabel" type="Label" parent="Margin/Column/Workspace/InfoPanel/Stats"]
+[node name="Rotate" type="Button" parent="Margin/Column/Workspace/Bench/AssemblyBoard/PieceTools"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"HeadingLabel"
-autowrap_mode = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 26
+text = "Rotate"
+tooltip_text = "Rotate the selected group (R)"
 
-[node name="PowerLabel" type="Label" parent="Margin/Column/Workspace/InfoPanel/Stats"]
+[node name="Flip" type="Button" parent="Margin/Column/Workspace/Bench/AssemblyBoard/PieceTools"]
 unique_name_in_owner = true
 layout_mode = 2
-autowrap_mode = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 26
+text = "Flip"
+tooltip_text = "Mirror the selected head (F)"
 
-[node name="TraitsLabel" type="Label" parent="Margin/Column/Workspace/InfoPanel/Stats"]
+[node name="Detach" type="Button" parent="Margin/Column/Workspace/Bench/AssemblyBoard/PieceTools"]
 unique_name_in_owner = true
 layout_mode = 2
-autowrap_mode = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 26
+text = "Detach"
+tooltip_text = "Drag one piece away on your next move (Shift-drag)"
+toggle_mode = true
 
-[node name="HeadsLabel" type="Label" parent="Margin/Column/Workspace/InfoPanel/Stats"]
+[node name="Remove" type="Button" parent="Margin/Column/Workspace/Bench/AssemblyBoard/PieceTools"]
 unique_name_in_owner = true
 layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 26
+text = "Remove"
+tooltip_text = "Remove the selected piece (right-click)"
 
-[node name="SegmentsLabel" type="Label" parent="Margin/Column/Workspace/InfoPanel/Stats"]
+[node name="ProblemLabel" type="Label" parent="Margin/Column/Workspace/Bench"]
 unique_name_in_owner = true
 layout_mode = 2
-
-[node name="FittingsLabel" type="Label" parent="Margin/Column/Workspace/InfoPanel/Stats"]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="Scroll" type="ScrollContainer" parent="Margin/Column"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 112)
-vertical_scroll_mode = 0
-follow_focus = true
-
-[node name="Trays" type="HBoxContainer" parent="Margin/Column/Scroll"]
-layout_mode = 2
-size_flags_horizontal = 3
-alignment = 1
-theme_override_constants/separation = 7
-
-[node name="PartList" type="HBoxContainer" parent="Margin/Column/Scroll/Trays"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 7
-
-[node name="SpareList" type="HBoxContainer" parent="Margin/Column/Scroll/Trays"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 7
-
-[node name="Actions" type="HBoxContainer" parent="Margin/Column"]
-layout_mode = 2
-theme_override_constants/separation = 20
-
-[node name="ProblemLabel" type="Label" parent="Margin/Column/Actions"]
-unique_name_in_owner = true
-layout_mode = 2
-autowrap_mode = 3
-size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 29
 horizontal_alignment = 1
+autowrap_mode = 3
 
-[node name="ContinueButton" type="Button" parent="Margin/Column/Actions"]
+[node name="ContinueButton" type="Button" parent="Margin/Column/Workspace/Bench"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(340, 68)
+custom_minimum_size = Vector2(420, 72)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Hold to bind"
 
-[node name="BindingMeter" type="ProgressBar" parent="Margin/Column/Actions/ContinueButton"]
+[node name="BindingMeter" type="ProgressBar" parent="Margin/Column/Workspace/Bench/ContinueButton"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -223,3 +142,72 @@ offset_right = -12.0
 offset_bottom = -5.0
 mouse_filter = 2
 show_percentage = false
+
+[node name="InfoPanel" type="PanelContainer" parent="Margin/Column/Workspace"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(330, 0)
+size_flags_vertical = 0
+theme_type_variation = &"Card"
+
+[node name="Stats" type="VBoxContainer" parent="Margin/Column/Workspace/InfoPanel"]
+layout_mode = 2
+theme = ExtResource("paper")
+theme_override_constants/separation = 6
+
+[node name="WeaponLabel" type="Label" parent="Margin/Column/Workspace/InfoPanel/Stats"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+autowrap_mode = 3
+
+[node name="PowerLabel" type="Label" parent="Margin/Column/Workspace/InfoPanel/Stats"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+autowrap_mode = 3
+
+[node name="TraitsLabel" type="Label" parent="Margin/Column/Workspace/InfoPanel/Stats"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+autowrap_mode = 3
+
+[node name="Line" type="HSeparator" parent="Margin/Column/Workspace/InfoPanel/Stats"]
+layout_mode = 2
+
+[node name="WorthLabel" type="Label" parent="Margin/Column/Workspace/InfoPanel/Stats"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+
+[node name="SuppliesLabel" type="Label" parent="Margin/Column/Workspace/InfoPanel/Stats"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+
+[node name="Parts" type="PanelContainer" parent="Margin/Column"]
+layout_mode = 2
+theme_type_variation = &"PartStrip"
+
+[node name="Strip" type="ScrollContainer" parent="Margin/Column/Parts"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 124)
+vertical_scroll_mode = 0
+
+[node name="Trays" type="HBoxContainer" parent="Margin/Column/Parts/Strip"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = 8
+
+[node name="PartList" type="HBoxContainer" parent="Margin/Column/Parts/Strip/Trays"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SpareList" type="HBoxContainer" parent="Margin/Column/Parts/Strip/Trays"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8

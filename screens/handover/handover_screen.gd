@@ -25,9 +25,7 @@ func _ready() -> void:
 	_shop_room.show_customer(GameSession.customer)
 	_reaction_label.text = _reaction_to(verdict.mood)
 	_pay_label.text = "Payment  +%d" % verdict.pay
-	var supply_cost := GameSession.material.price * GameSession.assembly.forged_count()
-	for fitting: PartData in GameSession.assembly.fittings:
-		supply_cost += fitting.price
+	var supply_cost := GameSession.supply_cost()
 	var net := verdict.pay - supply_cost
 	var net_text := "+%d" % net if net >= 0 else "-%d" % absi(net)
 	%CostLabel.text = "Supplies  %d" % -supply_cost

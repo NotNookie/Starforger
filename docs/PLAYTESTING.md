@@ -26,6 +26,7 @@ Play one order per mold in the browser and again on Windows. Include the trident
 - [ ] A head that you turned with R or F joins without turning back
 - [ ] The note with the order is there in every step, also after Hide shelf
 - [ ] A click on the note enlarges it, and another click or key puts it back
+- [ ] The note can be dragged anywhere in the forge, stays there, and goes back up when dropped on its spot
 - [ ] Right-click an extra head: it goes to the parts list and can be put back
 - [ ] Buy the same fitting twice and use both. Try a silly amount of heads, handles and fittings
 - [ ] An order that hints at two heads is clear enough, and worth the extra work

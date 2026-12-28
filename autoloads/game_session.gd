@@ -254,6 +254,19 @@ func can_place(part: PartData) -> bool:
 	return SaveManager.progress.has_items(part.id, part.price, placed + 1)
 
 
+## What the customer would pay for the weapon as it is now.
+func worth_now() -> int:
+	return WeaponJudge.judge(ForgedWeapon.build(power, assembly), order, wanted_rarity(order)).pay
+
+
+## The price of everything in the weapon. Heads that were taken off count too.
+func supply_cost() -> int:
+	var cost := material.price * assembly.forged_count()
+	for fitting in assembly.fittings:
+		cost += fitting.price
+	return cost
+
+
 func finish_assembly() -> bool:
 	if stage != Stage.ASSEMBLY or assembly == null or _assembly_sale_completed:
 		return false

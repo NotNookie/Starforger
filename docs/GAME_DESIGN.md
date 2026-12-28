@@ -83,7 +83,7 @@ The steps should feel like making one thing, not like separate games:
 - Each customer has a constellation with 5 lines. **Every happy order adds one line, and it draws itself.**
 - The shop window shows the constellation of whoever is at the counter. After they pay, the new line shoots from star to star there. Missing lines are faint and dashed.
 - With the last line, the customer says something special and hands over a blueprint that cannot be bought. They then have a new order for it.
-- The **sky map** shows all the constellations. It is only for looking, and opens from the shop.
+- The **sky map** shows all the constellations. It is only for looking, and opens from the shop. Selecting one shows its customer and the weapon it teaches on a card.
 
 ## Rules
 
@@ -110,7 +110,7 @@ Filled orders also make every material a little harder, up to 8 orders. The side
 
 **Quality.** With more than one head, it is their average. Hammering is half. Heat and pour are a quarter each. Heat averages the timing grades of all pairs. Pour averages the speed grades at all stars. Slower arrivals score higher. Missed pairs earn zero. Pour waits for every star. For the hammer, it is the share of sparks linked in time, and each fake spark touched cancels one.
 
-**Pay.** Half the score is the right power and traits, and half is quality. The customer pays that share of their full price. The wrong weapon earns a quarter of what it would have.
+**Pay.** Half the score is the right power and traits, and half is quality. The customer pays that share of their full price. The wrong weapon earns a quarter of what it would have. While putting the weapon together, the bench always shows what the customer would pay for it now, the most they pay, and the price of the supplies in it.
 
 **Days and rent.** After the fifth order of the day the shop closes and the rent is due. It is 100 coins on day 1, then 30 more each day, and never more than 220. The day, the rent and the orders left are always on screen. Closing the game does not skip it.
 
@@ -195,6 +195,12 @@ Combat, a clock, and drawing molds by hand.
 - Is the rent exciting, or just stressful? Coins above the rent still have no use once the hammer is bought. Forge upgrades are one idea.
 - Does rearranging feel enough like connecting the dots for the jam theme?
 - Is 5 happy orders the right amount for a new blueprint?
+
+## Settings
+
+A wheel for the music and a wheel for the sounds, and fullscreen. The stars around a wheel connect as it gets louder. Drag around it, scroll over it or use the arrow keys. All the way down is off. The game remembers the settings.
+
+They open from the title screen, the shop and the handbook, which is how to reach them from the forge. The game waits while they are open.
 
 ## Handbook and discovery
 

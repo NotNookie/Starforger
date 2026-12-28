@@ -27,6 +27,9 @@ func _ready() -> void:
 	$Row/Sidebar/Column/Bottom/BookButton.pressed.connect($Handbook.toggle)
 	for note: OrderNote in [$Row/Sidebar/Column/Bottom/OrderNote, _bar.note]:
 		note.opened.connect($NoteReader.open.bind(note))
+	$NoteMover.setup($Row/Sidebar/Column/Bottom/OrderNote, _bar.note)
+	$NoteMover.note.opened.connect($NoteReader.open.bind($NoteMover.note))
+	$NoteMover.moved_away.connect(func(is_away: bool) -> void: _bar.is_note_away = is_away)
 	_bar.shelf_changed.connect($Row/Sidebar.set_collapsed)
 	$Row/Sidebar.set_collapsed(_bar.is_collapsed())
 	$Row/Sidebar.preview_changed.connect(func(item: BlueprintData) -> void:
@@ -34,6 +37,7 @@ func _ready() -> void:
 			_current_screen.preview(item)
 	)
 	_bar.help_opened.connect($Handbook.show_controls)
+	EventBus.handbook_requested.connect($Handbook.toggle)
 	GameSession.pick_made.connect(_lesson)
 	GameSession.stage_changed.connect(_show_screen)
 	EventBus.customer_arrived.connect(_drop_waiting_screen.unbind(1))
@@ -42,6 +46,7 @@ func _ready() -> void:
 
 func _show_screen(stage: GameSession.Stage) -> void:
 	_forge_room.visible = GameSession.is_crafting(stage)
+	_forge_room.is_calm = stage == GameSession.Stage.ASSEMBLY
 	if _current_screen != null:
 		_put_away_current_screen(stage)
 	if _waiting_screen != null and _waiting_stage == stage:

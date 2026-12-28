@@ -42,6 +42,7 @@ var _progress: float = 1.0:
 		_progress = value
 		_pose()
 var _tween: Tween
+var _zoom: float = 1.0
 
 @onready var _constellation: ConstellationView = %ConstellationView
 @onready var _portrait: CustomerPortrait = %CustomerPortrait
@@ -58,6 +59,8 @@ func _ready() -> void:
 
 func show_customer(customer: CustomerData) -> void:
 	_portrait.show_customer(customer)
+	_zoom = customer.portrait_zoom
+	_fit()
 	_constellation.show_customer(customer)
 
 
@@ -74,7 +77,7 @@ func draw_newest_line() -> void:
 
 
 func _fit() -> void:
-	_portrait.size = PORTRAIT_SIZE * (size.y / ROOM.y)
+	_portrait.size = PORTRAIT_SIZE * _zoom * (size.y / ROOM.y)
 	var stars := WINDOW.grow(-WINDOW_MARGIN)
 	_constellation.position = stars.position * size / ROOM
 	_constellation.size = stars.size * size / ROOM
@@ -96,7 +99,10 @@ func _move(
 func _pose() -> void:
 	if not is_node_ready():
 		return
-	_portrait.position = HIDDEN.lerp(STANDING, _progress) * size / ROOM
+	var grown := PORTRAIT_SIZE * (_zoom - 1.0) / 2.0 * (size.y / ROOM.y)
+	# A bigger drawing still has to fit behind the counter.
+	grown.y *= _progress
+	_portrait.position = HIDDEN.lerp(STANDING, _progress) * size / ROOM - grown
 
 
 func _draw() -> void:

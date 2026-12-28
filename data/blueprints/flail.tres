@@ -2,7 +2,7 @@
 
 [ext_resource type="Resource" path="res://data/parts/flail_ball.tres" id="1_j5qhn"]
 [ext_resource type="Script" uid="uid://br5war0tro2m7" path="res://core/data/blueprint_data.gd" id="2_f5k26"]
-[ext_resource type="Texture2D" uid="uid://ceir6nkcpuxve" path="res://assets/art/molds/flail.svg" id="4_mold"]
+[ext_resource type="Texture2D" uid="uid://c5okky5i6aj1f" path="res://assets/art/molds/flail.png" id="4_mold"]
 
 [resource]
 script = ExtResource("2_f5k26")

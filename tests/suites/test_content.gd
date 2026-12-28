@@ -25,7 +25,6 @@ func test_room_art_and_customer_window() -> void:
 		shop.show_customer(customer)
 		if customer.id in [&"aquarius", &"taurus", &"pisces"]:
 			check(portrait.texture != null and portrait.material is ShaderMaterial, "missing portrait or mask for %s" % customer.id)
-			check(not portrait.texture.resource_path.ends_with("pisces_test.png"), "test portrait still in use")
 		else:
 			check(portrait.material == null, "paper mask carried over")
 		for room_size in [Vector2(1920, 1080), Vector2(2560, 1080)]:

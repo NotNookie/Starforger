@@ -15,11 +15,13 @@ const SUITES: Array[Script] = [
 	preload("res://tests/suites/test_vault.gd"),
 ]
 const TEST_SAVE_PATH: String = "user://test_save.json"
+const TEST_SETTINGS_PATH: String = "user://test_settings.cfg"
 
 
 func _ready() -> void:
 	# Never touch the real save file.
 	SaveManager.save_path = TEST_SAVE_PATH
+	AudioManager.settings_path = TEST_SETTINGS_PATH
 	var test_count := 0
 	var failed_count := 0
 	for script in SUITES:
@@ -39,7 +41,8 @@ func _ready() -> void:
 				for failure in suite.failures:
 					printerr("     %s" % failure)
 			suite.queue_free()
-	if FileAccess.file_exists(TEST_SAVE_PATH):
-		DirAccess.remove_absolute(TEST_SAVE_PATH)
+	for path: String in [TEST_SAVE_PATH, TEST_SETTINGS_PATH]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
 	print("%d tests, %d failed" % [test_count, failed_count])
 	await AudioManager.shutdown(1 if failed_count > 0 else 0)

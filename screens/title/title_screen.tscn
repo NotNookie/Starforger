@@ -1,11 +1,13 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://screens/title/title_screen.gd" id="1"]
-[ext_resource type="PackedScene" path="res://components/music_toggle.tscn" id="music"]
-[ext_resource type="Texture2D" path="res://assets/art/backgrounds/main_menu.png" id="sky"]
-[ext_resource type="Script" path="res://screens/title/title_stars.gd" id="stars"]
+[ext_resource type="Texture2D" path="res://assets/art/backgrounds/main_menu.png" id="background"]
+[ext_resource type="FontFile" path="res://assets/fonts/PatrickHand-Regular.ttf" id="hand"]
 
-[ext_resource type="Script" path="res://components/star_sky/star_sky.gd" id="twinkle"]
+[sub_resource type="FontVariation" id="thick"]
+base_font = ExtResource("hand")
+variation_embolden = 0.6
+spacing_glyph = 5
 
 [node name="TitleScreen" type="Control"]
 layout_mode = 3
@@ -15,105 +17,83 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("1")
 
-[node name="Night" type="ColorRect" parent="."]
+[node name="Background" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.03, 0.03, 0.11, 1)
-
-[node name="StarSky" type="TextureRect" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-texture = ExtResource("sky")
+texture = ExtResource("background")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Twinkle" type="Control" parent="."]
+[node name="Title" type="Label" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 15
+anchors_preset = 10
 anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-script = ExtResource("twinkle")
-draws_night = false
+offset_top = 24.0
+offset_bottom = 268.0
+theme_override_colors/font_color = Color(1, 0.831, 0.38, 1)
+theme_override_colors/font_outline_color = Color(0.173, 0.082, 0.051, 1)
+theme_override_colors/font_shadow_color = Color(0.11, 0.059, 0.039, 1)
+theme_override_constants/outline_size = 22
+theme_override_constants/shadow_offset_x = 4
+theme_override_constants/shadow_offset_y = 13
+theme_override_constants/shadow_outline_size = 22
+theme_override_fonts/font = SubResource("thick")
+theme_override_font_sizes/font_size = 180
+text = "STARFORGER"
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="TitleStars" type="Control" parent="."]
+[node name="ProgressLabel" type="Label" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 15
+anchors_preset = 10
 anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-script = ExtResource("stars")
+offset_top = 262.0
+offset_bottom = 310.0
+horizontal_alignment = 1
 
-[node name="Margin" type="MarginContainer" parent="."]
+[node name="Menu" type="VBoxContainer" parent="."]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-theme_override_constants/margin_left = 80
-theme_override_constants/margin_top = 28
-theme_override_constants/margin_right = 80
-theme_override_constants/margin_bottom = 90
-
-[node name="Column" type="VBoxContainer" parent="Margin"]
-layout_mode = 2
-theme_override_constants/separation = 24
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -210.0
+offset_top = -202.0
+offset_right = 210.0
+offset_bottom = 350.0
+theme_override_constants/separation = 28
 alignment = 1
 
-[node name="Title" type="Label" parent="Margin/Column"]
+[node name="StartButton" type="Button" parent="Menu"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(420, 116)
 layout_mode = 2
-theme_type_variation = &"TitleLabel"
-theme_override_font_sizes/font_size = 170
-theme_override_constants/outline_size = 18
-theme_override_colors/font_shadow_color = Color(1, 0.7, 0.2, 0.16)
-theme_override_constants/shadow_outline_size = 28
-theme_override_constants/shadow_offset_x = 0
-theme_override_constants/shadow_offset_y = 0
-text = "Star Forger"
-horizontal_alignment = 1
+theme_type_variation = &"TitleButton"
+text = "PLAY"
 
-[node name="ProgressLabel" type="Label" parent="Margin/Column"]
+[node name="HandbookButton" type="Button" parent="Menu"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(420, 116)
 layout_mode = 2
-horizontal_alignment = 1
-autowrap_mode = 3
+theme_type_variation = &"TitleButton"
+text = "HANDBOOK"
 
-
-[node name="StartButton" type="Button" parent="Margin/Column"]
+[node name="Settings" type="Button" parent="Menu"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(420, 116)
 layout_mode = 2
-size_flags_horizontal = 4
-custom_minimum_size = Vector2(440, 92)
-theme_override_font_sizes/font_size = 42
-text = "Open the shop"
+theme_type_variation = &"TitleButton"
+text = "SETTINGS"
 
-
-[node name="Settings" type="Button" parent="Margin/Column"]
+[node name="QuitButton" type="Button" parent="Menu"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(420, 116)
 layout_mode = 2
-size_flags_horizontal = 4
-custom_minimum_size = Vector2(360, 72)
-toggle_mode = true
-text = "Settings"
-
-[node name="MuteMusic" parent="Margin/Column" instance=ExtResource("music")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-size_flags_horizontal = 4
-custom_minimum_size = Vector2(360, 72)
-
-[node name="QuitButton" type="Button" parent="Margin/Column"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 4
-custom_minimum_size = Vector2(360, 72)
-text = "Quit"
-
+theme_type_variation = &"TitleButton"
+text = "QUIT"

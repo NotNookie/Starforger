@@ -20,6 +20,7 @@ func _ready() -> void:
 	_start_button.pressed.connect(GameSession.enter_forge)
 	_start_button.grab_focus()
 	_sky_map_button.pressed.connect(GameSession.visit_sky_map)
+	%SettingsButton.pressed.connect(EventBus.settings_requested.emit)
 	_title_button.pressed.connect(GameSession.go_to_title)
 	# Someone who was already waiting does not pop up again.
 	EventBus.customer_arrived.connect(_on_customer_arrived)

@@ -1,4 +1,4 @@
-# Star Forger
+# StarForger
 
 Constellations walk into your shop and ask for weapons. Forge the weapon, connect the stars to give it its power, and get paid.
 

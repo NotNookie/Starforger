@@ -1,5 +1,5 @@
 extends Control
-## The weapon workbench, parts tray, weapon summary and hold-to-bind action.
+## The weapon workbench, the parts, a card about the weapon and the bind button.
 
 const HISTORY_LIMIT := 64
 var _history: Array[Dictionary] = []
@@ -7,6 +7,11 @@ var _cursor := 0
 const BIND_SECONDS: float = 2.0
 const REVEAL_SECONDS: float = 1.0
 const PART_BUTTON_SCRIPT: Script = preload("res://screens/assembly/assembly_part_button.gd")
+## The boxes for the parts share the strip, so they get narrower when there are many.
+const WIDEST_BOX: float = 164.0
+const NARROWEST_BOX: float = 116.0
+const BOX_HEIGHT: float = 124.0
+const BOX_GAP: float = 8.0
 
 var _buttons: Dictionary[PartData, Button] = {}
 var _spare_buttons: Dictionary[WeaponHead, Button] = {}
@@ -24,14 +29,14 @@ var _reveal_elapsed: float = 0.0
 @onready var _part_list: HBoxContainer = %PartList
 @onready var _assembly_board: AssemblyBoard = %AssemblyBoard
 @onready var _problem_label: Label = %ProblemLabel
+@onready var _worth_label: Label = %WorthLabel
+@onready var _supplies_label: Label = %SuppliesLabel
 @onready var _weapon_label: Label = %WeaponLabel
 @onready var _power_label: Label = %PowerLabel
 @onready var _traits_label: Label = %TraitsLabel
 @onready var _spare_list: HBoxContainer = %SpareList
-@onready var _heads_label: Label = %HeadsLabel
-@onready var _segments_label: Label = %SegmentsLabel
-@onready var _fittings_label: Label = %FittingsLabel
-@onready var _view_button: Button = %ViewWeaponButton
+@onready var _strip: ScrollContainer = %Strip
+@onready var _piece_tools: Control = %PieceTools
 @onready var _meter: ProgressBar = %BindingMeter
 @onready var _bind_button: Button = %ContinueButton
 
@@ -41,15 +46,15 @@ func _ready() -> void:
 	_history.append(GameSession.assembly.capture_layout())
 	%Undo.pressed.connect(_travel.bind(-1))
 	%Redo.pressed.connect(_travel.bind(1))
-	%Summary.toggled.connect(%InfoPanel.set_visible)
 	%Rotate.pressed.connect(_assembly_board._rotate_selected_piece)
 	%Flip.pressed.connect(_assembly_board._flip_selected_head)
 	%Remove.pressed.connect(_assembly_board.remove_selected)
 	%Detach.toggled.connect(func(active: bool) -> void:
 		_assembly_board.detach_next = active
-		_refresh_tools()
+		_refresh()
 	)
-	_assembly_board.selection_changed.connect(_refresh_tools)
+	_assembly_board.selection_changed.connect(_refresh)
+	_strip.resized.connect(_fit_boxes)
 	_assembly_board.setup(GameSession.assembly)
 	_assembly_board.assembly_changed.connect(_on_assembly_changed)
 	_assembly_board.part_placed.connect(EventBus.part_placed.emit)
@@ -57,7 +62,6 @@ func _ready() -> void:
 	_bind_button.button_down.connect(_begin_binding)
 	_bind_button.button_up.connect(_end_binding)
 	_bind_button.mouse_exited.connect(_pause_binding)
-	_view_button.pressed.connect(_assembly_board.show_whole_weapon)
 	for head in GameSession.assembly.heads:
 		var grip := head.blueprint.grip
 		if grip != null and not _buttons.has(grip):
@@ -74,14 +78,10 @@ func _refresh_tools() -> void:
 	# The bench lets go of its pieces while it closes, when the buttons are already gone.
 	if is_queued_for_deletion():
 		return
-	_assembly_board.update_tools(%Rotate, %Flip, %Detach, %Remove)
+	_assembly_board.update_tools(_piece_tools, %Flip, %Detach, %Remove)
 	var busy := not _assembly_board.can_restore_layout()
 	%Undo.disabled = busy or _cursor == 0
 	%Redo.disabled = busy or _cursor >= _history.size() - 1
-	$Margin/Column/Edit/HintLabel.text = (
-		"Drag one part away to detach it" if _assembly_board.detach_next
-		else "Wheel to zoom   ·   Middle-drag to pan"
-	)
 
 
 func _input(event: InputEvent) -> void:
@@ -103,6 +103,8 @@ func _notification(what: int) -> void:
 
 
 func _process(delta: float) -> void:
+	if _piece_tools.visible:
+		_assembly_board.place_tools(_piece_tools)
 	if _binding_held and not _revealing:
 		_binding_progress = minf(1.0, _binding_progress + delta / BIND_SECONDS)
 		_assembly_board.set_binding(_binding_progress)
@@ -117,26 +119,32 @@ func _process(delta: float) -> void:
 
 
 func _add_part(part: PartData) -> void:
-	var button := Button.new()
-	button.set_script(PART_BUTTON_SCRIPT)
-	button.set("part", part)
+	var button := _new_box(part)
 	button.tooltip_text = part.display_name + "\n" + part.description
-	_set_icon(button, part)
+	if part.kind == PartData.Kind.FITTING:
+		button.tooltip_text += "\nTrait: " + part.granted_trait.display_name
 	button.toggle_mode = true
-	button.custom_minimum_size = Vector2(150, 80)
 	button.pressed.connect(_hold.bind(part))
 	_part_list.add_child(button)
 	_buttons[part] = button
 
 
-func _describe(part: PartData) -> String:
-	if part.kind != PartData.Kind.FITTING:
-		return part.display_name
-	var owned: int = SaveManager.progress.stock.get(part.id, 0)
-	return "%s\n%s · %d left" % [
-		part.display_name, part.granted_trait.display_name,
-		owned - GameSession.assembly.fittings.count(part)
-	]
+func _new_box(part: PartData) -> Button:
+	var button := Button.new()
+	button.set_script(PART_BUTTON_SCRIPT)
+	button.theme_type_variation = &"PartButton"
+	button.set("part", part)
+	button.focus_mode = Control.FOCUS_NONE
+	return button
+
+
+func _fit_boxes() -> void:
+	var boxes := (_part_list.get_children() + _spare_list.get_children()).filter(func(box: Button) -> bool:
+		return box.visible and not box.is_queued_for_deletion()
+	)
+	var width := (_strip.size.x + BOX_GAP) / maxi(1, boxes.size()) - BOX_GAP
+	for box: Button in boxes:
+		box.custom_minimum_size = Vector2(floorf(clampf(width, NARROWEST_BOX, WIDEST_BOX)), BOX_HEIGHT)
 
 
 ## Heads that were taken off the weapon wait here.
@@ -149,15 +157,14 @@ func _show_spare_heads() -> void:
 			_spare_buttons.erase(head)
 	for head in spares:
 		if head not in _spare_buttons:
-			var button := Button.new()
-			_set_icon(button, head.part())
-			button.tooltip_text = "Return this head to the bench."
-			button.text = "%s\nput back" % head.part().display_name
-			button.custom_minimum_size = Vector2(150, 80)
+			var button := _new_box(head.part())
+			button.set("can_drag", false)
+			button.tooltip_text = head.part().display_name + "\nReturn this head to the bench."
 			button.pressed.connect(_put_back.bind(head))
 			_spare_list.add_child(button)
 			_spare_buttons[head] = button
 		_spare_buttons[head].disabled = _binding_held or _revealing or _finishing
+	_spare_list.visible = not spares.is_empty()
 
 
 func _put_back(head: WeaponHead) -> void:
@@ -191,6 +198,7 @@ func _travel(direction: int) -> void:
 	GameSession.assembly.restore_layout(_history[_cursor])
 	_assembly_board.held_part = null
 	_reset_binding()
+	_assembly_board.keep_in_view()
 
 
 func _on_assembly_changed() -> void:
@@ -202,6 +210,7 @@ func _on_assembly_changed() -> void:
 			_history.pop_front()
 		_cursor = _history.size() - 1
 	_reset_binding()
+	_assembly_board.keep_in_view()
 
 
 func _reset_binding() -> void:
@@ -216,7 +225,7 @@ func _begin_binding() -> void:
 	if _revealing or _finishing or not GameSession.can_finish_assembly():
 		return
 	if _binding_progress == 0.0:
-		_assembly_board.show_whole_weapon()
+		_assembly_board.show_whole_weapon(true)
 	_mouse_down = true
 	_binding_held = true
 	_assembly_board.set_binding_held(true)
@@ -254,24 +263,26 @@ func _refresh() -> void:
 	var assembly := GameSession.assembly
 	for part in _buttons:
 		_buttons[part].set_pressed_no_signal(part == _assembly_board.held_part)
-		_buttons[part].text = _describe(part)
+		if part.kind == PartData.Kind.FITTING:
+			var owned: int = SaveManager.progress.stock.get(part.id, 0)
+			_buttons[part].set("count", owned - assembly.fittings.count(part))
 		_buttons[part].visible = SaveManager.progress.has_item(part.id, part.price)
 		_buttons[part].disabled = (
 			_binding_held or _revealing or _finishing or not GameSession.can_place(part)
 		)
 	_show_spare_heads()
+	_fit_boxes()
+	_worth_label.text = "Worth %d of %d coins" % [GameSession.worth_now(), GameSession.order.full_pay]
+	_supplies_label.text = "Supplies used: %d coins" % GameSession.supply_cost()
 	_weapon_label.text = ForgedWeapon.title_of(ForgedWeapon.blueprints_of(assembly.heads))
-	_power_label.text = "Power  ·  %s" % GameSession.power.display_name
+	_power_label.text = "Power: %s" % GameSession.power.display_name
 	var installed_traits: Array[String] = []
 	for fitting in assembly.fittings:
 		if fitting.granted_trait.display_name not in installed_traits:
 			installed_traits.append(fitting.granted_trait.display_name)
-	_traits_label.text = "Traits  ·  %s" % (
-		", ".join(installed_traits) if not installed_traits.is_empty() else "None"
+	_traits_label.text = "Traits: %s" % (
+		", ".join(installed_traits) if not installed_traits.is_empty() else "none yet"
 	)
-	_segments_label.text = "Handles  ·  %d" % assembly.handles.size()
-	_heads_label.text = "Heads  ·  %d" % assembly.heads.size()
-	_fittings_label.text = "Fittings  ·  %d" % assembly.fittings.size()
 	var ready := GameSession.can_finish_assembly()
 	_bind_button.disabled = _revealing or _finishing or not ready
 	_bind_button.self_modulate = Color("ffda82") if ready else Color.WHITE
@@ -283,6 +294,10 @@ func _refresh() -> void:
 		_problem_label.text = "Keep holding to connect the stars. Release to pause."
 	elif _binding_progress > 0.0:
 		_problem_label.text = "Paused. Hold to resume. Changing the weapon restarts binding."
+	elif _assembly_board.held_part != null:
+		_problem_label.text = "Click where it goes. Press R to turn it."
+	elif _assembly_board.detach_next:
+		_problem_label.text = "Drag the part away to detach it."
 	elif assembly.is_missing_handle():
 		_problem_label.text = "Drag a handle end to the gold star on the head."
 	elif not assembly.is_finished():
@@ -308,11 +323,3 @@ func _update_meter() -> void:
 		_bind_button.text = "Hold to resume  ·  %d%%" % percent
 	else:
 		_bind_button.text = "Hold to bind"
-
-
-func _set_icon(button: Button, part: PartData) -> void:
-	button.add_theme_font_size_override("font_size", 27)
-	if part.icon == null:
-		return
-	button.icon = part.icon
-	button.add_theme_constant_override("icon_max_width", maxi(1, int(38 * minf(1.0, part.icon.get_size().aspect()))))

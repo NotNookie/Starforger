@@ -37,9 +37,8 @@ const PACK_FILES: Dictionary[StringName, String] = {
 }
 
 @export_group("Music")
-@export var title_music: AudioStream
-@export var shop_music: AudioStream
-@export var crafting_music: AudioStream
+## They take turns through the whole game. Loop has to be off in the Import tab.
+@export var songs: Array[AudioStream] = []
 
 @export_group("Everywhere")
 @export var button_clicked: AudioStream

@@ -89,6 +89,11 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Sky map"
 
+[node name="SettingsButton" type="Button" parent="Corner"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Settings"
+
 [node name="TitleButton" type="Button" parent="Corner"]
 unique_name_in_owner = true
 layout_mode = 2

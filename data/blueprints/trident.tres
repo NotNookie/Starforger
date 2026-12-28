@@ -2,7 +2,7 @@
 
 [ext_resource type="Resource" path="res://data/parts/trident_head.tres" id="1"]
 [ext_resource type="Script" uid="uid://br5war0tro2m7" path="res://core/data/blueprint_data.gd" id="2"]
-[ext_resource type="Texture2D" uid="uid://dokwwwfidc2v5" path="res://assets/art/molds/trident.svg" id="3"]
+[ext_resource type="Texture2D" uid="uid://srr12vns24bn" path="res://assets/art/molds/trident.png" id="3"]
 
 [resource]
 script = ExtResource("2")

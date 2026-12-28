@@ -62,7 +62,6 @@ func test_responsive_forge_controls() -> void:
 	# Exercise first-use height even if an earlier test run dismissed the tip.
 	_find("Tip").text = "Drag a handle onto the gold star. Shift-drag to detach a connected part.     ·     Skip"
 	_find("Tip").show()
-	_find("Summary").button_pressed = true
 	_main.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	for resolution: Vector2 in [Vector2(1280, 720), Vector2(1366, 768), Vector2(1600, 900),
 			Vector2(1920, 1080), Vector2(2560, 1440), Vector2(3440, 1440)]:
@@ -76,7 +75,7 @@ func test_responsive_forge_controls() -> void:
 		check_equal(GameSession.assembly, assembly, "lost assembly")
 		_find("Shelf").pressed.emit()
 		await _settle()
-		for control_name in ["ContinueButton", "Summary", "Shelf", "InfoPanel", "AssemblyBoard"]:
+		for control_name in ["ContinueButton", "Undo", "Shelf", "InfoPanel", "AssemblyBoard", "Strip"]:
 			var rect := _find(control_name).get_global_rect()
 			check(_main.get_global_rect().grow(1).encloses(rect), "%s overflow at %s: %s" % [control_name, resolution, rect])
 	GameSession.go_to_title()
@@ -139,6 +138,67 @@ func test_handbook_pauses_without_spending_or_revealing_powers() -> void:
 	check(SaveManager.progress.journal.powers.is_empty(), "book revealed power")
 	GameSession.go_to_title()
 	await _settle()
+
+
+func test_the_title_screen_opens_the_handbook_and_the_shop() -> void:
+	GameSession.go_to_title()
+	await _settle()
+	await _click(_find("HandbookButton"))
+	var book := _find("Handbook")
+	check(book.visible and get_tree().paused, "the handbook did not open")
+	book.toggle()
+	check(not get_tree().paused, "still paused after the handbook")
+	await _click(_find("StartButton"))
+	check_equal(GameSession.stage, GameSession.Stage.SHOP, "stage after Play")
+	GameSession.go_to_title()
+
+
+func test_settings_open_over_everything_and_the_wheels_turn() -> void:
+	var page := _find("SettingsPage")
+	GameSession.go_to_title()
+	await _settle()
+	_find("Settings").pressed.emit()
+	check(page.visible and get_tree().paused, "the settings did not open on the title screen")
+	await _settle()
+	var wheel: VolumeWheel = _find("MusicWheel")
+	for spot: Array in [[0.0, 0.5], [1.0, 1.0], [0.0, 0.5]]:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = true
+		click.position = wheel._spot(spot[1], 120.0)
+		wheel._gui_input(click)
+		check_equal(AudioManager.volume(&"Music"), spot[1], "the music after turning the wheel")
+		click.pressed = false
+		wheel._gui_input(click)
+	check_equal(AudioManager.volume(&"SFX"), 1.0, "the sounds")
+	# From full, dragging on through the gap at the bottom.
+	AudioManager.set_volume(1.0, &"Music")
+	wheel.value = 1.0
+	wheel._is_held = true
+	var drag := InputEventMouseMotion.new()
+	drag.position = wheel._spot(0.0, 120.0)
+	wheel._gui_input(drag)
+	check_equal(wheel.value, 1.0, "the wheel jumped from loud to silent")
+	_set_key(KEY_ESCAPE, true)
+	_set_key(KEY_ESCAPE, false)
+	check(not page.visible and not get_tree().paused, "Escape did not close the settings")
+
+	GameSession.start_visit(GameSession.library.customers[0], GameSession.library.customers[0].orders[0])
+	await _settle()
+	_find("SettingsButton").pressed.emit()
+	check(page.visible, "the settings did not open in the shop")
+	_find("Done").pressed.emit()
+	check(not page.visible and not get_tree().paused, "Done did not close the settings")
+	var book := _find("Handbook")
+	book.toggle()
+	book.get_node("Page/Heading/Settings").pressed.emit()
+	_set_key(KEY_H, true)
+	_set_key(KEY_H, false)
+	_set_key(KEY_ESCAPE, true)
+	_set_key(KEY_ESCAPE, false)
+	check(book.visible and not page.visible and get_tree().paused, "closing the settings must go back to the handbook")
+	book.toggle()
+	check(not get_tree().paused, "the game stays paused")
 
 
 func test_handbook_interrupts_held_actions() -> void:
@@ -291,6 +351,12 @@ func test_sky_map_opens_from_the_shop() -> void:
 	check_equal(row.get_child_count(), 5, "sky map columns")
 	for column: Control in row.get_children():
 		check(column.get_rect().end.x <= row.size.x + 1, "sky column overflow")
+	check_equal(_find("CardName").text, customer.display_name, "constellation selected at first")
+	for i in GameSession.library.customers.size():
+		var name_button: Button = row.get_child(i).find_children("*", "Button", true, false)[0]
+		await _click(name_button)
+		check_equal(_find("CardName").text, GameSession.library.customers[i].display_name, "name on the card")
+		check(_find("CardWeapon").texture != null, "no weapon on the card")
 	await _click(_find("BackButton"))
 	check_equal(GameSession.stage, GameSession.Stage.SHOP, "stage after going back")
 	check_equal(GameSession.customer, customer, "the customer left")
@@ -557,6 +623,79 @@ func test_buying_a_fitting_keeps_the_weapon() -> void:
 	SaveManager.load_progress()
 	check_equal(SaveManager.progress.journal.fittings, [String(fitting.id)], "forgot removed fitting")
 	check(SaveManager.progress.has_item(fitting.id, fitting.price), "discovery consumed stock")
+	GameSession.go_to_title()
+
+
+func test_the_bench_shows_what_the_weapon_is_worth() -> void:
+	SaveManager.progress.money = 200
+	var customer := GameSession.library.customers[0]
+	var order := customer.orders[0]
+	GameSession.start_visit(customer, order)
+	GameSession.enter_forge()
+	GameSession.choose_blueprint(order.accepted_blueprints[0])
+	GameSession.choose_material(_material_for(order))
+	GameSession.finish_forging(1.0)
+	GameSession.finish_power(order.wanted_power)
+	await _settle()
+	var worth: Label = _find("WorthLabel")
+	check(worth.is_visible_in_tree(), "the worth is hidden")
+	check(GameSession.worth_now() < order.full_pay, "worth everything without the fitting")
+	check_equal(worth.text, "Worth %d of %d coins" % [GameSession.worth_now(), order.full_pay], "worth at first")
+	var cost := GameSession.supply_cost()
+	check_equal(cost, GameSession.material.price, "supplies at first")
+
+	var board: AssemblyBoard = _find("AssemblyBoard")
+	await _place_part(GameSession.library.handles[0], board.new_handle_snap_position(), 0, true)
+	var fitting: PartData = _fittings_for(order)[0]
+	GameSession.buy_fitting(fitting)
+	await _place_part(fitting, board.fitting_snap_position(0, fitting))
+	check_equal(worth.text, "Worth %d of %d coins" % [order.full_pay, order.full_pay], "worth when it is perfect")
+	check_equal(_find("SuppliesLabel").text, "Supplies used: %d coins" % (cost + fitting.price), "supplies")
+	var expected := GameSession.worth_now()
+	check(GameSession.finish_assembly(), "complete assembly was rejected")
+	check_equal(GameSession.verdict.pay, expected, "the customer paid something else")
+	GameSession.go_to_title()
+
+
+func test_the_part_buttons_stay_next_to_the_selected_part() -> void:
+	SaveManager.progress.money = 200
+	var customer := GameSession.library.customers[0]
+	var order := customer.orders[0]
+	GameSession.start_visit(customer, order)
+	GameSession.enter_forge()
+	GameSession.choose_blueprint(order.accepted_blueprints[0])
+	GameSession.choose_material(_material_for(order))
+	GameSession.finish_forging(1.0)
+	GameSession.finish_power(order.wanted_power)
+	await _settle()
+	var board: AssemblyBoard = _find("AssemblyBoard")
+	var tools := _find("PieceTools")
+	check(not tools.visible, "part buttons without a part")
+	await _place_part(GameSession.library.handles[1], board.new_handle_snap_position())
+	var assembly := GameSession.assembly
+	var weapon := assembly.bounds()
+	for corner: Vector2 in [weapon.position, weapon.end]:
+		check(Rect2(Vector2.ZERO, board.size).has_point(board._world_to_screen(corner)), "a part is cut off")
+	for piece: Array in [
+		[assembly.heads[0].position, ["Rotate", "Flip", "Detach"]],
+		[assembly.handle_end(0).lerp(assembly.handle_positions[0], 0.2), ["Rotate", "Detach", "Remove"]],
+	]:
+		var at := board._world_to_screen(piece[0])
+		_mouse_button(board, at, true)
+		check(not tools.visible, "part buttons while dragging")
+		_mouse_button(board, at, false)
+		await _settle()
+		var shown := tools.get_children().filter(func(button: Button) -> bool: return button.visible)
+		check_equal(shown.map(func(button: Button) -> String: return button.text), piece[1], "part buttons")
+		check(board.get_global_rect().encloses(tools.get_global_rect()), "part buttons off the bench")
+	await _click(_find("Remove"))
+	check(assembly.handles.is_empty() and not tools.visible, "Remove did not take the handle off")
+	await _click(_find("Undo"))
+	check_equal(assembly.handles.size(), 1, "handles after Undo")
+	for i in 40:
+		_mouse_button(board, Vector2.ZERO, true, MOUSE_BUTTON_WHEEL_UP)
+	var middle := board._screen_to_world(board.size / 2.0)
+	check(assembly.bounds().grow(board.size.y).has_point(middle), "zoomed away from the weapon")
 	GameSession.go_to_title()
 
 
@@ -849,6 +988,7 @@ func _forge_extra_head(extra: BlueprintData) -> void:
 	check(head.is_flipped != was_flipped, "F did not flip the head")
 	check(head.socket().is_equal_approx(joint), "the head did not snap on")
 	check(assembly.is_finished(), "F took the head off")
+	await _wait_for_view(board)
 
 
 ## Holds the mouse down and goes straight to each real spark.
@@ -921,6 +1061,13 @@ func _place_part(
 		_mouse_button(board, target, true)
 		_mouse_button(board, target, false)
 	await _settle()
+	await _wait_for_view(board)
+
+
+## The bench may move back to show the whole weapon.
+func _wait_for_view(board: AssemblyBoard) -> void:
+	while board.is_gliding():
+		await get_tree().process_frame
 
 
 ## So that every weapon can be made.
@@ -1034,3 +1181,53 @@ func test_the_whole_order_is_on_a_note_that_never_grows() -> void:
 				check_equal(_find(place).get_node("NotePaper/NoteText").text, order.message, "order on the %s" % place)
 			check_equal(note.get_combined_minimum_size().y, 160.0, "height of the note")
 	GameSession.go_to_title()
+
+
+func test_the_order_note_can_be_dragged_anywhere() -> void:
+	GameSession.start_visit(GameSession.library.customers[0], GameSession.library.customers[0].orders[0])
+	GameSession.enter_forge()
+	await _settle()
+	var spot: OrderNote = _find("OrderNote")
+	var loose: OrderNote = _find("LooseNote")
+	var reader := _find("NoteReader")
+	check(not loose.visible, "two notes at the start")
+	var home := spot.global_position
+	await _drag_note(spot, Vector2(300, 400))
+	check(loose.visible and spot.modulate.a == 0.0, "the note did not come off the shelf")
+	check(loose.global_position.distance_to(Vector2(300, 400)) < 12.0, "the note is not where it was dropped")
+	check(not reader.visible, "dragging opened the big note")
+
+	await _drag_note(loose, Vector2(-500, 5000))
+	check(_main.get_global_rect().encloses(Rect2(loose.global_position, loose.paper_size())), "dragged off the screen")
+	_find("Shelf").pressed.emit()
+	await _settle()
+	check(loose.visible and not _find("HangingNote").visible, "hiding the shelf made a second note")
+	_find("Shelf").pressed.emit()
+	await _settle()
+
+	await _click(loose.get_node("NotePaper"))
+	check(reader.visible, "a click did not open the big note")
+	reader.close()
+	await get_tree().create_timer(NoteReader.LIFT_SECONDS + 0.1).timeout
+	check_equal(loose.modulate.a, 1.0, "the note after reading")
+
+	GameSession.visit_shop()
+	await _settle()
+	check(not loose.visible, "the note is in the shop")
+	GameSession.enter_forge()
+	await _settle()
+	check(loose.visible, "the note did not wait in the forge")
+	await _drag_note(loose, home + Vector2(30, -20))
+	check(not loose.visible and spot.modulate.a == 1.0, "the note was not pinned back up")
+	GameSession.go_to_title()
+
+
+func _drag_note(note: OrderNote, to: Vector2) -> void:
+	var paper: Control = note.get_node("NotePaper")
+	var grip := Vector2(200, 100)
+	var from := note.global_position
+	_mouse_button(paper, grip, true)
+	for step: float in [0.2, 0.6, 1.0]:
+		_mouse_move(_main, from.lerp(to, step) + grip)
+	_mouse_button(_main, to + grip, false)
+	await _settle()

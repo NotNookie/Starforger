@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://screens/sky_map/sky_map_screen.gd" id="1"]
-[ext_resource type="Script" path="res://components/star_sky/star_sky.gd" id="sky"]
+[ext_resource type="Texture2D" path="res://assets/art/backgrounds/sky_map_bg.png" id="sky"]
+[ext_resource type="Script" path="res://components/customer_portrait/customer_portrait.gd" id="portrait"]
 
 [node name="SkyMapScreen" type="Control"]
 layout_mode = 3
@@ -11,13 +12,24 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("1")
 
-[node name="StarSky" type="Control" parent="."]
+[node name="Night" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-script = ExtResource("sky")
+color = Color(0.09, 0.1, 0.24, 1)
+
+[node name="Sky" type="TextureRect" parent="."]
+modulate = Color(1, 1, 1, 0.88)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("sky")
+expand_mode = 1
+stretch_mode = 6
 
 [node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -25,37 +37,97 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-theme_override_constants/margin_left = 80
-theme_override_constants/margin_top = 28
-theme_override_constants/margin_right = 80
-theme_override_constants/margin_bottom = 36
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 32
 
 [node name="Column" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
-theme_override_constants/separation = 20
+mouse_filter = 2
+theme_override_constants/separation = 12
 
-
-[node name="Title" type="Label" parent="Margin/Column"]
-unique_name_in_owner = true
+[node name="Header" type="Control" parent="Margin/Column"]
+custom_minimum_size = Vector2(0, 84)
 layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Margin/Column/Header"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 theme_type_variation = &"TitleLabel"
 text = "Sky map"
 horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="HintLabel" type="Label" parent="Margin/Column"]
+[node name="BackButton" type="Button" parent="Margin/Column/Header"]
 unique_name_in_owner = true
-layout_mode = 2
-horizontal_alignment = 1
-autowrap_mode = 3
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+grow_horizontal = 0
+grow_vertical = 2
+text = "Back to the counter"
 
 [node name="ConstellationRow" type="HBoxContainer" parent="Margin/Column"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 24
+mouse_filter = 2
+theme_override_constants/separation = 28
 
-[node name="BackButton" type="Button" parent="Margin/Column"]
-unique_name_in_owner = true
+[node name="Card" type="PanelContainer" parent="Margin/Column"]
+custom_minimum_size = Vector2(1120, 0)
 layout_mode = 2
 size_flags_horizontal = 4
-text = "Back to the counter"
+theme_type_variation = &"Card"
+
+[node name="Row" type="HBoxContainer" parent="Margin/Column/Card"]
+layout_mode = 2
+theme_override_constants/separation = 32
+
+[node name="CardPortrait" type="TextureRect" parent="Margin/Column/Card/Row"]
+unique_name_in_owner = true
+clip_contents = true
+custom_minimum_size = Vector2(130, 160)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("portrait")
+
+[node name="Text" type="VBoxContainer" parent="Margin/Column/Card/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="CardName" type="Label" parent="Margin/Column/Card/Row/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+theme_override_colors/font_color = Color(0.553, 0.153, 0.11, 1)
+theme_override_constants/outline_size = 0
+
+[node name="CardText" type="Label" parent="Margin/Column/Card/Row/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.231, 0.125, 0.075, 1)
+theme_override_constants/outline_size = 0
+autowrap_mode = 3
+
+[node name="CardWeapon" type="TextureRect" parent="Margin/Column/Card/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(230, 130)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Edge" type="Control" parent="Margin/Column/Card/Row"]
+layout_mode = 2
+mouse_filter = 2

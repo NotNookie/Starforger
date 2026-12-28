@@ -46,3 +46,6 @@ signal constellation_finished(customer: CustomerData)
 ## The player could not pay the rent.
 @warning_ignore("unused_signal")
 signal shop_lost
+signal settings_requested
+@warning_ignore("unused_signal")
+signal handbook_requested

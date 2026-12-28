@@ -1,4 +1,4 @@
-# Starforger constellation forge
+# StarForger constellation forge
 
 Give players two distinct ways to connect stars as they heat metal and pour it into a weapon mold. Each connection should feel like part of forging.
 

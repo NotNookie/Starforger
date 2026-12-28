@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/HOPE.mp3-982d4406fb4aaa4e07cd80f1126c77b0.mp3
 
 [params]
 
-loop=true
+loop=false
 loop_offset=0
 bpm=0
 beat_count=0

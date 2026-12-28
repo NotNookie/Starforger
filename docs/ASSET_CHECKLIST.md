@@ -1,11 +1,13 @@
-# Starforger remaining assets
+# StarForger remaining assets
 
 Checked against the local game, including the latest uncommitted artwork. Start with Orion’s fire axe, the [roadmap](ROADMAP.md) priority. See the [asset guide](ASSET_GUIDE.md) for export and alignment instructions.
 
 ## New artwork
 
-- [ ] Orion portrait — `assets/art/customers/orion.png`
-- [ ] Scorpio portrait — `assets/art/customers/scorpio.png`
+- [x] Main menu background, 1920 × 1080 — `assets/art/backgrounds/main_menu.png`. The title and buttons are drawn by the game
+- [x] Sky map background — `assets/art/backgrounds/sky_map_bg.png`, which was the main menu picture before
+- [x] Orion portrait — `assets/art/customers/orion.png`
+- [x] Scorpio portrait — `assets/art/customers/scorpio.png`
 - [x] Flail ball — `assets/art/parts/flail_ball.png`
 - [x] Mechanical crossbow frame — `assets/art/parts/crossbow_frame.png`
 - [ ] Furnace fire for Heat. This is separate from the flame power picture.
@@ -27,22 +29,22 @@ A script or the game itself draws these, not one of our artists. Tick one when a
 ### On almost every screen · PNG
 
 - [ ] Paper button, 220 × 90 — `assets/art/ui/paper_button_normal.png`. Hover, pressed and greyed out can be recolored from it
-- [ ] Wood button on the shelf, 220 × 90 — `assets/art/ui/wood_button_normal.png`. Same as above
+- [ ] Wood button on the shelf, 220 × 90 — `assets/art/ui/wood_button_normal.png` is redrawn. Hover, pressed and greyed out are still the old ones
 - [ ] Paper panel behind the handbook and the end of the day, 480 × 360 — `assets/art/ui/paper_panel.png`
 
 The game stretches the middle of these three, so keep details near the corners.
 
 ### In the forge · PNG
 
-- [ ] Order note with its pin, 414 × 184, without writing — drawn in `components/order_note/order_note.gd`
-- [ ] Wooden shelf behind the weapons and materials, 560 × 1080 — drawn in `components/sidebar/sidebar.gd`
-- [ ] Wooden bar at the top, 1920 × 106 — a flat color in `ui/theme/game_theme.tres`
+- [x] Order note with its pin — `assets/art/ui/order_note.png`. The numbers at the top of `components/order_note/order_note.gd` put the writing on its lines, so change them if the lines move
+- [x] Wooden shelf behind the weapons and materials — `assets/art/backgrounds/wooden_shelf.png`
+- [x] Wooden bar at the top — `assets/art/backgrounds/top_bar.png`
 
 ### Small ones
 
 - [ ] Speech bubble with its tail on the left, 799 × 285 — `assets/art/ui/speech_bubble_left.png`. This is our own bubble, only the tail was moved
-- [ ] Rarity stars on the materials — drawn in `components/star_row/star_row.gd`
-- [ ] Game icon, 512 × 512 — `icon.svg` is still the standard Godot icon
+- [x] Rarity stars on the materials — `assets/art/ui/lit_star.png` and `unlit_star.png`. `components/star_row/star_row.gd` hides their white background
+- [x] Game icon — `icon.png`, cut to a square from `art_source/game_icon.png`
 
 ### Power pictures · transparent 1200 × 800 PNGs
 
@@ -61,14 +63,14 @@ Keep the existing star positions. The game draws the connecting lines.
 
 Use solid white silhouettes touching the top and bottom edges. Check the groove, stars and mouse grab area after each swap.
 
-- [ ] Axe
-- [ ] Dagger
-- [ ] Hammer
-- [ ] Trident
-- [ ] Bow
-- [ ] Whip
-- [ ] Flail
-- [ ] Mechanical crossbow
+- [x] Axe
+- [x] Dagger
+- [x] Hammer
+- [x] Trident
+- [x] Bow
+- [x] Whip
+- [x] Flail
+- [x] Mechanical crossbow
 
 ## Sound effects
 
@@ -91,4 +93,4 @@ Dedicated trait icons and custom spark or glow textures are optional. The game a
 
 ## Already covered
 
-The counter, navigation icons, cream dialogue bubble, NPC nameplate, four material icons, four fittings, both handles, dagger grip, axe, dagger, hammer, trident, bow and whip part art are present locally. `HOPE.mp3` covers the title, shop and crafting music slots.
+The counter, navigation icons, cream dialogue bubble, NPC nameplate, four material icons, four fittings, both handles, dagger grip, axe, dagger, hammer, trident, bow and whip part art are present locally. `HOPE.mp3` and `TheLastChicken.mp3` take turns in the whole game.

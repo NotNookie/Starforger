@@ -14,6 +14,7 @@ func _ready() -> void:
 	if FileAccess.file_exists(_path):
 		_seen.load(_path)
 	$Page/Heading/Close.pressed.connect(toggle)
+	$Page/Heading/Settings.pressed.connect(EventBus.settings_requested.emit)
 	for topic: String in TOPICS:
 		var button := Button.new()
 		button.text = topic
@@ -97,7 +98,7 @@ func _show_topic(topic: String) -> void:
 			_entry("Power", "Drag stars to match the pattern. Correct lines glow.")
 			_entry("At the counter", "Listen for the weapon, then the problem. An unusual effect suggests a power. A request about weight or handling suggests a fitting.")
 			_entry("At the forge", "Pick a blueprint and a material on the shelf. Each material opens a different sky. The order is on the note. Click it to read it up close.")
-			_entry("Put it together", "Drag parts until the join lights up. Drag a group to move it, Shift-drag to separate a part. R rotates the group, Shift+R frees and rotates one piece. F flips a head. It joins the way you turned it. Right-click removes. Pan with the middle button and zoom with the wheel.")
+			_entry("Put it together", "Drag parts until the join lights up. Click a part to rotate, flip, detach or remove it. Drag a group to move it, Shift-drag to separate a part. R rotates the group, Shift+R frees and rotates one piece. F flips a head. It joins the way you turned it. Right-click removes. Pan with the middle button and zoom with the wheel.")
 			_entry("Edit history", "Undo with Ctrl+Z and redo with Ctrl+Y. Purchases stay in your inventory.")
 			_entry("Binding", "Hold the bind button to connect the stars. Release to pause. Editing the weapon restarts the binding.")
 			_entry("Sky map", "Happy customers add lines. Complete a constellation to learn its blueprint. Your journal stays with you when you reopen the shop.")

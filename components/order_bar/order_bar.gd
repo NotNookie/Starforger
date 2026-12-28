@@ -8,6 +8,11 @@ var _mode := ""
 var _collapsed := false
 var _scores: Array[float] = []
 var _step := 0
+## The player put the note somewhere else, so the bar can be lower.
+var is_note_away := false:
+	set(value):
+		is_note_away = value
+		_refresh()
 
 ## Keeps the rest clear of the shop and forge tabs.
 @onready var _tab_space: Control = %TabSpace
@@ -85,7 +90,7 @@ func _refresh() -> void:
 		_step = 4
 	%Progress.visible = mode != "pick"
 	%Progress.queue_redraw()
-	var is_note_here := is_collapsed()
+	var is_note_here := is_collapsed() and not is_note_away
 	visible = GameSession.is_crafting(GameSession.stage)
 	note.visible = is_note_here
 	# Allow the paper to overhang only above the centered forge boards.

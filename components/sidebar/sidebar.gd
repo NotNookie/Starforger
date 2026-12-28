@@ -7,8 +7,6 @@ extends PanelContainer
 const CARD_SCENE: PackedScene = preload("res://components/sidebar/item_card.tscn")
 const WEAPON_TILE: Vector2 = Vector2(0.0, 150.0)
 const HEAD_TILE: Vector2 = Vector2(0.0, 92.0)
-const PLANK_WIDTH: float = 138.0
-const INK: Color = Color(0.106, 0.07, 0.063)
 
 signal preview_changed(item: BlueprintData)
 
@@ -236,26 +234,3 @@ func _stock_note(id: StringName, price: int) -> String:
 		return "free"
 	var count: int = SaveManager.progress.stock.get(id, 0)
 	return "you have %d" % count if count > 0 else "%d coins" % price
-
-
-## Wooden boards behind everything.
-func _draw() -> void:
-	var random := RandomNumberGenerator.new()
-	random.seed = 7
-	var left := 8.0
-	while left < size.x:
-		var plank := Rect2(left, 0.0, minf(PLANK_WIDTH, size.x - left), size.y)
-		draw_rect(plank, Color(0.42, 0.2, 0.07, random.randf_range(0.05, 0.4)))
-		for grain in 4:
-			var x := left + random.randf_range(14.0, PLANK_WIDTH - 14.0)
-			var top := random.randf_range(-100.0, size.y * 0.7)
-			var length := random.randf_range(180.0, 520.0)
-			var points := PackedVector2Array()
-			for step in 13:
-				points.append(Vector2(x + sin(step * 0.7 + grain) * 4.0, top + length * step / 12.0))
-			draw_polyline(points, Color(INK, 0.22), 2.5, true)
-		draw_line(plank.position, plank.position + Vector2(0.0, size.y), Color(INK, 0.75), 4.0)
-		for y: float in [16.0, size.y - 16.0]:
-			draw_circle(Vector2(plank.get_center().x, y), 5.0, Color(INK, 0.7))
-		left += PLANK_WIDTH
-	draw_rect(Rect2(0.0, 0.0, 8.0, size.y), Color(0.42, 0.176, 0.02))

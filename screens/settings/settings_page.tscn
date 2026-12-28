@@ -1,0 +1,88 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://screens/settings/settings_page.gd" id="1"]
+[ext_resource type="Script" path="res://screens/settings/volume_wheel.gd" id="2"]
+[ext_resource type="Theme" path="res://ui/theme/paper_theme.tres" id="paper"]
+
+[node name="SettingsPage" type="ColorRect"]
+process_mode = 3
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.04, 0.02, 0.02, 0.72)
+script = ExtResource("1")
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Paper" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(920, 0)
+layout_mode = 2
+
+[node name="Column" type="VBoxContainer" parent="Center/Paper"]
+layout_mode = 2
+theme = ExtResource("paper")
+theme_override_constants/separation = 26
+
+[node name="Heading" type="Label" parent="Center/Paper/Column"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Settings"
+horizontal_alignment = 1
+
+[node name="Wheels" type="HBoxContainer" parent="Center/Paper/Column"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 90
+
+[node name="Music" type="VBoxContainer" parent="Center/Paper/Column/Wheels"]
+layout_mode = 2
+theme_override_constants/separation = -40
+
+[node name="MusicWheel" type="Control" parent="Center/Paper/Column/Wheels/Music"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 300)
+layout_mode = 2
+script = ExtResource("2")
+
+[node name="Label" type="Label" parent="Center/Paper/Column/Wheels/Music"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "Music"
+horizontal_alignment = 1
+
+[node name="Sounds" type="VBoxContainer" parent="Center/Paper/Column/Wheels"]
+layout_mode = 2
+theme_override_constants/separation = -40
+
+[node name="SoundsWheel" type="Control" parent="Center/Paper/Column/Wheels/Sounds"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 300)
+layout_mode = 2
+script = ExtResource("2")
+
+[node name="Label" type="Label" parent="Center/Paper/Column/Wheels/Sounds"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "Sounds"
+horizontal_alignment = 1
+
+[node name="Bottom" type="HBoxContainer" parent="Center/Paper/Column"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 40
+
+[node name="Fullscreen" type="CheckButton" parent="Center/Paper/Column/Bottom"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Fullscreen"
+
+[node name="Done" type="Button" parent="Center/Paper/Column/Bottom"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 72)
+layout_mode = 2
+text = "Done"

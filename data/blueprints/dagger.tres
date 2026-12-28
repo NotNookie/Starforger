@@ -2,7 +2,7 @@
 
 [ext_resource type="Resource" path="res://data/parts/dagger_blade.tres" id="1_fjwbp"]
 [ext_resource type="Script" uid="uid://br5war0tro2m7" path="res://core/data/blueprint_data.gd" id="3_83xpq"]
-[ext_resource type="Texture2D" uid="uid://stih5c18bq1u" path="res://assets/art/molds/dagger.svg" id="4_mold"]
+[ext_resource type="Texture2D" uid="uid://rqxm75woy1mg" path="res://assets/art/molds/dagger.png" id="4_mold"]
 
 [ext_resource type="Resource" path="res://data/parts/dagger_grip.tres" id="grip"]
 

@@ -32,7 +32,7 @@ We draw for a **1920 x 1080** screen. Export at the size it appears, or up to tw
 2. In Godot, open the customer in `data/customers/`.
 3. Drag the picture onto `portrait`, save, and press F5.
 
-A coloured panel is shown until then. The current Aquarius, Pisces and Taurus drawings use portrait_on_white to hide white paper. Disable this option for transparent exports.
+A coloured panel is shown until then. The current Aquarius, Pisces and Taurus drawings use portrait_on_white to hide white paper. Disable this option for transparent exports. If a drawing ends right at the counter, make `portrait_zoom` a little higher than 1, as Scorpio does.
 
 The counter hides the bottom 125 pixels of an 840 x 1120 picture, so customers can be almost half bodies. Still draw them down to the bottom edge, because they bounce a little when they pop up.
 
@@ -75,7 +75,7 @@ One for each weapon: the outline of its **forged part** (the axe head, not the h
 - Leave room for the glowing groove. Stars and trails are drawn by the game. Check the blueprint groove against the new silhouette after each swap.
 - Make it match the drawing of the weapon part, so it looks like the same thing.
 
-Placeholders are in `assets/art/molds/`. Put yours beside them, open the weapon in `data/blueprints/`, and drag it onto `mold_shape`.
+To change one, save over its file in `assets/art/molds/` with the same name and size. A line cut along the groove is fine: it is hidden in Pour and shows as an engraving in Hammer.
 
 ### Weapon parts
 
@@ -83,7 +83,7 @@ The source PNGs retain their transparent margins. Set the AtlasTexture region in
 
 For a head, art_socket is the point in the cropped image that connects to the blueprint's handle_socket. Coordinates run from zero to one. Set art_turns in quarter turns to orient horizontal blades and grips. Set art_length for the longest side of a head or fitting. Handle length follows segment_length. The dagger blueprint supplies a separate free grip alongside the two common handles.
 
-Check the assembly preview, attached weapon, rotation and flipping. Keep the white mold SVG separate for Pour and Hammer. Heads with no finished art still display the mold.
+Check the assembly preview, attached weapon, rotation and flipping. Keep the white mold separate for Pour and Hammer. Heads with no finished art still display the mold.
 
 ## Music and sound
 
@@ -107,14 +107,12 @@ An empty sound slot plays its sound from the pack, listed in `core/data/audio_li
 
 | | Format | Notes |
 |---|---|---|
-| Music | OGG | Must loop cleanly. Select it, open the Import tab, turn on Loop, and press Reimport |
+| Music | MP3 or OGG | Select it, open the Import tab, turn off Loop, and press Reimport. Then the next song can start |
 | Sounds | WAV or OGG | Short, with no silence at the start |
 
 | Slot | When it plays | Sound from the pack |
 |---|---|---|
-| `title_music` | Title screen | |
-| `shop_music` | Shop, handover, sky map, end of the day | |
-| `crafting_music` | From Start forging to assembly, softer | |
+| `songs` | A list. The songs take turns in the whole game, softer from Start forging to assembly | |
 | `button_clicked` | Any button, very softly | chop_hardwood |
 | `book_opened` | The handbook opens | herb_pluck |
 | `customer_arrived` | A customer pops up | craft_progress |

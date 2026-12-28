@@ -1,4 +1,4 @@
-# Starforger weapon assembly
+# StarForger weapon assembly
 
 ## Direction
 

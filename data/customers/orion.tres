@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CustomerData" load_steps=10 format=3 uid="uid://byki5rluileog"]
+[gd_resource type="Resource" script_class="CustomerData" load_steps=11 format=3 uid="uid://byki5rluileog"]
 
 [ext_resource type="Resource" uid="uid://bxfvhxet1yuu2" path="res://data/blueprints/bow.tres" id="1_e8yju"]
 [ext_resource type="Script" uid="uid://c60xugwrx4dj3" path="res://core/data/order_data.gd" id="1_pesc2"]
@@ -9,12 +9,15 @@
 [ext_resource type="Resource" path="res://data/orders/orion_shy_herd.tres" id="6_d7ofc"]
 [ext_resource type="Resource" path="res://data/orders/orion_both_ways.tres" id="o_orion_both_ways"]
 [ext_resource type="Resource" path="res://data/orders/orion_thick_hide.tres" id="o_orion_thick_hide"]
+[ext_resource type="Texture2D" path="res://assets/art/customers/orion.png" id="portrait"]
 
 [resource]
 script = ExtResource("4_e8yju")
 id = &"orion"
 display_name = "Orion"
 color = Color(0.247059, 0.372549, 0.619608, 1)
+portrait = ExtResource("portrait")
+portrait_zoom = 1.15
 orders = Array[ExtResource("1_pesc2")]([ExtResource("2_jw5i5"), ExtResource("3_315gn"), ExtResource("5_gope8"), ExtResource("6_d7ofc"), ExtResource("o_orion_both_ways"), ExtResource("o_orion_thick_hide")])
 constellation_stars = PackedVector2Array(0.24, 0.1, 0.74, 0.14, 0.4, 0.5, 0.6, 0.46, 0.28, 0.9, 0.78, 0.86)
 constellation_links = Array[Vector2i]([Vector2i(0, 2), Vector2i(1, 3), Vector2i(2, 3), Vector2i(2, 4), Vector2i(3, 5)])

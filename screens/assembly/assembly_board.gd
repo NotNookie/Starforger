@@ -1,6 +1,6 @@
 class_name AssemblyBoard
 extends Control
-## A freeform weapon bench with a quiet constellation guide and magnetic joins.
+## A freeform weapon bench with magnetic joins.
 
 signal assembly_changed
 signal part_placed(part: PartData)
@@ -14,7 +14,11 @@ enum PieceKind { NONE, HEAD, HANDLE, FITTING }
 const SNAP_RADIUS: float = WeaponAssembly.CONNECTION_RADIUS + 20.0
 const HANDLE_WIDTH: float = 30.0
 const MIN_ZOOM := 0.05
-const GUIDE_SPACING: float = 52.0
+const MAX_ZOOM := 2.0
+## How close the bench goes by itself.
+const CLOSEST_VIEW := 1.6
+const GLIDE_SECONDS: float = 0.25
+const TOOLS_GAP: float = 28.0
 ## A free spot for a fitting is searched along a handle in steps of this size.
 const SLIDE_STEP: float = 4.0
 const OVERLAP_PENALTY: float = 220.0
@@ -47,6 +51,7 @@ var _zoom: float = 1.0
 var _pan_origin: Vector2
 var _pan_camera: Vector2
 var _is_panning: bool = false
+var _glide: Tween
 var _quarter_turns: int = 0
 var _selected_kind: PieceKind = PieceKind.NONE
 var _selected_index: int = -1
@@ -73,6 +78,7 @@ var _flash_tween: Tween
 
 func _ready() -> void:
 	clip_contents = true
+	resized.connect(show_whole_weapon)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_exited.connect(func() -> void:
 		_hover = Vector2.INF
@@ -111,20 +117,48 @@ func fitting_snap_position(index: int, fitting: PartData) -> Vector2:
 	return _world_to_screen(_assembly.heads[0].position + offset)
 
 
-func show_whole_weapon() -> void:
+func show_whole_weapon(is_smooth: bool = false) -> void:
+	_stop_glide()
 	if _assembly == null:
-		_camera = Vector2.ZERO
-		_zoom = 1.0
-		queue_redraw()
 		return
 	var bounds := _assembly.bounds().grow(HANDLE_WIDTH)
-	_zoom = minf(
-		(size.x - 48.0) / maxf(bounds.size.x, 1.0),
-		(size.y - 48.0) / maxf(bounds.size.y, 1.0)
-	)
-	_zoom = clampf(_zoom, MIN_ZOOM, 1.35)
-	_camera = bounds.get_center()
+	var room := (size - Vector2(48.0, 48.0)) / bounds.size.max(Vector2.ONE)
+	var center := bounds.get_center()
+	var view := Vector3(center.x, center.y, clampf(minf(room.x, room.y), MIN_ZOOM, CLOSEST_VIEW))
+	if not is_smooth:
+		_set_view(view)
+		return
+	_glide = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_glide.tween_method(_set_view, Vector3(_camera.x, _camera.y, _zoom), view, GLIDE_SECONDS)
+
+
+## Moves the view only when a part of the weapon is cut off.
+func keep_in_view() -> void:
+	var bounds := _assembly.bounds()
+	if not Rect2(Vector2.ZERO, size).encloses(Rect2(_world_to_screen(bounds.position), bounds.size * _zoom)):
+		show_whole_weapon(true)
+
+
+func is_gliding() -> bool:
+	return _glide != null and _glide.is_running()
+
+
+func _stop_glide() -> void:
+	if _glide != null:
+		_glide.kill()
+
+
+## The middle of the view, and the zoom as z.
+func _set_view(view: Vector3) -> void:
+	_camera = Vector2(view.x, view.y)
+	_zoom = view.z
 	queue_redraw()
+
+
+## The weapon can never be moved out of sight.
+func _limit_camera() -> void:
+	var bounds := _assembly.bounds().grow(minf(size.x, size.y) * 0.4 / _zoom)
+	_camera = _camera.clamp(bounds.position, bounds.end)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -134,6 +168,7 @@ func _gui_input(event: InputEvent) -> void:
 		_hover = event.position
 		if _is_panning:
 			_camera = _pan_camera - (event.position - _pan_origin) / _zoom
+			_limit_camera()
 		elif _drag_kind != PieceKind.NONE:
 			if event.button_mask & MOUSE_BUTTON_MASK_LEFT:
 				_move_dragged_piece(_screen_to_world(event.position) + _drag_offset)
@@ -142,6 +177,8 @@ func _gui_input(event: InputEvent) -> void:
 		queue_redraw()
 	elif event is InputEventMouseButton:
 		_hover = event.position
+		if event.pressed:
+			_stop_glide()
 		if event.button_index == MOUSE_BUTTON_MIDDLE:
 			_is_panning = event.pressed
 			if event.pressed:
@@ -234,7 +271,6 @@ func _draw() -> void:
 		return
 	var origin := size * 0.5 - _camera * _zoom
 	draw_set_transform(origin, 0.0, Vector2.ONE * _zoom)
-	_draw_guide_field()
 	if not _binding_reveal and not _binding_held and _selected_kind != PieceKind.NONE:
 		var members := _drag_group if _drag_kind != PieceKind.NONE else _assembly.connected_component(
 			_component_kind(_selected_kind), _selected_index
@@ -257,20 +293,6 @@ func _draw() -> void:
 		elif _drag_moved:
 			_draw_drag_target()
 	draw_set_transform(Vector2.ZERO)
-
-
-func _draw_guide_field() -> void:
-	var top_left := _screen_to_world(Vector2.ZERO)
-	var bottom_right := _screen_to_world(size)
-	var first_x := floori(top_left.x / GUIDE_SPACING) - 1
-	var last_x := ceili(bottom_right.x / GUIDE_SPACING) + 1
-	var first_y := floori(top_left.y / GUIDE_SPACING) - 1
-	var last_y := ceili(bottom_right.y / GUIDE_SPACING) + 1
-	for y in range(first_y, last_y + 1):
-		for x in range(first_x, last_x + 1):
-			var stagger := GUIDE_SPACING * 0.5 if posmod(y, 2) == 1 else 0.0
-			var point := Vector2(x * GUIDE_SPACING + stagger, y * GUIDE_SPACING)
-			draw_circle(point, 2.4, Color(MUTED, 0.32))
 
 
 func _draw_heads() -> void:
@@ -469,6 +491,9 @@ func _highlight_group(members: Array[Dictionary], offset: Vector2, tint: Color) 
 		var index: int = member.index
 		var at := _component_position(member) + offset
 		var ink := Color(tint, 0.36)
+		# On a joined weapon, the glow along the handles is enough.
+		if tint == GOLD and members.size() > 1 and member.kind != WeaponAssembly.ComponentKind.HANDLE:
+			continue
 		match member.kind:
 			WeaponAssembly.ComponentKind.HANDLE:
 				draw_line(at, _assembly.handle_end(index) + offset, ink, HANDLE_WIDTH + 10, true)
@@ -1041,15 +1066,30 @@ func can_restore_layout() -> bool:
 	return not (_binding_held or _binding_reveal or _drag_kind != PieceKind.NONE)
 
 
-func update_tools(rotate: Button, flip: Button, detach: Button, remove: Button) -> void:
-	var busy := _binding_held or _binding_reveal or _drag_kind != PieceKind.NONE
-	rotate.disabled = busy or (_selected_kind == PieceKind.NONE and held_part == null)
-	flip.disabled = busy or _selected_kind != PieceKind.HEAD
-	detach.disabled = busy or held_part != null
+## Only the buttons that do something for the selected piece are there.
+func update_tools(tools: Control, flip: Button, detach: Button, remove: Button) -> void:
+	tools.visible = can_restore_layout() and held_part == null and _selected_kind != PieceKind.NONE
+	if not tools.visible:
+		return
+	flip.visible = _selected_kind == PieceKind.HEAD
+	detach.visible = _assembly.connected_component(_component_kind(_selected_kind), _selected_index).size() > 1
 	detach.set_pressed_no_signal(detach_next)
-	remove.disabled = busy or _selected_kind == PieceKind.NONE or (
-		_selected_kind == PieceKind.HEAD and _selected_index == 0
-	)
+	remove.visible = _selected_kind != PieceKind.HEAD or _selected_index > 0
+
+
+## Next to the weapon, as high as the selected piece.
+func place_tools(tools: Control) -> void:
+	tools.reset_size()
+	var bounds := _assembly.bounds()
+	var left := _world_to_screen(bounds.position).x - TOOLS_GAP - tools.size.x
+	var right := _world_to_screen(bounds.end).x + TOOLS_GAP
+	var piece := _piece_position(_selected_kind, _selected_index)
+	if _selected_kind == PieceKind.HANDLE:
+		piece = piece.lerp(_assembly.handle_end(_selected_index), 0.5)
+	var at := Vector2(right, _world_to_screen(piece).y - tools.size.y / 2.0)
+	if right + tools.size.x > size.x and left >= 0.0:
+		at.x = left
+	tools.position = at.clamp(Vector2.ZERO, (size - tools.size).max(Vector2.ZERO))
 
 
 func remove_selected() -> void:
@@ -1081,8 +1121,9 @@ func _is_selected(kind: PieceKind, index: int) -> bool:
 
 func _zoom_at(screen_position: Vector2, factor: float) -> void:
 	var world_before := _screen_to_world(screen_position)
-	_zoom = clampf(_zoom * factor, MIN_ZOOM, 1.5)
+	_zoom = clampf(_zoom * factor, MIN_ZOOM, MAX_ZOOM)
 	_camera = world_before - (screen_position - size * 0.5) / _zoom
+	_limit_camera()
 
 
 func _closest_point_on_segment(point: Vector2, start: Vector2, finish: Vector2) -> Vector2:

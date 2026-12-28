@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="BlueprintData" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="BlueprintData" load_steps=4 format=3 uid="uid://cp1kl5cg6l16y"]
 
-[ext_resource type="Resource" path="res://data/parts/crossbow_frame.tres" id="1_ecbr6"]
-[ext_resource type="Script" path="res://core/data/blueprint_data.gd" id="2_hjyfr"]
-[ext_resource type="Texture2D" path="res://assets/art/molds/mechanical_crossbow.svg" id="4_mold"]
+[ext_resource type="Resource" uid="uid://btr57t3j7k7fy" path="res://data/parts/crossbow_frame.tres" id="1_ecbr6"]
+[ext_resource type="Script" uid="uid://br5war0tro2m7" path="res://core/data/blueprint_data.gd" id="2_hjyfr"]
+[ext_resource type="Texture2D" uid="uid://d1jc1ee0pb646" path="res://assets/art/molds/mechanical_crossbow.png" id="4_mold"]
 
 [resource]
 script = ExtResource("2_hjyfr")
@@ -15,6 +15,6 @@ mold_shape = ExtResource("4_mold")
 head = ExtResource("1_ecbr6")
 handle_socket = Vector2(0.5, 0.88)
 own_stars = PackedVector2Array(0.025, 0.65, 0.32, 0.48, 0.64, 0.31, 0.94, 0.24)
-groove = PackedVector2Array(0.06, 0.43, 0.15, 0.36, 0.29, 0.30, 0.5, 0.27, 0.71, 0.30, 0.85, 0.36, 0.94, 0.43)
+groove = PackedVector2Array(0.06, 0.43, 0.15, 0.36, 0.29, 0.3, 0.5, 0.27, 0.71, 0.3, 0.85, 0.36, 0.94, 0.43)
 cavities = Array[float]([0.08, 0.22, 0.36, 0.64, 0.78, 0.92])
 inlet = 0.5

@@ -1,11 +1,10 @@
 extends Node
-## Keeps music continuous across rooms and stores the player's audio preference.
-
-signal music_mute_changed(muted: bool)
+## Plays the songs one after another in every room and stores the player's settings.
 
 const LIBRARY: AudioLibrary = preload("res://data/audio/audio_library.tres")
 const SFX_PLAYER_COUNT: int = 8
-const MUSIC_SETTINGS := "user://music.cfg"
+## The buses the player can turn up and down.
+const VOLUME_BUSES: Array[StringName] = [&"Music", &"SFX"]
 const FORGE_VOLUME_DB := -10.0
 const FADE_SECONDS := 0.65
 ## Sounds that come many times in a row are quieter. In decibels.
@@ -25,7 +24,14 @@ const IN_TUNE: Array[StringName] = [
 ## The same sound never starts twice within this time.
 const REPEAT_MSEC := 60
 
+## The tests use another file, so they never change the real settings.
+var settings_path := "user://music.cfg"
+## From 0.0 to 1.0 for each bus.
+var _volumes: Dictionary[StringName, float] = {}
+## How loud each bus is at 100%, from the bus layout.
+var _full_volumes_db: Dictionary[StringName, float] = {}
 var _music_player: AudioStreamPlayer
+var _song: int = -1
 var _music_fade: Tween
 var _crafting := false
 var _quitting := false
@@ -41,11 +47,8 @@ func _ready() -> void:
 	get_tree().auto_accept_quit = false
 	get_window().close_requested.connect(quit_game)
 	_music_player = _add_player(&"Music")
-	var settings := ConfigFile.new()
-	if settings.load(MUSIC_SETTINGS) == OK:
-		var muted: Variant = settings.get_value("music", "muted", false)
-		if muted is bool:
-			AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Music"), muted)
+	_music_player.finished.connect(_play_next_song)
+	_load_settings()
 	for i in SFX_PLAYER_COUNT:
 		_sfx_players.append(_add_player(&"SFX"))
 	_load_sounds()
@@ -79,6 +82,7 @@ func _ready() -> void:
 	EventBus.weapon_bound.connect(_play_sfx.bind(&"weapon_bound"))
 	get_tree().node_added.connect(_on_node_added)
 	_on_stage_changed(GameSession.stage)
+	_play_next_song()
 
 
 func quit_game() -> void:
@@ -100,19 +104,55 @@ func shutdown(exit_code: int) -> void:
 	get_tree().quit(exit_code)
 
 
-func is_music_muted() -> bool:
-	return AudioServer.is_bus_mute(AudioServer.get_bus_index(&"Music"))
+## From 0.0 to 1.0.
+func volume(bus: StringName) -> float:
+	return _volumes[bus]
 
 
-func set_music_muted(muted: bool) -> void:
-	if muted == is_music_muted():
-		return
-	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Music"), muted)
-	music_mute_changed.emit(muted)
+## Call save_settings() when the player is done turning.
+func set_volume(value: float, bus: StringName) -> void:
+	_volumes[bus] = clampf(value, 0.0, 1.0)
+	var index := AudioServer.get_bus_index(bus)
+	AudioServer.set_bus_mute(index, _volumes[bus] == 0.0)
+	if _volumes[bus] > 0.0:
+		AudioServer.set_bus_volume_db(index, _full_volumes_db[bus] + linear_to_db(_volumes[bus]))
+
+
+## Lets the player hear how loud the sounds are now.
+func play_sample() -> void:
+	_play_sfx(&"star_linked")
+
+
+func is_fullscreen() -> bool:
+	return get_window().mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN]
+
+
+func set_fullscreen(is_on: bool) -> void:
+	get_window().mode = Window.MODE_FULLSCREEN if is_on else Window.MODE_WINDOWED
+	save_settings()
+
+
+func save_settings() -> void:
 	var settings := ConfigFile.new()
-	settings.set_value("music", "muted", muted)
-	if settings.save(MUSIC_SETTINGS) != OK:
-		push_warning("Could not save the music preference.")
+	for bus in VOLUME_BUSES:
+		settings.set_value("volume", bus, _volumes[bus])
+	settings.set_value("window", "fullscreen", is_fullscreen())
+	if settings.save(settings_path) != OK:
+		push_warning("Could not save the settings.")
+
+
+func _load_settings() -> void:
+	var settings := ConfigFile.new()
+	settings.load(settings_path)
+	# From before there was a volume.
+	var was_muted: bool = settings.get_value("music", "muted", false) == true
+	for bus in VOLUME_BUSES:
+		_full_volumes_db[bus] = AudioServer.get_bus_volume_db(AudioServer.get_bus_index(bus))
+		var saved: Variant = settings.get_value("volume", bus, 0.0 if was_muted and bus == &"Music" else 1.0)
+		set_volume(saved if saved is float else 1.0, bus)
+	# A browser only allows fullscreen after a click.
+	if settings.get_value("window", "fullscreen", false) == true and not OS.has_feature("web"):
+		get_window().mode = Window.MODE_FULLSCREEN
 
 
 func _add_player(bus: StringName) -> AudioStreamPlayer:
@@ -133,12 +173,12 @@ func _load_sounds() -> void:
 		print("No sound effects found. docs/ASSET_GUIDE.md says where to get them.")
 
 
-func _play_music(stream: AudioStream) -> void:
-	if _music_player.stream == stream:
+func _play_next_song() -> void:
+	if _quitting or LIBRARY.songs.is_empty():
 		return
-	_music_player.stream = stream
-	if stream != null:
-		_music_player.play()
+	_song = (_song + 1) % LIBRARY.songs.size()
+	_music_player.stream = LIBRARY.songs[_song]
+	_music_player.play()
 
 
 func _play_sfx(slot: StringName) -> void:
@@ -205,14 +245,6 @@ func _on_stage_changed(stage: GameSession.Stage) -> void:
 		_music_fade.tween_property(
 			_music_player, "volume_db", FORGE_VOLUME_DB if crafting else 0.0, FADE_SECONDS
 		)
-	match stage:
-		GameSession.Stage.TITLE:
-			_play_music(LIBRARY.title_music)
-		GameSession.Stage.SHOP, GameSession.Stage.HANDOVER, GameSession.Stage.SKY_MAP, \
-		GameSession.Stage.DAY_END:
-			_play_music(LIBRARY.shop_music)
-		_:
-			_play_music(LIBRARY.crafting_music)
 
 
 func _on_star_link_tried(result: StarLinkPuzzle.LinkResult) -> void:

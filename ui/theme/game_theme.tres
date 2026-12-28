@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=25 format=3 uid="uid://bv3yfg4jy0qdt"]
+[gd_resource type="Theme" load_steps=27 format=3 uid="uid://bv3yfg4jy0qdt"]
 
 [ext_resource type="FontFile" uid="uid://cs8nqt1vikut5" path="res://assets/fonts/PatrickHand-Regular.ttf" id="body"]
 [ext_resource type="Texture2D" uid="uid://bh61p3ufv406r" path="res://assets/art/ui/paper_panel.png" id="panel"]
@@ -6,7 +6,9 @@
 [ext_resource type="Texture2D" uid="uid://c6jveasgnm8jd" path="res://assets/art/ui/paper_button_hover.png" id="p_hover"]
 [ext_resource type="Texture2D" uid="uid://cimq4cc4jqasx" path="res://assets/art/ui/paper_button_normal.png" id="p_normal"]
 [ext_resource type="Texture2D" uid="uid://d28csjt408vu4" path="res://assets/art/ui/paper_button_pressed.png" id="p_pressed"]
+[ext_resource type="Texture2D" uid="uid://djwqbspc2aguy" path="res://assets/art/backgrounds/wooden_shelf.png" id="shelf"]
 [ext_resource type="FontFile" uid="uid://di7j03xeutwau" path="res://assets/fonts/Fondamento-Regular.ttf" id="title"]
+[ext_resource type="Texture2D" uid="uid://gj8s2lacj36b" path="res://assets/art/backgrounds/top_bar.png" id="top_bar"]
 [ext_resource type="Texture2D" uid="uid://dmihohq2iwrrd" path="res://assets/art/ui/wood_button_disabled.png" id="w_disabled"]
 [ext_resource type="Texture2D" uid="uid://bjmbqy3jpfweq" path="res://assets/art/ui/wood_button_hover.png" id="w_hover"]
 [ext_resource type="Texture2D" uid="uid://cj7favnvk45uw" path="res://assets/art/ui/wood_button_normal.png" id="w_normal"]
@@ -74,14 +76,14 @@ texture_margin_bottom = 26.0
 
 [sub_resource type="StyleBoxEmpty" id="none"]
 
-[sub_resource type="StyleBoxFlat" id="order_strip"]
+[sub_resource type="StyleBoxTexture" id="order_strip"]
 content_margin_left = 40.0
 content_margin_top = 12.0
 content_margin_right = 24.0
 content_margin_bottom = 14.0
-bg_color = Color(0.243, 0.114, 0.031, 1)
-border_width_bottom = 6
-border_color = Color(0.106, 0.071, 0.063, 1)
+texture = ExtResource("top_bar")
+texture_margin_top = 4.0
+texture_margin_bottom = 4.0
 
 [sub_resource type="StyleBoxTexture" id="s_panel"]
 content_margin_left = 56.0
@@ -138,14 +140,144 @@ texture_margin_top = 22.0
 texture_margin_right = 22.0
 texture_margin_bottom = 22.0
 
-[sub_resource type="StyleBoxFlat" id="shelf_panel"]
+[sub_resource type="StyleBoxTexture" id="s_part_disabled"]
+content_margin_left = 10.0
+content_margin_top = 12.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+texture = ExtResource("w_disabled")
+texture_margin_left = 22.0
+texture_margin_top = 22.0
+texture_margin_right = 22.0
+texture_margin_bottom = 22.0
+
+[sub_resource type="StyleBoxTexture" id="s_part_hover"]
+content_margin_left = 10.0
+content_margin_top = 12.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+texture = ExtResource("w_hover")
+texture_margin_left = 22.0
+texture_margin_top = 22.0
+texture_margin_right = 22.0
+texture_margin_bottom = 22.0
+
+[sub_resource type="StyleBoxTexture" id="s_part_normal"]
+content_margin_left = 10.0
+content_margin_top = 12.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+texture = ExtResource("w_normal")
+texture_margin_left = 22.0
+texture_margin_top = 22.0
+texture_margin_right = 22.0
+texture_margin_bottom = 22.0
+
+[sub_resource type="StyleBoxTexture" id="s_part_pressed"]
+content_margin_left = 10.0
+content_margin_top = 12.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+texture = ExtResource("w_pressed")
+texture_margin_left = 22.0
+texture_margin_top = 22.0
+texture_margin_right = 22.0
+texture_margin_bottom = 22.0
+
+[sub_resource type="StyleBoxTexture" id="part_strip"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+texture = ExtResource("top_bar")
+texture_margin_top = 4.0
+texture_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxTexture" id="card"]
+content_margin_left = 28.0
+content_margin_top = 20.0
+content_margin_right = 24.0
+content_margin_bottom = 24.0
+texture = ExtResource("panel")
+texture_margin_left = 52.0
+texture_margin_top = 52.0
+texture_margin_right = 52.0
+texture_margin_bottom = 52.0
+
+[sub_resource type="StyleBoxTexture" id="shelf_panel"]
 content_margin_left = 34.0
 content_margin_top = 28.0
 content_margin_right = 28.0
 content_margin_bottom = 28.0
-bg_color = Color(0.243, 0.114, 0.031, 1)
-border_width_left = 8
-border_color = Color(0.42, 0.176, 0.02, 1)
+texture = ExtResource("shelf")
+region_rect = Rect2(4, 6, 556, 1068)
+
+[sub_resource type="StyleBoxFlat" id="title_normal"]
+content_margin_left = 28.0
+content_margin_top = 10.0
+content_margin_right = 28.0
+content_margin_bottom = 22.0
+bg_color = Color(0.996, 0.914, 0.706, 1)
+border_width_left = 6
+border_width_top = 0
+border_width_right = 6
+border_width_bottom = 12
+border_color = Color(0.11, 0.059, 0.039, 1)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+expand_margin_top = 0.0
+
+[sub_resource type="StyleBoxFlat" id="title_hover"]
+content_margin_left = 28.0
+content_margin_top = 10.0
+content_margin_right = 28.0
+content_margin_bottom = 22.0
+bg_color = Color(1, 0.957, 0.82, 1)
+border_width_left = 6
+border_width_top = 0
+border_width_right = 6
+border_width_bottom = 12
+border_color = Color(0.11, 0.059, 0.039, 1)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+expand_margin_top = 0.0
+
+[sub_resource type="StyleBoxFlat" id="title_pressed"]
+content_margin_left = 28.0
+content_margin_top = 18.0
+content_margin_right = 28.0
+content_margin_bottom = 14.0
+bg_color = Color(0.95, 0.85, 0.62, 1)
+border_width_left = 6
+border_width_top = 0
+border_width_right = 6
+border_width_bottom = 4
+border_color = Color(0.11, 0.059, 0.039, 1)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+expand_margin_top = -8.0
+
+[sub_resource type="StyleBoxFlat" id="title_focus"]
+draw_center = false
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(1, 0.831, 0.38, 1)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+expand_margin_left = 6.0
+expand_margin_top = 6.0
+expand_margin_right = 6.0
+expand_margin_bottom = 6.0
 
 [resource]
 default_font = ExtResource("body")
@@ -182,6 +314,18 @@ Label/constants/outline_size = 8
 OrderStrip/base_type = &"PanelContainer"
 OrderStrip/styles/panel = SubResource("order_strip")
 PanelContainer/styles/panel = SubResource("s_panel")
+PartButton/base_type = &"ShelfButton"
+PartButton/constants/h_separation = 2
+PartButton/font_sizes/font_size = 24
+PartButton/styles/disabled = SubResource("s_part_disabled")
+PartButton/styles/hover = SubResource("s_part_hover")
+PartButton/styles/hover_pressed = SubResource("s_part_pressed")
+PartButton/styles/normal = SubResource("s_part_normal")
+PartButton/styles/pressed = SubResource("s_part_pressed")
+PartStrip/base_type = &"PanelContainer"
+PartStrip/styles/panel = SubResource("part_strip")
+Card/base_type = &"PanelContainer"
+Card/styles/panel = SubResource("card")
 SectionLabel/base_type = &"Label"
 SectionLabel/colors/font_color = Color(1, 0.847, 0.478, 1)
 SectionLabel/font_sizes/font_size = 28
@@ -219,3 +363,15 @@ TooltipLabel/colors/font_shadow_color = Color(0, 0, 0, 0)
 TooltipLabel/constants/outline_size = 0
 TooltipLabel/font_sizes/font_size = 26
 TooltipPanel/styles/panel = SubResource("s_p_normal")
+TitleButton/base_type = &"Button"
+TitleButton/colors/font_color = Color(0.23, 0.118, 0.055, 1)
+TitleButton/colors/font_focus_color = Color(0.23, 0.118, 0.055, 1)
+TitleButton/colors/font_hover_color = Color(0.23, 0.118, 0.055, 1)
+TitleButton/colors/font_hover_pressed_color = Color(0.23, 0.118, 0.055, 1)
+TitleButton/colors/font_pressed_color = Color(0.23, 0.118, 0.055, 1)
+TitleButton/font_sizes/font_size = 64
+TitleButton/styles/focus = SubResource("title_focus")
+TitleButton/styles/hover = SubResource("title_hover")
+TitleButton/styles/hover_pressed = SubResource("title_pressed")
+TitleButton/styles/normal = SubResource("title_normal")
+TitleButton/styles/pressed = SubResource("title_pressed")

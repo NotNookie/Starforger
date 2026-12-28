@@ -9,6 +9,8 @@ extends Resource
 @export var portrait: Texture2D
 ## Enable only for drawings supplied on opaque white paper.
 @export var portrait_on_white := false
+## Makes the drawing bigger in the shop, for one that ends right at the counter.
+@export var portrait_zoom: float = 1.0
 @export var orders: Array[OrderData] = []
 
 @export_group("Constellation")

@@ -2,7 +2,7 @@
 
 [ext_resource type="Resource" uid="uid://dxp2i1citf6oo" path="res://data/parts/axe_head.tres" id="1_818dg"]
 [ext_resource type="Script" uid="uid://br5war0tro2m7" path="res://core/data/blueprint_data.gd" id="3_i60mc"]
-[ext_resource type="Texture2D" uid="uid://0q0rw44l721d" path="res://assets/art/molds/axe.svg" id="4_mold"]
+[ext_resource type="Texture2D" uid="uid://dfex2anrxy5no" path="res://assets/art/molds/axe.png" id="4_mold"]
 
 [resource]
 script = ExtResource("3_i60mc")
