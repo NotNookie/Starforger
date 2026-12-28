@@ -17,8 +17,6 @@ var _current_stage: GameSession.Stage
 var _waiting_screen: Control
 var _waiting_stage: GameSession.Stage
 
-var _step := 0
-
 @onready var _screen_holder: Control = %ScreenHolder
 @onready var _forge_room: ForgeRoom = %ForgeRoom
 @onready var _bar: OrderBar = $Row/Room/Column/OrderBar
@@ -31,6 +29,10 @@ func _ready() -> void:
 		note.opened.connect($NoteReader.open.bind(note))
 	_bar.shelf_changed.connect($Row/Sidebar.set_collapsed)
 	$Row/Sidebar.set_collapsed(_bar.is_collapsed())
+	$Row/Sidebar.preview_changed.connect(func(item: BlueprintData) -> void:
+		if _current_stage == GameSession.Stage.FORGE and is_instance_valid(_current_screen):
+			_current_screen.preview(item)
+	)
 	_bar.help_opened.connect($Handbook.show_controls)
 	GameSession.pick_made.connect(_lesson)
 	GameSession.stage_changed.connect(_show_screen)
@@ -50,37 +52,23 @@ func _show_screen(stage: GameSession.Stage) -> void:
 	else:
 		_current_screen = _screens[stage].instantiate()
 		if stage == GameSession.Stage.FORGE:
-			_step = 0
-			_current_screen.step_started.connect(_step_lesson)
+			_current_screen.step_started.connect(_bar.begin_step)
+			_current_screen.step_scored.connect(_bar.record_score)
 		_screen_holder.add_child(_current_screen)
 	_current_stage = stage
 	$Row/Room/RoomTabs/ShopBook.visible = stage == GameSession.Stage.SHOP
 	_lesson()
 
 
-func _step_lesson(index: int) -> void:
-	_step = index
-	var tips := [
-		"Click or press Space when the lights meet in the ring.",
-		"Hold the mold and drag sideways. Return to the gold ring to brake.",
-		"Hold and trace the gold stars. Avoid the round blue sparks."
-	]
-	_bar.show_tip("step%d" % index, tips[index])
-
-
 func _lesson() -> void:
 	match GameSession.stage:
 		GameSession.Stage.FORGE:
 			if GameSession.blueprint == null:
-				_bar.show_tip("weapon", "Choose a weapon from the shelf. The note has everything the customer asked for.")
+				_bar.show_tip("weapon", "Click the pinned note to read the full order.")
 			elif GameSession.material == null:
 				_bar.show_tip("material", "Each material opens a different sky. Match its effects to the request.")
 			else:
-				_step_lesson(_step)
-		GameSession.Stage.POWER:
-			_bar.show_tip("power", "Choose an effect, then drag stars to match the pattern. Correct lines glow.")
-		GameSession.Stage.ASSEMBLY:
-			_bar.show_tip("assembly", "Drag a handle onto the gold star. Shift-drag to detach a connected part.")
+				_bar.show_tip("", "")
 		_:
 			_bar.show_tip("", "")
 

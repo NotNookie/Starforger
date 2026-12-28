@@ -17,6 +17,8 @@ const STAR_SIZE: float = 26.0
 var art_strength: float = 0.0:
 	set(value):
 		art_strength = value
+		_art.modulate.a = value
+		_art.visible = value > 0.0
 		queue_redraw()
 ## False while the stars are still flying in from somewhere else.
 var show_stars: bool = true:
@@ -29,11 +31,46 @@ var stars: PackedVector2Array = PackedVector2Array():
 		stars = value
 		queue_redraw()
 
+var highlighted := false:
+	set(value):
+		highlighted = value
+		queue_redraw()
+
 var _shape: PowerShape
+var _art := TextureRect.new()
+
+
+func _init() -> void:
+	_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_art.material = CustomerPortrait.PAPER_MASK
+	_art.hide()
+	add_child(_art)
+	resized.connect(_fit_art)
+
+
+var _drift := 0.0:
+	set(value):
+		_drift = value
+		_fit_art()
+
+
+func float_art() -> void:
+	var motion := create_tween().set_loops().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	motion.tween_property(self, "_drift", -7.0, 1.65)
+	motion.tween_property(self, "_drift", 7.0, 1.65)
+
+
+func _fit_art() -> void:
+	_art.size = PowerShape.BOARD * _pixels_per_unit() * 0.85
+	_art.position = (size - _art.size) / 2.0 + Vector2.DOWN * _drift
 
 
 func show_shape(shape: PowerShape) -> void:
 	_shape = shape
+	_art.texture = shape.art
+	_fit_art()
 	stars = shape.stars.duplicate()
 
 
@@ -64,9 +101,12 @@ func _margin() -> Vector2:
 func _draw() -> void:
 	# From here on, everything is in board units.
 	draw_set_transform(_margin(), 0.0, Vector2.ONE * _pixels_per_unit())
+	if highlighted:
+		for i in range(4, 0, -1):
+			draw_rect(Rect2(Vector2.ZERO, PowerShape.BOARD).grow(21 + i * 6), Color(GLOW_COLOR, 0.12))
 	# A wooden window frame, like the ones in the shop.
 	draw_rect(Rect2(Vector2.ZERO, PowerShape.BOARD).grow(22.0), FRAME_INK)
-	draw_rect(Rect2(Vector2.ZERO, PowerShape.BOARD).grow(16.0), FRAME_COLOR)
+	draw_rect(Rect2(Vector2.ZERO, PowerShape.BOARD).grow(16.0), GLOW_COLOR if highlighted else FRAME_COLOR)
 	draw_rect(Rect2(Vector2.ZERO, PowerShape.BOARD).grow(4.0), FRAME_INK)
 	draw_rect(Rect2(Vector2.ZERO, PowerShape.BOARD), NIGHT_COLOR)
 	for i in range(1, int(PowerShape.BOARD.x / GRID_STEP)):
@@ -75,24 +115,22 @@ func _draw() -> void:
 		draw_line(Vector2(0.0, i * GRID_STEP), Vector2(PowerShape.BOARD.x, i * GRID_STEP), GRID_COLOR, 2.0)
 	if _shape == null:
 		return
-	if art_strength > 0.0 and _shape.art != null:
-		draw_texture_rect(
-			_shape.art, Rect2(_shape.art_offset, PowerShape.BOARD), false, Color(1.0, 1.0, 1.0, art_strength)
-		)
-	if not show_stars:
+	if not show_stars or art_strength >= 1.0:
 		return
 	for i in _shape.links.size():
 		var link := _shape.links[i]
-		if _is_line_glowing(i):
-			draw_line(stars[link.x], stars[link.y], GLOW_COLOR, 11.0, true)
-		else:
-			draw_line(stars[link.x], stars[link.y], LINE_COLOR, 5.0, true)
+		var glowing := _is_line_glowing(i)
+		var ink := GLOW_COLOR if glowing else LINE_COLOR
+		ink.a *= 1.0 - art_strength
+		draw_line(stars[link.x], stars[link.y], ink, 11.0 if glowing else 5.0, true)
 	for star in stars.size():
 		_draw_star(star)
 
 
 func _draw_star(star: int) -> void:
-	draw_colored_polygon(StarShape.points(stars[star], _star_size(star)), _star_color(star))
+	var ink := _star_color(star)
+	ink.a *= 1.0 - art_strength
+	draw_colored_polygon(StarShape.points(stars[star], _star_size(star)), ink)
 
 
 ## Views with a puzzle can show which lines are right.

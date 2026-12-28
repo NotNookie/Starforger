@@ -141,7 +141,8 @@ func _draw() -> void:
 		cue = "Molten"
 	_label(Vector2(size.x - 190, 247), cue, Color.WHITE if cue == "Tap now" else GOLD, 38)
 	if not _result.is_empty():
-		_label(Vector2(190, 311), _result, GOLD if _result == "Perfect" else FIRE)
+		var tint := GOLD if _result == "Perfect" else Color("79ecd5") if _result == "Good" else FIRE
+		_label(Vector2(190, 311), _result, Color("ff8979") if _result.begins_with("Missed") else tint)
 
 
 func _axis(i: int) -> Vector2:

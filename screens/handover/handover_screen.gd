@@ -24,26 +24,35 @@ func _ready() -> void:
 	_title.text = GameSession.customer.display_name
 	_shop_room.show_customer(GameSession.customer)
 	_reaction_label.text = _reaction_to(verdict.mood)
-	_pay_label.text = "+%d coins" % verdict.pay
+	_pay_label.text = "Payment  +%d" % verdict.pay
 	var supply_cost := GameSession.material.price * GameSession.assembly.forged_count()
 	for fitting: PartData in GameSession.assembly.fittings:
 		supply_cost += fitting.price
 	var net := verdict.pay - supply_cost
 	var net_text := "+%d" % net if net >= 0 else "-%d" % absi(net)
-	_net_label.text = "Supplies used: %d coins   ·   Net: %s coins" % [supply_cost, net_text]
-	_weapon_label.text = "%s with %s, forged at %d%%" % [
-		ForgedWeapon.title_of(weapon.heads), _names([weapon.power] + weapon.traits),
-		roundi(weapon.quality * 100.0)
+	%CostLabel.text = "Supplies  %d" % -supply_cost
+	_net_label.text = "Net  %s coins" % net_text
+	_net_label.add_theme_color_override("font_color", Color("236140") if net >= 0 else Color("95291d"))
+	var progress := SaveManager.progress
+	var shortfall := progress.rent() - progress.money
+	%RentNotice.visible = shortfall > 0 and progress.orders_left_today() <= 1
+	%RentNotice.text = "%d coins short of rent  ·  %s" % [
+		shortfall, "Due now" if progress.is_rent_due() else "One order left"
 	]
+	var moods := ["Happy", "Satisfied", "Unhappy", "Wrong weapon"]
+	_weapon_label.text = "%s   ·   %d%% quality   ·   %s" % [
+		ForgedWeapon.title_of(weapon.heads), roundi(weapon.quality * 100.0), moods[verdict.mood]
+	]
+	_weapon_label.tooltip_text = _names([weapon.power] + weapon.traits)
 	_wishes_label.text = _describe_wishes(verdict)
 	if SaveManager.progress.is_rent_due():
 		_next_button.text = "End the day"
 	_next_button.pressed.connect(_see_them_out)
 	_shop_room.left.connect(GameSession.call_next_customer)
 	_title_button.pressed.connect(GameSession.go_to_title)
-	_line_label.visible = GameSession.has_earned_line
+	_line_label.visible = true
+	_line_label.text = _describe_lines()
 	if GameSession.has_earned_line:
-		_line_label.text = _describe_lines()
 		# Nobody should leave before they have seen the blueprint they earned.
 		_next_button.disabled = _has_reward()
 		_title_button.disabled = _has_reward()
@@ -67,7 +76,7 @@ func _hand_over_reward() -> void:
 	_reward_label.text = "You can now make a %s!" % (
 		customer.constellation_reward.display_name.to_lower()
 	)
-	for label: Label in [_weapon_label, _wishes_label, _line_label, _net_label]:
+	for label: Label in [_weapon_label, _wishes_label, _line_label]:
 		label.hide()
 	_reward.show()
 	_next_button.disabled = false

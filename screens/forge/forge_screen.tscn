@@ -36,6 +36,26 @@ theme_type_variation = &"TitleLabel"
 text = "Choose a weapon from the shelf"
 horizontal_alignment = 1
 
+[node name="Preview" type="VBoxContainer" parent="Margin/Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 30
+
+[node name="PreviewArt" type="TextureRect" parent="Margin/Column/Preview"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+custom_minimum_size = Vector2(600, 320)
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PreviewText" type="Label" parent="Margin/Column/Preview"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
 [node name="Work" type="VBoxContainer" parent="Margin/Column"]
 unique_name_in_owner = true
 layout_mode = 2

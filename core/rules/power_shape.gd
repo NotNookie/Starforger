@@ -7,8 +7,6 @@ const BOARD: Vector2 = Vector2(1200.0, 800.0)
 
 var power: TraitData
 var art: Texture2D
-## How far the art is moved from its place in the sky.
-var art_offset: Vector2
 var stars: PackedVector2Array = PackedVector2Array()
 var links: Array[Vector2i] = []
 
@@ -29,7 +27,7 @@ static func from_sky(sky: SkyData, picture: SkyPictureData) -> PowerShape:
 	var bounds := Rect2(shape.stars[0], Vector2.ZERO)
 	for star in shape.stars:
 		bounds = bounds.expand(star)
-	shape.art_offset = BOARD / 2.0 - bounds.get_center()
+	var offset := BOARD / 2.0 - bounds.get_center()
 	for i in shape.stars.size():
-		shape.stars[i] += shape.art_offset
+		shape.stars[i] += offset
 	return shape

@@ -7,6 +7,14 @@ extends HBoxContainer
 
 
 func _ready() -> void:
+	for tab: Button in get_children():
+		for state in ["normal", "hover", "pressed", "hover_pressed"]:
+			var panel := StyleBoxFlat.new()
+			panel.bg_color = Color("ffe5ae", 0.34 if state != "normal" else 0.14)
+			panel.set_corner_radius_all(12)
+			panel.border_color = Color("ffda82")
+			panel.border_width_bottom = 5 if state.ends_with("pressed") else 0
+			tab.add_theme_stylebox_override(state, panel)
 	_shop_tab.pressed.connect(GameSession.visit_shop)
 	_forge_tab.pressed.connect(GameSession.enter_forge)
 	GameSession.stage_changed.connect(_refresh.unbind(1))

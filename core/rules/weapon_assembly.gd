@@ -26,6 +26,36 @@ func _init(blueprint: BlueprintData, quality: float = 0.0) -> void:
 	heads.append(WeaponHead.new(blueprint, quality))
 
 
+## Keep the forged objects and their quality intact. Only their placement changes.
+func capture_layout() -> Dictionary:
+	var poses := {}
+	for head: WeaponHead in heads + spare_heads:
+		poses[head] = [head.position, head.turns, head.is_flipped, head.is_turned_by_hand]
+	return {
+		"heads": heads.duplicate(), "spares": spare_heads.duplicate(), "poses": poses,
+		"handles": handles.duplicate(), "handle_positions": handle_positions.duplicate(),
+		"handle_turns": handle_turns.duplicate(), "fittings": fittings.duplicate(),
+		"fitting_positions": fitting_positions.duplicate(), "fitting_turns": fitting_turns.duplicate(),
+	}
+
+
+func restore_layout(layout: Dictionary) -> void:
+	heads.assign(layout.heads)
+	spare_heads.assign(layout.spares)
+	for head: WeaponHead in layout.poses:
+		var pose: Array = layout.poses[head]
+		head.position = pose[0]
+		head.turns = pose[1]
+		head.is_flipped = pose[2]
+		head.is_turned_by_hand = pose[3]
+	handles.assign(layout.handles)
+	handle_positions.assign(layout.handle_positions)
+	handle_turns.assign(layout.handle_turns)
+	fittings.assign(layout.fittings)
+	fitting_positions.assign(layout.fitting_positions)
+	fitting_turns.assign(layout.fitting_turns)
+
+
 ## Lays the head beside the weapon, for the player to join on.
 func add_head(head: WeaponHead) -> void:
 	var weapon := bounds()

@@ -48,11 +48,29 @@ func _add_choice(shape: PowerShape) -> ShapeView:
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	button.pressed.connect(_choose.bind(shape, view))
 	column.add_child(button)
+	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.mouse_filter = Control.MOUSE_FILTER_PASS
+	column.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	column.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+			column.accept_event()
+			button.pressed.emit()
+	)
+	var highlight := func() -> void:
+		view.highlighted = button.has_focus() or column.get_global_rect().has_point(column.get_global_mouse_position())
+	for control: Control in [column, button]:
+		control.mouse_entered.connect(highlight)
+		control.mouse_exited.connect(highlight)
+	button.focus_entered.connect(highlight)
+	button.focus_exited.connect(highlight)
 	_choices.add_child(column)
+	view.float_art()
 	return view
 
 
 func _choose(shape: PowerShape, view: ShapeView) -> void:
+	if _shape != null:
+		return
 	_shape = shape
 	var chosen_stars := view.stars_on_screen()
 	_choices.hide()

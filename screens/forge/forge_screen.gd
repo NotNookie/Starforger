@@ -3,6 +3,7 @@ extends Control
 ## The material decides which powers can be made next. Each step adds to the quality.
 
 signal step_started(index: int)
+signal step_scored(score: float)
 
 const RECAP_SECONDS: float = 1.5
 
@@ -18,11 +19,18 @@ var _step_scores: Array[float] = []
 @onready var _result_label: Label = %ResultLabel
 
 
+func preview(item: BlueprintData) -> void:
+	if GameSession.blueprint != null:
+		return
+	%Preview.visible = item != null
+	_title.text = item.display_name if item != null else "Choose a weapon from the shelf"
+	if item != null:
+		%PreviewArt.texture = item.preview_texture()
+		%PreviewText.text = item.description
+
+
 func _ready() -> void:
 	_heat_board.finished.connect(_finish_step)
-	_heat_board.feedback.connect(func(_message: String) -> void:
-		_result_label.text = "Follow the ring. Tap as it closes."
-	)
 	_heat_board.tapped.connect(EventBus.heat_tapped.emit)
 	_pour_board.star_filled.connect(_on_star_filled)
 	_pour_board.finished.connect(_finish_step)
@@ -38,6 +46,7 @@ func _ready() -> void:
 
 
 func _on_pick_made() -> void:
+	%Preview.hide()
 	if GameSession.material == null:
 		_title.text = "Choose a material from the shelf"
 		return
@@ -63,7 +72,7 @@ func _begin_step() -> void:
 	_spark_board.visible = step.kind == ForgeStepData.Kind.SPARKS
 	match step.kind:
 		ForgeStepData.Kind.HEAT:
-			_result_label.text = "Click or press Space to start."
+			_result_label.text = ""
 			_heat_board.start(step, GameSession.material.color, GameSession.difficulty(), GameSession.material.icon)
 		ForgeStepData.Kind.POUR:
 			_result_label.text = "No time limit. Fill every star between the gold marks."
@@ -82,6 +91,7 @@ func _begin_step() -> void:
 func _finish_step(score: float) -> void:
 	var step := _current_step()
 	_step_scores.append(score)
+	step_scored.emit(score)
 	EventBus.forge_step_finished.emit(step.kind)
 	_title.text = "%s   %d%%" % [step.display_name, roundi(score * 100.0)]
 	match step.kind:

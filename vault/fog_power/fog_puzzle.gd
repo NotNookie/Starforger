@@ -192,6 +192,7 @@ func _add_line(line: Vector2i) -> void:
 ## Clears all the fog and fades out the stars and lines of the other pictures.
 func _show_finished_picture() -> void:
 	_picture.texture = _finished_picture.picture
+	_picture.material = CustomerPortrait.PAPER_MASK
 	create_tween().tween_method(
 		func(strength: float) -> void:
 			_finish_strength = strength

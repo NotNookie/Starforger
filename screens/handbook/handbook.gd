@@ -4,10 +4,15 @@ const TOPICS := ["Controls", "Forging", "Materials", "Powers", "Fittings", "Blue
 const GOLD := Color("ffda82")
 const INK := Color("8c3d0d")
 var _previous_focus: Control
+var _seen := ConfigFile.new()
+var _pending: Dictionary[Control, String] = {}
+var _path := SaveManager.save_path.get_basename() + "_journal.cfg"
 @onready var _entries: VBoxContainer = $Page/BookScroll/Entries
 
 
 func _ready() -> void:
+	if FileAccess.file_exists(_path):
+		_seen.load(_path)
 	$Page/Heading/Close.pressed.connect(toggle)
 	for topic: String in TOPICS:
 		var button := Button.new()
@@ -60,7 +65,23 @@ func _current_topic() -> String:
 	return "Controls"
 
 
+# Mark only entries scrolled into view. Keep the highlight until the page is turned.
+func _process(_delta: float) -> void:
+	if not visible or _pending.is_empty():
+		return
+	var area: Rect2 = $Page/BookScroll.get_global_rect()
+	var changed := false
+	for row: Control in _pending.keys():
+		if row.size.y > 0 and area.has_point(row.get_global_rect().get_center()):
+			_seen.set_value("read", _pending[row], true)
+			_pending.erase(row)
+			changed = true
+	if changed:
+		_seen.save(_path)
+
+
 func _show_topic(topic: String) -> void:
+	_pending.clear()
 	for button: Button in $Page/Topics.get_children():
 		button.set_pressed_no_signal(button.text == topic)
 	for child in _entries.get_children():
@@ -77,6 +98,7 @@ func _show_topic(topic: String) -> void:
 			_entry("At the counter", "Listen for the weapon, then the problem. An unusual effect suggests a power. A request about weight or handling suggests a fitting.")
 			_entry("At the forge", "Pick a blueprint and a material on the shelf. Each material opens a different sky. The order is on the note. Click it to read it up close.")
 			_entry("Put it together", "Drag parts until the join lights up. Drag a group to move it, Shift-drag to separate a part. R rotates the group, Shift+R frees and rotates one piece. F flips a head. It joins the way you turned it. Right-click removes. Pan with the middle button and zoom with the wheel.")
+			_entry("Edit history", "Undo with Ctrl+Z and redo with Ctrl+Y. Purchases stay in your inventory.")
 			_entry("Binding", "Hold the bind button to connect the stars. Release to pause. Editing the weapon restarts the binding.")
 			_entry("Sky map", "Happy customers add lines. Complete a constellation to learn its blueprint. Your journal stays with you when you reopen the shop.")
 		"Forging":
@@ -89,45 +111,70 @@ func _show_topic(topic: String) -> void:
 			if not materials:
 				_entry("At the bench", "Join a handle to the head. Bows and crossbows need none. Each end takes one head, or two axes. Drag fittings onto the shaft or head. Rings and wraps only fit on a handle. Shift-drag to detach. Hold to bind when ready.")
 			var items: Array = library.materials if materials else library.fittings
+			_entry("%d / %d %s discovered" % [progress.journal[topic.to_lower()].size(), items.size(), topic.to_lower()], "Use an item at the forge to record it here.")
 			for item in items:
 				var known: bool = String(item.id) in progress.journal[topic.to_lower()]
 				var title: String = item.display_name if known else "Unknown material" if materials else "Unknown fitting"
 				var note: String = item.description
 				if known and not materials and item.granted_trait != null:
 					note += "  /  " + item.granted_trait.display_name
-				_entry(title, note, item.color if known else Color.SILVER, item.icon if known else null)
+				if known and materials:
+					var names := PackedStringArray()
+					for power in item.sky.powers():
+						if String(power.id) in progress.journal.powers:
+							names.append(power.display_name)
+					if not names.is_empty():
+						note += "   ·   " + ", ".join(names)
+				_entry(title, note, item.color if known else Color.SILVER, item.icon if known else null,
+					topic + "_" + String(item.id) if known else "")
 		"Powers":
-			_entry("Reading the sky", "Drag stars to match the outline. Confirm a power to record it here.")
-			var unknown := 0
+			var total := 0
 			for material in library.materials:
-				for power in material.sky.powers():
+				total += material.sky.pictures.size()
+			_entry("%d / %d powers discovered" % [progress.journal.powers.size(), total],
+				"Drag stars to match the outline. Confirm a power to record it here.")
+			for material in library.materials:
+				for picture in material.sky.pictures:
+					var power := picture.power
 					if String(power.id) in progress.journal.powers:
-						_entry(power.display_name, power.description, power.color)
-					else:
-						unknown += 1
-			if unknown:
-				_entry("%d powers uncharted" % unknown, "Try another shape or a different material.")
+						_entry(power.display_name + "   ·   " + material.display_name, power.description,
+							power.color, picture.picture, "Powers_" + String(power.id), true)
 		"Blueprints":
 			for blueprint in library.blueprints:
 				if progress.owns_blueprint(blueprint):
-					_entry(blueprint.display_name, blueprint.description, GOLD, blueprint.preview_texture())
+					_entry(blueprint.display_name, blueprint.description, GOLD, blueprint.preview_texture(),
+						"Blueprints_" + String(blueprint.id) if blueprint.is_reward or blueprint.price > 0 else "")
 				elif blueprint.is_reward:
 					_entry("Unknown design", "Complete a customer's constellation.")
 				else:
 					_entry("Unlearned design", "Available on the forge shelf for %d coins." % blueprint.price)
 
 
-func _entry(title: String, note: String, tint: Color = GOLD, art: Texture2D = null) -> void:
+func _entry(title: String, note: String, tint: Color = GOLD, art: Texture2D = null,
+		key := "", power_art := false) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 24)
 	_entries.add_child(row)
+	if not key.is_empty() and not _seen.has_section_key("read", key):
+		_pending[row] = key
+		title = "NEW   ·   " + title
 	if art != null:
 		var icon := TextureRect.new()
 		icon.texture = art
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.custom_minimum_size = Vector2(88, 88)
-		row.add_child(icon)
+		if power_art:
+			var tile := ColorRect.new()
+			tile.color = ShapeView.NIGHT_COLOR
+			tile.custom_minimum_size = Vector2(112, 112)
+			tile.size_flags_vertical = SIZE_SHRINK_CENTER
+			row.add_child(tile)
+			tile.add_child(icon)
+			icon.position = Vector2(12, 12)
+			icon.material = CustomerPortrait.PAPER_MASK
+		else:
+			row.add_child(icon)
 	var column := VBoxContainer.new()
 	column.size_flags_horizontal = SIZE_EXPAND_FILL
 	row.add_child(column)

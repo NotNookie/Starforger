@@ -32,4 +32,10 @@ func _on_customer_arrived(_customer: CustomerData) -> void:
 
 func _let_them_talk() -> void:
 	_bubble.show()
+	_bubble.pivot_offset = Vector2(0, _bubble.size.y)
+	_bubble.scale = Vector2.ONE * 0.96
+	_bubble.modulate.a = 0.0
+	var entrance := create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	entrance.tween_property(_bubble, "scale", Vector2.ONE, 0.24)
+	entrance.tween_property(_bubble, "modulate:a", 1.0, 0.18)
 	_start_button.grab_focus()

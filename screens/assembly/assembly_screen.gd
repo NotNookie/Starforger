@@ -1,6 +1,9 @@
 extends Control
 ## The weapon workbench, parts tray, weapon summary and hold-to-bind action.
 
+const HISTORY_LIMIT := 64
+var _history: Array[Dictionary] = []
+var _cursor := 0
 const BIND_SECONDS: float = 2.0
 const REVEAL_SECONDS: float = 1.0
 const PART_BUTTON_SCRIPT: Script = preload("res://screens/assembly/assembly_part_button.gd")
@@ -35,13 +38,18 @@ var _reveal_elapsed: float = 0.0
 
 func _ready() -> void:
 	set_process(true)
+	_history.append(GameSession.assembly.capture_layout())
+	%Undo.pressed.connect(_travel.bind(-1))
+	%Redo.pressed.connect(_travel.bind(1))
 	%Summary.toggled.connect(%InfoPanel.set_visible)
-	_assembly_board.mouse_entered.connect(func() -> void:
-		$Margin/Column/HintLabel.text = "R rotate   ·   F flip head   ·   Shift-drag detach   ·   Right-click remove"
+	%Rotate.pressed.connect(_assembly_board._rotate_selected_piece)
+	%Flip.pressed.connect(_assembly_board._flip_selected_head)
+	%Remove.pressed.connect(_assembly_board.remove_selected)
+	%Detach.toggled.connect(func(active: bool) -> void:
+		_assembly_board.detach_next = active
+		_refresh_tools()
 	)
-	_assembly_board.mouse_exited.connect(func() -> void:
-		$Margin/Column/HintLabel.text = "Drag parts onto the bench   ·   Wheel zoom   ·   Middle-drag pan"
-	)
+	_assembly_board.selection_changed.connect(_refresh_tools)
 	_assembly_board.setup(GameSession.assembly)
 	_assembly_board.assembly_changed.connect(_on_assembly_changed)
 	_assembly_board.part_placed.connect(EventBus.part_placed.emit)
@@ -58,10 +66,19 @@ func _ready() -> void:
 		_add_part(part)
 	GameSession.fitting_bought.connect(_refresh.unbind(1))
 	_refresh()
-	if GameSession.assembly.heads.size() > 1:
-		# A new head lies beside the weapon. The bench gets its size after this frame.
-		await get_tree().process_frame
-		_assembly_board.show_whole_weapon()
+	await get_tree().process_frame
+	_assembly_board.show_whole_weapon()
+
+
+func _refresh_tools() -> void:
+	_assembly_board.update_tools(%Rotate, %Flip, %Detach, %Remove)
+	var busy := not _assembly_board.can_restore_layout()
+	%Undo.disabled = busy or _cursor == 0
+	%Redo.disabled = busy or _cursor >= _history.size() - 1
+	$Margin/Column/Edit/HintLabel.text = (
+		"Drag one part away to detach it" if _assembly_board.detach_next
+		else "Wheel to zoom   ·   Middle-drag to pan"
+	)
 
 
 func _input(event: InputEvent) -> void:
@@ -154,7 +171,37 @@ func _hold(part: PartData) -> void:
 	_refresh()
 
 
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.is_command_or_control_pressed():
+		if event.keycode in [KEY_Z, KEY_Y]:
+			_travel(1 if event.keycode == KEY_Y or event.shift_pressed else -1)
+			get_viewport().set_input_as_handled()
+
+
+func _travel(direction: int) -> void:
+	var next := _cursor + direction
+	if next < 0 or next >= _history.size() or not _assembly_board.can_restore_layout():
+		return
+	if get_viewport().gui_is_dragging():
+		return
+	_cursor = next
+	GameSession.assembly.restore_layout(_history[_cursor])
+	_assembly_board.held_part = null
+	_reset_binding()
+
+
 func _on_assembly_changed() -> void:
+	var layout := GameSession.assembly.capture_layout()
+	if layout != _history[_cursor]:
+		_history.resize(_cursor + 1)
+		_history.append(layout)
+		if _history.size() > HISTORY_LIMIT + 1:
+			_history.pop_front()
+		_cursor = _history.size() - 1
+	_reset_binding()
+
+
+func _reset_binding() -> void:
 	_binding_progress = 0.0
 	_binding_held = false
 	_assembly_board.set_binding_held(false)
@@ -200,6 +247,7 @@ func _begin_reveal() -> void:
 func _refresh() -> void:
 	if GameSession.assembly == null:
 		return
+	_refresh_tools()
 	var assembly := GameSession.assembly
 	for part in _buttons:
 		_buttons[part].set_pressed_no_signal(part == _assembly_board.held_part)
@@ -223,6 +271,7 @@ func _refresh() -> void:
 	_fittings_label.text = "Fittings  ·  %d" % assembly.fittings.size()
 	var ready := GameSession.can_finish_assembly()
 	_bind_button.disabled = _revealing or _finishing or not ready
+	_bind_button.self_modulate = Color("ffda82") if ready else Color.WHITE
 	_problem_label.modulate = Color.WHITE
 	if _revealing:
 		_problem_label.text = "All parts bound. Release to finish."

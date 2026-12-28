@@ -5,6 +5,8 @@ extends Control
 signal assembly_changed
 signal part_placed(part: PartData)
 signal part_removed
+signal selection_changed
+var detach_next := false
 
 enum PieceKind { NONE, HEAD, HANDLE, FITTING }
 
@@ -34,6 +36,8 @@ var held_part: PartData:
 		_quarter_turns = 0
 		_selected_kind = PieceKind.NONE
 		_selected_index = -1
+		detach_next = false
+		selection_changed.emit()
 		queue_redraw()
 
 var _assembly: WeaponAssembly
@@ -118,7 +122,7 @@ func show_whole_weapon() -> void:
 		(size.x - 48.0) / maxf(bounds.size.x, 1.0),
 		(size.y - 48.0) / maxf(bounds.size.y, 1.0)
 	)
-	_zoom = clampf(_zoom, MIN_ZOOM, 1.0)
+	_zoom = clampf(_zoom, MIN_ZOOM, 1.35)
 	_camera = bounds.get_center()
 	queue_redraw()
 
@@ -153,7 +157,9 @@ func _gui_input(event: InputEvent) -> void:
 			_zoom_at(event.position, 1.0 / 1.12)
 		elif event.button_index == MOUSE_BUTTON_LEFT:
 			if event.pressed:
-				_begin_left_action(event.position, event.shift_pressed)
+				_begin_left_action(event.position, event.shift_pressed or detach_next)
+				detach_next = false
+				selection_changed.emit()
 			else:
 				_finish_drag()
 		elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
@@ -170,6 +176,7 @@ func _cancel_drag() -> void:
 	_drag_index = -1
 	_drag_group.clear()
 	_drag_initial_positions.clear()
+	selection_changed.emit()
 	queue_redraw()
 
 
@@ -218,6 +225,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		held_part = null
 		_selected_kind = PieceKind.NONE
 		_selected_index = -1
+		selection_changed.emit()
 		queue_redraw()
 
 
@@ -227,6 +235,11 @@ func _draw() -> void:
 	var origin := size * 0.5 - _camera * _zoom
 	draw_set_transform(origin, 0.0, Vector2.ONE * _zoom)
 	_draw_guide_field()
+	if not _binding_reveal and not _binding_held and _selected_kind != PieceKind.NONE:
+		var members := _drag_group if _drag_kind != PieceKind.NONE else _assembly.connected_component(
+			_component_kind(_selected_kind), _selected_index
+		)
+		_highlight_group(members, Vector2.ZERO, GOLD)
 	_draw_fitting_backs()
 	_draw_heads()
 	_draw_handles()
@@ -257,7 +270,7 @@ func _draw_guide_field() -> void:
 		for x in range(first_x, last_x + 1):
 			var stagger := GUIDE_SPACING * 0.5 if posmod(y, 2) == 1 else 0.0
 			var point := Vector2(x * GUIDE_SPACING + stagger, y * GUIDE_SPACING)
-			draw_circle(point, 2.0, Color(MUTED, 0.18))
+			draw_circle(point, 2.4, Color(MUTED, 0.32))
 
 
 func _draw_heads() -> void:
@@ -445,7 +458,26 @@ func _draw_constellation() -> void:
 
 
 func _draw_drag_target() -> void:
-	_draw_target(_group_snap().target)
+	var snap := _group_snap()
+	if snap.target != Vector2.INF:
+		_highlight_group(_drag_group, snap.offset, JOINED)
+	_draw_target(snap.target)
+
+
+func _highlight_group(members: Array[Dictionary], offset: Vector2, tint: Color) -> void:
+	for member in members:
+		var index: int = member.index
+		var at := _component_position(member) + offset
+		var ink := Color(tint, 0.36)
+		match member.kind:
+			WeaponAssembly.ComponentKind.HANDLE:
+				draw_line(at, _assembly.handle_end(index) + offset, ink, HANDLE_WIDTH + 10, true)
+			WeaponAssembly.ComponentKind.HEAD:
+				at = _assembly.heads[index].socket() + offset
+				draw_circle(at, 32, ink)
+				draw_arc(at, 32, 0, TAU, 40, tint, 2, true)
+			WeaponAssembly.ComponentKind.FITTING:
+				draw_circle(at, 27, ink)
 
 
 func _moving(kind: int, index: int) -> bool:
@@ -601,6 +633,7 @@ func _finish_drag() -> void:
 	_drag_group.clear()
 	_drag_initial_positions.clear()
 	_drag_moved = false
+	selection_changed.emit()
 	queue_redraw()
 
 
@@ -1004,8 +1037,30 @@ func _piece_position(kind: PieceKind, index: int) -> Vector2:
 	return Vector2.ZERO
 
 
+func can_restore_layout() -> bool:
+	return not (_binding_held or _binding_reveal or _drag_kind != PieceKind.NONE)
+
+
+func update_tools(rotate: Button, flip: Button, detach: Button, remove: Button) -> void:
+	var busy := _binding_held or _binding_reveal or _drag_kind != PieceKind.NONE
+	rotate.disabled = busy or (_selected_kind == PieceKind.NONE and held_part == null)
+	flip.disabled = busy or _selected_kind != PieceKind.HEAD
+	detach.disabled = busy or held_part != null
+	detach.set_pressed_no_signal(detach_next)
+	remove.disabled = busy or _selected_kind == PieceKind.NONE or (
+		_selected_kind == PieceKind.HEAD and _selected_index == 0
+	)
+
+
+func remove_selected() -> void:
+	_remove_piece({"kind": _selected_kind, "index": _selected_index})
+
+
 func _remove_near(world: Vector2) -> void:
-	var piece := _piece_at(world)
+	_remove_piece(_piece_at(world))
+
+
+func _remove_piece(piece: Dictionary) -> void:
 	if piece.kind == PieceKind.FITTING:
 		_assembly.remove_fitting(piece.index)
 	elif piece.kind == PieceKind.HANDLE:

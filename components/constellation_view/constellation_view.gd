@@ -17,6 +17,7 @@ const FADE_SECONDS: float = 0.8
 ## Small enough for the shop window. The sky map has room for more.
 var star_scale: float = 0.48
 var line_width: float = 3.2
+var completed_glow := false
 
 var _customer: CustomerData
 ## How far the newest line has got, from 0 to 1.
@@ -61,12 +62,18 @@ func _draw() -> void:
 		var to := star_position(_customer.constellation_links[i].y)
 		if i > newest or (i == newest and _growth < 1.0):
 			draw_dashed_line(from, to, CLUE_COLOR, line_width * 0.5, line_width * 2.4)
+		if completed_glow:
+			var end := from.lerp(to, _growth) if i == newest else to
+			for radius in [3, 6]:
+				draw_line(from, end, Color(LINE_COLOR, 0.09), line_width * radius, true)
 		if i < newest:
 			draw_line(from, to, LINE_COLOR, line_width, true)
 		elif i == newest:
 			_draw_newest(from, from.lerp(to, _growth))
 	for star in _customer.constellation_stars.size():
 		var at := star_position(star)
+		if completed_glow:
+			draw_circle(at, STAR_SIZE * 3.1 * star_scale, Color(LINE_COLOR, 0.14))
 		draw_circle(at, STAR_SIZE * 1.7 * star_scale, Color(LINE_COLOR, 0.16), true, -1.0, true)
 		draw_colored_polygon(StarShape.points(at, STAR_SIZE * STAR_POINTS * star_scale), STAR_COLOR)
 

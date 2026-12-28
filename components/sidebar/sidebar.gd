@@ -10,6 +10,8 @@ const HEAD_TILE: Vector2 = Vector2(0.0, 92.0)
 const PLANK_WIDTH: float = 138.0
 const INK: Color = Color(0.106, 0.07, 0.063)
 
+signal preview_changed(item: BlueprintData)
+
 var collapsed := false
 ## Each entry updates one button.
 var _refreshers: Array[Callable] = []
@@ -66,24 +68,27 @@ func _add_blueprint(blueprint: BlueprintData) -> void:
 	)
 	button.add_theme_constant_override("icon_max_width", 165)
 	button.icon = blueprint.preview_texture()
+	button.add_theme_font_size_override("font_size", 23)
+	button.mouse_entered.connect(preview_changed.emit.bind(blueprint))
+	button.focus_entered.connect(preview_changed.emit.bind(blueprint))
+	button.mouse_exited.connect(preview_changed.emit.bind(null))
+	button.focus_exited.connect(preview_changed.emit.bind(null))
 	_refreshers.append(func() -> void:
 		var is_owned := SaveManager.progress.owns_blueprint(blueprint)
 		# Rewards are a surprise until the player has learned them.
 		button.visible = is_owned or not blueprint.is_reward
 		button.disabled = not _is_open() or not (is_owned or _can_afford(blueprint.price))
 		if is_owned:
-			button.text = ""
+			button.text = blueprint.display_name
 			button.tooltip_text = "%s\n%s" % [blueprint.display_name, blueprint.description]
 		else:
 			var is_pending := _pending_blueprint == blueprint
-			button.text = ("Buy for %d coins?" if is_pending else "%d coins") % blueprint.price
+			button.text = ("Buy %s for %d?" if is_pending else "%s · %d coins") % [blueprint.display_name, blueprint.price]
 			button.tooltip_text = "%s\n%s" % [blueprint.display_name, (
 				"Spend %d coins to unlock this blueprint. Choose your weapon afterward." % blueprint.price
 				if is_pending else "Click once to review the %d coin purchase." % blueprint.price
 			)]
-		button.vertical_icon_alignment = (
-			VERTICAL_ALIGNMENT_CENTER if is_owned else VERTICAL_ALIGNMENT_TOP
-		)
+		button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 	)
 
 

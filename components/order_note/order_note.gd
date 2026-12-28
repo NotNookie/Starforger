@@ -6,7 +6,7 @@ extends Control
 signal opened
 
 const NAME_TEXT: int = 27
-const BIGGEST_TEXT: int = 27
+const BIGGEST_TEXT: int = 31
 const SMALLEST_TEXT: int = 16
 const TILT: float = -0.022
 const FOLD: float = 30.0
@@ -18,6 +18,7 @@ const PIN: Color = Color(0.78, 0.2, 0.16)
 
 ## The paper and the writing together. 1.0 is the size on the shelf.
 @export var zoom: float = 1.0
+@export var compact := false
 
 @onready var _paper: Button = %NotePaper
 @onready var _name: Label = %NoteName
@@ -45,7 +46,9 @@ func _refresh() -> void:
 	if GameSession.order == null or GameSession.customer == null:
 		return
 	_name.text = GameSession.customer.display_name
-	_text.text = GameSession.order.message
+	var order := GameSession.order
+	_text.text = order.reminder if compact and not order.reminder.is_empty() else order.message
+	_paper.tooltip_text = "Read the full order" if zoom <= 1.0 else ""
 	_fit_text()
 
 

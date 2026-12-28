@@ -1,22 +1,32 @@
-[gd_resource type="Resource" script_class="SkyData" load_steps=9 format=3 uid="uid://cwq4ejlldueaq"]
+[gd_resource type="Resource" script_class="SkyData" load_steps=11 format=3 uid="uid://cwq4ejlldueaq"]
 
 [ext_resource type="Script" uid="uid://xptigcd7v53i" path="res://core/data/sky_picture_data.gd" id="1_u0qmf"]
-[ext_resource type="Texture2D" uid="uid://ba830tjj8e2su" path="res://assets/art/puzzles/serpent.svg" id="2_ow0nj"]
+[ext_resource type="Texture2D" uid="uid://bot6l48as3l2k" path="res://assets/art/puzzles/serpent.png" id="2_ow0nj"]
 [ext_resource type="Resource" path="res://data/traits/venomous.tres" id="3_ne3kn"]
-[ext_resource type="Texture2D" uid="uid://2be6hvq2oewp" path="res://assets/art/puzzles/eye.svg" id="4_gj0a6"]
+[ext_resource type="Texture2D" uid="uid://c5p8ktkl8lxt7" path="res://assets/art/puzzles/eye.png" id="4_gj0a6"]
 [ext_resource type="Resource" path="res://data/traits/unseen.tres" id="5_vv4pt"]
 [ext_resource type="Script" uid="uid://c2f8wq7kiwvyw" path="res://core/data/sky_data.gd" id="6_ok07l"]
+
+[sub_resource type="AtlasTexture" id="serpent"]
+atlas = ExtResource("2_ow0nj")
+region = Rect2(117, 32, 704, 562)
+filter_clip = true
 
 [sub_resource type="Resource" id="Resource_kiqi5"]
 script = ExtResource("1_u0qmf")
 power = ExtResource("3_ne3kn")
-picture = ExtResource("2_ow0nj")
+picture = SubResource("serpent")
 links = Array[Vector2i]([Vector2i(0, 1), Vector2i(1, 2), Vector2i(2, 3), Vector2i(3, 4), Vector2i(4, 5), Vector2i(5, 6), Vector2i(6, 7), Vector2i(7, 8), Vector2i(8, 9), Vector2i(9, 10), Vector2i(10, 11), Vector2i(11, 12), Vector2i(12, 13), Vector2i(13, 8), Vector2i(11, 14), Vector2i(14, 15), Vector2i(14, 16)])
+
+[sub_resource type="AtlasTexture" id="eye"]
+atlas = ExtResource("4_gj0a6")
+region = Rect2(180, 109, 691, 453)
+filter_clip = true
 
 [sub_resource type="Resource" id="Resource_3kptw"]
 script = ExtResource("1_u0qmf")
 power = ExtResource("5_vv4pt")
-picture = ExtResource("4_gj0a6")
+picture = SubResource("eye")
 links = Array[Vector2i]([Vector2i(6, 12), Vector2i(12, 15), Vector2i(15, 17), Vector2i(17, 18), Vector2i(18, 19), Vector2i(19, 20), Vector2i(20, 4), Vector2i(4, 6), Vector2i(16, 21), Vector2i(21, 22), Vector2i(22, 23), Vector2i(23, 16), Vector2i(12, 10), Vector2i(15, 24), Vector2i(17, 25)])
 
 [resource]

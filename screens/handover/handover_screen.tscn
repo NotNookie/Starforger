@@ -65,22 +65,6 @@ autowrap_mode = 3
 theme_override_colors/font_color = Color(0.10, 0.12, 0.21, 1)
 theme_override_font_sizes/font_size = 34
 
-[node name="PayLabel" type="Label" parent="Bubble/Talk"]
-unique_name_in_owner = true
-layout_mode = 2
-horizontal_alignment = 1
-autowrap_mode = 3
-theme_override_colors/font_color = Color(0.48, 0.23, 0.08, 1)
-theme_type_variation = &"TitleLabel"
-theme_override_font_sizes/font_size = 46
-
-[node name="NetLabel" type="Label" parent="Bubble/Talk"]
-unique_name_in_owner = true
-layout_mode = 2
-horizontal_alignment = 1
-autowrap_mode = 3
-theme_override_colors/font_color = Color(0.10, 0.12, 0.21, 1)
-theme_override_font_sizes/font_size = 26
 
 [node name="WeaponLabel" type="Label" parent="Bubble/Talk"]
 unique_name_in_owner = true
@@ -105,6 +89,39 @@ theme_override_font_sizes/font_size = 30
 horizontal_alignment = 1
 autowrap_mode = 3
 theme_override_colors/font_color = Color(0.10, 0.12, 0.21, 1)
+
+[node name="Receipt" type="HBoxContainer" parent="Bubble/Talk"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 26
+
+[node name="PayLabel" type="Label" parent="Bubble/Talk/Receipt"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.38, 0.18, 0.08, 1)
+theme_override_font_sizes/font_size = 29
+
+[node name="CostLabel" type="Label" parent="Bubble/Talk/Receipt"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.38, 0.18, 0.08, 1)
+theme_override_font_sizes/font_size = 29
+
+[node name="NetLabel" type="Label" parent="Bubble/Talk/Receipt"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.38, 0.18, 0.08, 1)
+theme_override_font_sizes/font_size = 34
+
+[node name="RentNotice" type="Label" parent="Bubble/Talk"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.59, 0.13, 0.08, 1)
+theme_override_font_sizes/font_size = 26
 
 [node name="Reward" type="VBoxContainer" parent="Bubble/Talk"]
 unique_name_in_owner = true

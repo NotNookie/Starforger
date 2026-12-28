@@ -37,10 +37,24 @@ theme_type_variation = &"TitleLabel"
 text = "Put it together"
 vertical_alignment = 1
 
+[node name="Undo" type="Button" parent="Margin/Column/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Undo"
+tooltip_text = "Undo the last assembly edit (Ctrl+Z)"
+
+[node name="Redo" type="Button" parent="Margin/Column/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Redo"
+tooltip_text = "Restore an undone edit (Ctrl+Y or Ctrl+Shift+Z)"
+
 [node name="ViewWeaponButton" type="Button" parent="Margin/Column/Tools"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Show whole weapon"
+text = "Fit weapon"
 
 [node name="Summary" type="Button" parent="Margin/Column/Tools"]
 unique_name_in_owner = true
@@ -48,10 +62,50 @@ layout_mode = 2
 toggle_mode = true
 text = "Weapon stats"
 
-[node name="HintLabel" type="Label" parent="Margin/Column"]
+[node name="Edit" type="HBoxContainer" parent="Margin/Column"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 27
-text = "Drag to move   ·   R rotate   ·   Wheel zoom   ·   Middle-drag pan"
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="Rotate" type="Button" parent="Margin/Column/Edit"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 25
+text = "Rotate"
+tooltip_text = "Rotate the selected group (R)"
+
+[node name="Flip" type="Button" parent="Margin/Column/Edit"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 25
+text = "Flip"
+tooltip_text = "Mirror the selected head (F)"
+
+[node name="Detach" type="Button" parent="Margin/Column/Edit"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 25
+text = "Detach"
+tooltip_text = "Drag one piece away on your next move (Shift-drag)"
+toggle_mode = true
+
+[node name="Remove" type="Button" parent="Margin/Column/Edit"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 25
+text = "Remove"
+tooltip_text = "Remove the selected piece (right-click)"
+
+[node name="HintLabel" type="Label" parent="Margin/Column/Edit"]
+layout_mode = 2
+size_flags_vertical = 4
+custom_minimum_size = Vector2(470, 0)
+theme_override_font_sizes/font_size = 24
+text = "Select a part to edit it"
 horizontal_alignment = 1
 autowrap_mode = 3
 
