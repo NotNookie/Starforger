@@ -81,8 +81,8 @@ func _show_topic(topic: String) -> void:
 				_entry(step.display_name, step.instruction)
 			_entry("Power", "Drag stars to match the pattern. Correct lines glow.")
 			_entry("At the counter", "Listen for the weapon, then the problem. An unusual effect suggests a power. A request about weight or handling suggests a fitting.")
-			_entry("At the forge", "Pick a blueprint and a material on the shelf. Each material opens a different sky. The order stays above your bench.")
-			_entry("Put it together", "Drag parts until the join lights up. Drag a group to move it, Shift-drag to separate a part. R rotates the group, Shift+R frees and rotates one piece. F flips a head. Right-click removes. Pan with the middle button and zoom with the wheel.")
+			_entry("At the forge", "Pick a blueprint and a material on the shelf. Each material opens a different sky. The order is on the note.")
+			_entry("Put it together", "Drag parts until the join lights up. Drag a group to move it, Shift-drag to separate a part. R rotates the group, Shift+R frees and rotates one piece. F flips a head. It joins the way you turned it. Right-click removes. Pan with the middle button and zoom with the wheel.")
 			_entry("Binding", "Hold the bind button to connect the stars. Release to pause. Editing the weapon restarts the binding.")
 			_entry("Sky map", "Happy customers add lines. Complete a constellation to learn its blueprint. Your journal stays with you when you reopen the shop.")
 		"Forging":
@@ -93,7 +93,7 @@ func _show_topic(topic: String) -> void:
 		"Materials", "Fittings":
 			var materials := topic == "Materials"
 			if not materials:
-				_entry("At the bench", "Join a handle to the head. Bows and crossbows need none. Drag fittings onto the shaft or head. Shift-drag to detach. Hold to bind when ready.")
+				_entry("At the bench", "Join a handle to the head. Bows and crossbows need none. Each end takes one head, or two axes. Drag fittings onto the shaft or head. Rings and wraps only fit on a handle. Shift-drag to detach. Hold to bind when ready.")
 			var items: Array = library.materials if materials else library.fittings
 			for item in items:
 				var known: bool = String(item.id) in progress.journal[topic.to_lower()]

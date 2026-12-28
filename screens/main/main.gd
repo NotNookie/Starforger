@@ -26,7 +26,8 @@ var _step := 0
 
 func _ready() -> void:
 	$Row/Room/RoomTabs/ShopBook.pressed.connect($Handbook.toggle)
-	$Row/Sidebar/Column/BookButton.pressed.connect($Handbook.toggle)
+	$Row/Sidebar/Column/Bottom/BookButton.pressed.connect($Handbook.toggle)
+	$Row/Sidebar/Column/Bottom/OrderNote.opened.connect($Handbook.read_request)
 	_bar.shelf_changed.connect($Row/Sidebar.set_collapsed)
 	$Row/Sidebar.set_collapsed(_bar.is_collapsed())
 	_bar.request_opened.connect($Handbook.read_request)
@@ -71,7 +72,7 @@ func _lesson() -> void:
 	match GameSession.stage:
 		GameSession.Stage.FORGE:
 			if GameSession.blueprint == null:
-				_bar.show_tip("weapon", "Choose a weapon from the shelf. Click the order to read all the clues.")
+				_bar.show_tip("weapon", "Choose a weapon from the shelf. The note has everything the customer asked for.")
 			elif GameSession.material == null:
 				_bar.show_tip("material", "Each material opens a different sky. Match its effects to the request.")
 			else:

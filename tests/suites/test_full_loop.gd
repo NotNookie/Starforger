@@ -24,8 +24,8 @@ func test_responsive_forge_controls() -> void:
 	GameSession.choose_blueprint(order.accepted_blueprints[0])
 	GameSession.choose_material(_material_for(order))
 	await _settle()
-	check(_find("OrderLabel").text.contains(order.reminder), "missing order clue")
-	_find("OrderLabel").pressed.emit()
+	check(_find("NoteText").text.contains(order.message), "the order is cut short")
+	_find("NotePaper").pressed.emit()
 	check(get_tree().paused and _find("Handbook").visible, "request must pause the forge")
 	var entries := _find("Entries")
 	var full_text: Label = entries.get_child(0).get_child(0).get_child(1)
@@ -359,19 +359,19 @@ func test_sidebar_confirms_blueprint_and_uses_material_in_one_click() -> void:
 	await _click(_find("StartButton"))
 	check(_find("Sidebar").visible, "no sidebar in the forge")
 	check_equal(hammer.price, 45, "hammer price")
-	await _click(_button_starting_with(_find("BlueprintList"), "Buy Hammer"))
+	await _click(_weapon_button(hammer))
 	check(GameSession.blueprint == null, "got a weapon without enough coins")
 
 	progress.money = hammer.price + ember.price
 	GameSession.money_changed.emit(progress.money)
-	await _click(_button_starting_with(_find("BlueprintList"), "Buy Hammer"))
+	await _click(_weapon_button(hammer))
 	check_equal(progress.money, hammer.price + ember.price, "no charge before confirmation")
 	check(GameSession.blueprint == null, "selected before confirmation")
-	await _click(_button_starting_with(_find("BlueprintList"), "Confirm Hammer"))
+	await _click(_weapon_button(hammer))
 	check(progress.owns_blueprint(hammer), "confirmed blueprint not unlocked")
 	check(GameSession.blueprint == null, "purchase forced the wrong weapon for this order")
 	check_equal(progress.money, ember.price, "coins after the blueprint")
-	await _click(_button_starting_with(_find("BlueprintList"), hammer.display_name))
+	await _click(_weapon_button(hammer))
 	check_equal(GameSession.blueprint, hammer, "weapon being made")
 	check_equal(progress.money, ember.price, "charged twice for blueprint")
 	await _click(_button_starting_with(_find("MaterialList"), ember.display_name))
@@ -530,7 +530,7 @@ func test_buying_a_fitting_keeps_the_weapon() -> void:
 	check(SaveManager.progress.journal.fittings.is_empty(), "purchase revealed fitting")
 
 	bench = _find("AssemblyBoard")
-	await _place_part(fitting, bench.fitting_snap_position(0))
+	await _place_part(fitting, bench.fitting_snap_position(0, fitting))
 	await _click(_find("ShopTab"))
 	check(not bench.is_visible_in_tree(), "the bench is still showing")
 	await _click(_find("StartButton"))
@@ -562,7 +562,7 @@ func test_parts_are_only_limited_by_what_the_player_has() -> void:
 	await _place_part(GameSession.library.handles[0], bench.new_handle_snap_position())
 	for count in 3:
 		check(GameSession.can_place(fitting), "no room for fitting %d" % count)
-		await _place_part(fitting, bench.fitting_snap_position(count % 2))
+		await _place_part(fitting, bench.fitting_snap_position(count % 2, fitting))
 	check_equal(GameSession.assembly.fittings.size(), 3, "fittings on the weapon")
 	check(not GameSession.can_place(fitting), "placed a fitting the player does not have")
 
@@ -580,6 +580,7 @@ func test_parts_are_only_limited_by_what_the_player_has() -> void:
 	check_equal(GameSession.assembly.spare_heads.size(), 1, "heads in the tray")
 	await _click(_button_starting_with(_find("SpareList"), "Axe head"))
 	check_equal(GameSession.assembly.heads.size(), 2, "heads on the bench")
+	GameSession.assembly.heads[1].flip()
 	GameSession.assembly.heads[1].move_socket_to(GameSession.assembly.head_handle_socket())
 	check(GameSession.finish_assembly(), "the finished weapon was rejected")
 	check_equal(GameSession.weapon.quality, 0.75, "quality")
@@ -736,7 +737,7 @@ func _finish_order_quickly(customer: CustomerData, quality: float) -> void:
 	var fitting: PartData = _fittings_for(order)[0]
 	if not SaveManager.progress.has_item(fitting.id, fitting.price):
 		GameSession.buy_fitting(fitting)
-	GameSession.assembly.add_fitting(fitting, Vector2.ZERO)
+	GameSession.assembly.add_fitting(fitting, GameSession.assembly.handle_end(0))
 	var orders_before_sale := SaveManager.progress.orders_filled
 	var money_before_sale := SaveManager.progress.money
 	check(GameSession.finish_assembly(), "complete assembly was rejected")
@@ -756,9 +757,9 @@ func _fill_order(blueprint: BlueprintData) -> bool:
 	await _settle()
 	await _click(_find("StartButton"))
 	if not SaveManager.progress.owns_blueprint(blueprint):
-		await _click(_button_starting_with(_find("BlueprintList"), "Buy " + blueprint.display_name))
-		await _click(_button_starting_with(_find("BlueprintList"), "Confirm " + blueprint.display_name))
-	await _click(_button_starting_with(_find("BlueprintList"), blueprint.display_name))
+		await _click(_weapon_button(blueprint))
+		await _click(_weapon_button(blueprint))
+	await _click(_weapon_button(blueprint))
 
 	var material := _material_for(order)
 	await _click(_button_starting_with(_find("MaterialList"), material.display_name))
@@ -786,7 +787,7 @@ func _fill_order(blueprint: BlueprintData) -> bool:
 		board = _find("AssemblyBoard")
 	var fitting_index := 0
 	for fitting in _fittings_for(order):
-		await _place_part(fitting, board.fitting_snap_position(fitting_index))
+		await _place_part(fitting, board.fitting_snap_position(fitting_index, fitting))
 		fitting_index += 1
 	var binding_button: Control = _find("ContinueButton")
 	_mouse_button(binding_button, binding_button.size / 2.0, true)
@@ -798,7 +799,7 @@ func _fill_order(blueprint: BlueprintData) -> bool:
 	return GameSession.stage == GameSession.Stage.HANDOVER
 
 
-## Forges it in the forge, then drags it onto the joint where the handle starts.
+## Forges it in the forge, then drags it onto the first axe or the free end of the handle.
 func _forge_extra_head(extra: BlueprintData) -> void:
 	await _click(_button_starting_with(_find("HeadList"), extra.head.display_name))
 	check_equal(GameSession.stage, GameSession.Stage.FORGE, "stage while forging another head")
@@ -819,13 +820,18 @@ func _forge_extra_head(extra: BlueprintData) -> void:
 	check_equal(head.blueprint, extra, "newest head")
 	check(not GameSession.can_finish_assembly(), "a loose head was accepted")
 	var from := head.position
-	var to := from + assembly.head_handle_socket() - head.socket() + Vector2(8, 6)
+	var joint := assembly.head_handle_socket()
+	if not head.can_share_joint(assembly.heads[0]):
+		joint = assembly.handle_end(assembly.handles.size() - 1)
+	var to := from + joint - head.socket() + Vector2(8, 6)
 	_mouse_button(board, board._world_to_screen(from), true)
 	_mouse_move(board, board._world_to_screen(to))
 	_mouse_button(board, board._world_to_screen(to), false)
+	var was_flipped := head.is_flipped
 	_set_key(KEY_F, true)
-	check(head.is_flipped, "F did not flip the head")
-	check(head.socket().is_equal_approx(assembly.head_handle_socket()), "the head did not snap on")
+	check(head.is_flipped != was_flipped, "F did not flip the head")
+	check(head.socket().is_equal_approx(joint), "the head did not snap on")
+	check(assembly.is_finished(), "F took the head off")
 
 
 ## Holds the mouse down and goes straight to each real spark.
@@ -920,9 +926,14 @@ func _find(node_name: String) -> Control:
 	return _main.find_children(node_name, "Control", true, false).back()
 
 
+## The weapons are pictures without names.
+func _weapon_button(blueprint: BlueprintData) -> Button:
+	return _find("BlueprintList").get_child(GameSession.library.blueprints.find(blueprint))
+
+
 func _button_starting_with(list: Control, text: String) -> Button:
 	for button in list.find_children("*", "Button", true, false):
-		if button.text.begins_with(text):
+		if button.text.begins_with(text) or button.tooltip_text.begins_with(text):
 			return button
 	return null
 
@@ -992,3 +1003,16 @@ func _set_key(key: Key, is_pressed: bool) -> void:
 func _settle() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
+
+
+## How well the text fits can only be seen in a window. See the size note in _ready().
+func test_the_whole_order_is_on_a_note_that_never_grows() -> void:
+	for customer in GameSession.library.customers:
+		for order in customer.orders:
+			GameSession.start_visit(customer, order)
+			GameSession.enter_forge()
+			await get_tree().process_frame
+			var note: OrderNote = _find("OrderNote")
+			check(_find("NoteText").text.contains(order.message), "%s is cut short" % order.message)
+			check_equal(note.get_combined_minimum_size().y, 160.0, "height of the note")
+	GameSession.go_to_title()

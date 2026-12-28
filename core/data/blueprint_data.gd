@@ -21,6 +21,8 @@ extends Resource
 @export var grip: PartData
 ## Handle connector position in normalized coordinates on the head silhouette.
 @export var handle_socket: Vector2 = Vector2(0.5, 0.82)
+## The blade is on one side, so a second one fits on the same end of a handle, mirrored.
+@export var can_double: bool = false
 ## Only for weapons with their own grip, which are finished without a handle.
 ## Binding draws a line through these points, given as fractions of the head's picture.
 @export var own_stars: PackedVector2Array

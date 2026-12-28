@@ -75,8 +75,8 @@ func test_fittings_go_anywhere_on_the_weapon() -> void:
 	var assembly := WeaponAssembly.new(_library.blueprints[0])
 	var handle := _library.handles[0]
 	check(assembly.add_handle(handle, assembly.head_handle_socket()), "handle was rejected")
-	var first := _library.fittings[0]
-	var second := _library.fittings[1]
+	var first := _library.fittings[1]
+	var second := _library.fittings[2]
 	check(assembly.add_fitting(first, Vector2(70, 12)), "first freeform fitting was rejected")
 	check(assembly.add_fitting(second, assembly.handle_end(0)), "second freeform fitting was rejected")
 	check(assembly.is_finished(), "fittings touching the weapon were rejected")
@@ -115,7 +115,9 @@ func test_a_second_head_must_be_joined_on() -> void:
 	check(not assembly.heads[0].bounds().intersects(second.bounds()), "new head covers the weapon")
 	check(not assembly.is_finished(), "a loose head was accepted")
 	second.move_socket_to(assembly.head_handle_socket())
-	check(assembly.is_finished(), "two heads on one joint were rejected")
+	check(not assembly.is_finished(), "two axes lie on top of each other")
+	second.flip()
+	check(assembly.is_finished(), "a double axe was rejected")
 	second.move_socket_to(assembly.handle_end(0))
 	check(assembly.is_finished(), "a head on the other end was rejected")
 	second.move_socket_to((assembly.head_handle_socket() + assembly.handle_end(0)) / 2.0)
@@ -452,9 +454,13 @@ func test_fittings_make_room_and_can_be_grabbed() -> void:
 	var board := AssemblyBoard.new()
 	board.size = Vector2(800, 700)
 	board.setup(assembly)
-	var at := assembly.heads[0].socket() + Vector2(90, 0)
+	assembly.remove_handle(0)
+	assembly.add_handle(_library.handles[1], assembly.head_handle_socket())
 	for fitting in _library.fittings:
-		assembly.add_fitting(fitting, at)
+		assembly.add_fitting(fitting, (
+			assembly.handle_positions[0].lerp(assembly.handle_end(0), 0.9) if fitting.only_on_handle
+			else assembly.heads[0].socket() + Vector2(90, 0)
+		))
 		board._snap_fitting(assembly.fittings.size() - 1)
 	check(assembly.is_finished(), "a fitting that made room came loose")
 	for first in assembly.fittings.size():
@@ -511,3 +517,87 @@ func test_rings_and_wraps_go_around_a_bow() -> void:
 					))
 				check(gap < 0.1, "%s is beside the %s" % [fitting.display_name, blueprint.display_name])
 				check(place.cost < INF, "%s has no room" % fitting.display_name)
+
+
+func test_a_handle_end_takes_one_head_except_for_a_double_axe() -> void:
+	for blueprint in _library.blueprints:
+		var assembly := WeaponAssembly.new(blueprint)
+		assembly.add_handle(_library.handles[0], assembly.head_handle_socket())
+		assembly.add_head(WeaponHead.new(blueprint, 1.0))
+		var board := AssemblyBoard.new()
+		board.size = Vector2(800, 700)
+		board.setup(assembly)
+		var second := assembly.heads[1]
+		_drop_head(board, 1, assembly.head_handle_socket() + Vector2(8, -8))
+		check_equal(assembly.is_finished(), blueprint.can_double, "two of %s on one end" % blueprint.id)
+		if blueprint.can_double:
+			check(second.is_flipped, "the second axe did not turn around")
+			assembly.add_head(WeaponHead.new(blueprint, 1.0))
+			_drop_head(board, 2, assembly.head_handle_socket() + Vector2(8, -8))
+			check(not assembly.is_finished(), "a third axe fit on one end")
+			assembly.remove_head(2)
+		_drop_head(board, 1, assembly.handle_end(0) + Vector2(8, 8))
+		check(assembly.is_finished(), "%s did not fit on the free end" % blueprint.id)
+		check_equal(second.turns, 2, "%s covers the handle" % blueprint.id)
+		board.free()
+
+
+func test_a_head_stays_the_way_the_player_turned_it() -> void:
+	for blueprint in _library.blueprints:
+		for presses in range(1, 9):
+			var assembly := WeaponAssembly.new(blueprint)
+			assembly.add_handle(_library.handles[0], assembly.head_handle_socket())
+			assembly.add_head(WeaponHead.new(blueprint, 1.0))
+			var board := AssemblyBoard.new()
+			board.size = Vector2(800, 700)
+			board.setup(assembly)
+			board._selected_kind = AssemblyBoard.PieceKind.HEAD
+			board._selected_index = 1
+			for press in presses % 4:
+				board._rotate_selected_piece()
+			if presses > 4:
+				board._flip_selected_head()
+			elif presses == 4:
+				# Four turns end where they began, but the player still chose it.
+				for press in 4:
+					board._rotate_selected_piece()
+			_drop_head(board, 1, assembly.handle_end(0) + Vector2(8, 8))
+			var head := assembly.heads[1]
+			check_equal(head.turns, presses % 4, "turns of the %s" % blueprint.id)
+			check_equal(head.is_flipped, presses > 4, "side of the %s" % blueprint.id)
+			check(assembly.is_finished(), "a turned %s did not join" % blueprint.id)
+			board.free()
+
+
+func _drop_head(board: AssemblyBoard, index: int, at: Vector2) -> void:
+	var head := board._assembly.heads[index]
+	board._drag_kind = AssemblyBoard.PieceKind.HEAD
+	board._drag_index = index
+	board._drag_initial_position = head.position
+	board._drag_group = [{"kind": WeaponAssembly.ComponentKind.HEAD, "index": index}]
+	board._record_drag_positions()
+	board._move_dragged_piece(head.position + at - head.socket())
+	board._finish_drag()
+
+
+func test_a_wrap_and_a_ring_only_fit_on_a_handle() -> void:
+	for blueprint in _library.blueprints:
+		var assembly := WeaponAssembly.new(blueprint)
+		assembly.add_handle(_library.handles[0], assembly.head_handle_socket())
+		var board := AssemblyBoard.new()
+		board.size = Vector2(800, 700)
+		board.setup(assembly)
+		for fitting in _library.fittings:
+			var is_picky: bool = fitting.id in [&"feather_wrap", &"balance_ring"]
+			check_equal(fitting.only_on_handle, is_picky, "%s only on a handle" % fitting.id)
+			assembly.add_fitting(fitting, assembly.head_handle_socket() + Vector2(0, -90))
+			board._snap_fitting(0)
+			check_equal(
+				assembly.is_finished(), not is_picky or not blueprint.needs_handle(),
+				"%s on the head of %s" % [fitting.id, blueprint.id]
+			)
+			assembly.fitting_positions[0] = assembly.handle_positions[0].lerp(assembly.handle_end(0), 0.5)
+			board._snap_fitting(0)
+			check(assembly.is_finished(), "%s does not fit on the handle of %s" % [fitting.id, blueprint.id])
+			assembly.remove_fitting(0)
+		board.free()

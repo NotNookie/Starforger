@@ -28,6 +28,7 @@ One customer comes at a time. There is no clock: a day is 5 filled orders, and t
 - **The sidebar** is only there in the forge, on the right. It is both the supply shop and the inventory. It shows the coins and only what the current step needs: weapons, then materials, then fittings.
 - **One click buys and uses** a weapon or material. The price is on the button, and it is greyed out if the player cannot afford it. A bought fitting goes into the parts list of the assembly.
 - During the minigames the sidebar stays, but dimmed.
+- The stars on a material show how rare it is.
 
 ## Making the power
 
@@ -54,7 +55,7 @@ The forge connects stars through heat and flowing metal. Each stage continues af
 
 - The dotted workbench has no cell occupancy. Drag the head, handle segments and fittings to any clear-looking position, then move installed pieces again whenever needed. Press R to rotate a selected piece. Nearby handle ends and fitting anchors magnetically snap together.
 - Build a handle from as many short or long segments as desired. Adding length does not charge gold.
-- Two distinct fittings can sit anywhere on the head or along a handle. Every piece must connect into one weapon before binding. A piece moved away can be snapped back into the build. Right-click an installed part to remove it. Changes to the weapon clear any binding progress.
+- Two distinct fittings can sit anywhere on the head or along a handle. The feather wrap and the balance ring only fit on a handle, or on the bow and the crossbow, which have their own grip. Every piece must connect into one weapon before binding. A piece moved away can be snapped back into the build. Right-click an installed part to remove it. Changes to the weapon clear any binding progress.
 - Holding the bind button draws a constellation through the installed fittings and handle joints. Releasing, losing focus or moving away pauses the trail. A fresh hold resumes it. When the final star connects, the full weapon stays visible on the workbench before the existing handover.
 - The assembly summary shows the weapon, power, traits and segment count. It gives no customer-match hints.
 
@@ -90,7 +91,7 @@ The steps should feel like making one thing, not like separate games:
 
 **Assembly.** A weapon needs a forged head and at least one handle segment. The bow and the crossbow have their own grip, so they need no handle. Beyond that there is no limit to heads, handles or fittings. Two fittings of the same kind give their trait once. Every part must be connected to the same assembly. Material and fitting stock is consumed only after binding completes.
 
-**Extra heads.** "Forge another head" in the sidebar goes back through heating, pouring and hammering for one more head, from the same material. Any weapon the player owns can be mixed in. The new head lies beside the weapon until it is joined to a handle or another head. F flips it, so two axe heads make a double axe. It gets the power the weapon already has. The first head decides what kind of weapon it is.
+**Extra heads.** "Forge another head" in the sidebar goes back through heating, pouring and hammering for one more head, from the same material. Any weapon the player owns can be mixed in. The new head lies beside the weapon until it is joined to a handle. Each end of a handle takes one head. Only a second axe fits on the same end, mirrored, which makes a double axe. It gets the power the weapon already has. The first head decides what kind of weapon it is.
 
 **Rarity.** The material decides how hard its minigames are and how much its customers want.
 

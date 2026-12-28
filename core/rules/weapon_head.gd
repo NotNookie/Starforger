@@ -11,6 +11,8 @@ var position: Vector2 = Vector2.ZERO
 var turns: int = 0
 ## Mirrored, so that a blade can point the other way.
 var is_flipped: bool = false
+## Once the player has turned or flipped it, it stays the way they left it.
+var is_turned_by_hand: bool = false
 
 
 func _init(from_blueprint: BlueprintData, forged_quality: float) -> void:
@@ -35,12 +37,23 @@ func move_socket_to(at: Vector2) -> void:
 func turn() -> void:
 	var joined_at := socket()
 	turns = posmod(turns + 1, 4)
+	is_turned_by_hand = true
 	move_socket_to(joined_at)
+
+
+## Two axe blades, back to back.
+func can_share_joint(other: WeaponHead) -> bool:
+	return blueprint.can_double and other.blueprint.can_double
+
+
+func is_back_to_back(other: WeaponHead) -> bool:
+	return can_share_joint(other) and turns == other.turns and is_flipped != other.is_flipped
 
 
 func flip() -> void:
 	var joined_at := socket()
 	is_flipped = not is_flipped
+	is_turned_by_hand = true
 	move_socket_to(joined_at)
 
 
@@ -79,6 +92,11 @@ func strokes() -> Array[Vector2]:
 	for i in points.size() - 1:
 		lines.append_array([points[i], points[i + 1]])
 	return lines
+
+
+## A bow is its own handle, so it takes everything.
+func takes(fitting: PartData) -> bool:
+	return not fitting.only_on_handle or not blueprint.needs_handle()
 
 
 ## Where the line to a fitting starts.

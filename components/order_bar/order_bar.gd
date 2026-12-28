@@ -1,10 +1,16 @@
 class_name OrderBar
 extends PanelContainer
-## A reminder of what the customer said, while their weapon is being made.
+## The bar over the forge: room for the tabs, tips and buttons.
+## The order hangs here while the shelf is hidden.
 
-## Keeps the text clear of the shop and forge tabs.
+const TAB_WIDTH: float = 206.0
+## Where the hanging note starts, so it never covers a title.
+const NOTE_START: float = 330.0
+const POWER_NOTE_START: float = 150.0
+
+## Keeps the rest clear of the shop and forge tabs.
 @onready var _tab_space: Control = %TabSpace
-@onready var _order_label: Button = %OrderLabel
+@onready var _note: OrderNote = %HangingNote
 
 
 signal request_opened
@@ -19,7 +25,7 @@ var _topic := ""
 func _ready() -> void:
 	if FileAccess.file_exists(_prefs_path):
 		_prefs.load(_prefs_path)
-	_order_label.pressed.connect(request_opened.emit)
+	_note.opened.connect(request_opened.emit)
 	%Help.pressed.connect(help_opened.emit)
 	%Tip.pressed.connect(_dismiss)
 	%Shelf.pressed.connect(func() -> void:
@@ -39,6 +45,7 @@ func is_collapsed() -> bool:
 func _set_shelf(collapsed: bool) -> void:
 	_prefs.set_value("layout", "collapsed", collapsed)
 	%Shelf.text = "Show shelf" if collapsed else "Hide shelf"
+	_refresh()
 	shelf_changed.emit(collapsed)
 
 
@@ -58,9 +65,11 @@ func _dismiss() -> void:
 
 
 func _refresh() -> void:
+	var is_note_here := is_collapsed()
 	visible = GameSession.is_crafting(GameSession.stage)
-	_tab_space.visible = GameSession.can_leave_forge()
-	if visible:
-		var order := GameSession.order
-		var clue := order.message if order.reminder.is_empty() else order.reminder
-		_order_label.text = "%s: %s" % [GameSession.customer.display_name, clue]
+	_note.visible = is_note_here
+	_tab_space.visible = is_note_here or GameSession.can_leave_forge()
+	_tab_space.custom_minimum_size.x = TAB_WIDTH
+	if is_note_here:
+		var is_power := GameSession.stage == GameSession.Stage.POWER
+		_tab_space.custom_minimum_size.x = POWER_NOTE_START if is_power else NOTE_START

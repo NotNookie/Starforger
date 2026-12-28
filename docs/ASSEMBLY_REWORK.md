@@ -10,8 +10,9 @@ Touching parts form one rigid assembly. Dragging or rotating any connected piece
 
 - Handle segments are unlimited and never cost gold.
 - A weapon requires a forged head and at least one handle. The bow and the crossbow have their own grip and need no handle, unless a head that needs one is joined on. More heads can be forged and joined on. The first one stays on the bench.
-- Every handle must connect to a head, or to another handle by its endpoints. A head joins anywhere along a handle, or to the connector of another head.
-- Each fitting must touch the head or a handle. There is no limit, and the same fitting can be used more than once.
+- Every handle must connect to a head, or to another handle by its endpoints. A head joins at either end of a handle, or anywhere along it.
+- Each place takes one head. Only a second axe fits on the same end, mirrored, for a double axe (`BlueprintData.can_double`). A head that is dropped on an end turns to point away from the handle.
+- Each fitting must touch the head or a handle. The feather wrap and the balance ring only fit on a handle, or on the bow and the crossbow, which have their own grip. There is no limit, and the same fitting can be used more than once.
 - Moving a part can disconnect it. The build is incomplete until the player reconnects or removes the loose part.
 - A successful edit resets binding progress. Selecting a part, missing a snap or looking around does not.
 - Material and fitting stock is used once, after a successful binding reveal. Customer payment and handover stay unchanged.

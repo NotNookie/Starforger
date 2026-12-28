@@ -52,7 +52,7 @@ Create it in `data/materials/`, set its `sky` and `price`, and add it to `materi
 ## A new fitting
 
 1. Create its trait in `data/traits/`, unless it exists.
-2. Create the fitting in `data/parts/`. Set `kind` to Fitting, then set `granted_trait` and shop `price`. Fittings attach anywhere on the head or handle.
+2. Create the fitting in `data/parts/`. Set `kind` to Fitting, then set `granted_trait` and shop `price`. Fittings attach anywhere on the head or handle. With `only_on_handle` they do not fit on a head.
 3. Add it to `fittings` in the content library.
 
 ## Changing the difficulty

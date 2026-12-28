@@ -30,6 +30,8 @@ enum Kind {
 @export var art_length: float = 48.0
 ## Only for fittings that go around a handle. The share of the image, from the top, that is behind it.
 @export_range(0.0, 1.0) var art_front: float = 0.0
+## Only for fittings that go around a shaft. They do not fit on a head, unless it has its own grip.
+@export var only_on_handle: bool = false
 ## Only for fittings with teeth at the bottom of the image. They go along the edge of a head.
 @export var art_on_edge: bool = false
 

@@ -4,8 +4,14 @@ extends PanelContainer
 ## and shows what the current step needs.
 ## Materials are bought on selection. Blueprint purchases require confirmation.
 
-## Each entry updates one button.
+const CARD_SCENE: PackedScene = preload("res://components/sidebar/item_card.tscn")
+const WEAPON_TILE: Vector2 = Vector2(0.0, 150.0)
+const HEAD_TILE: Vector2 = Vector2(0.0, 92.0)
+const PLANK_WIDTH: float = 138.0
+const INK: Color = Color(0.106, 0.07, 0.063)
+
 var collapsed := false
+## Each entry updates one button.
 var _refreshers: Array[Callable] = []
 var _pending_blueprint: BlueprintData
 
@@ -13,10 +19,15 @@ var _pending_blueprint: BlueprintData
 @onready var _picks_label: Label = %PicksLabel
 @onready var _heading: Label = %Heading
 @onready var _lists: Control = %Lists
-@onready var _blueprint_list: VBoxContainer = %BlueprintList
+@onready var _blueprint_list: GridContainer = %BlueprintList
 @onready var _material_list: VBoxContainer = %MaterialList
 @onready var _fitting_list: VBoxContainer = %FittingList
 @onready var _head_list: VBoxContainer = %HeadList
+@onready var _head_heading: Label = %HeadHeading
+@onready var _head_grid: GridContainer = %HeadGrid
+@onready var _heading_row: Control = %HeadingRow
+@onready var _rent_label: Label = %RentLabel
+@onready var _due_label: Label = %DueLabel
 
 
 func _ready() -> void:
@@ -34,26 +45,45 @@ func _ready() -> void:
 	_refresh()
 
 
+## Only a picture, so the name goes in the tooltip.
+func _add_tile(list: Container, tile: Vector2, picture: Texture2D, on_pressed: Callable) -> Button:
+	var button := Button.new()
+	button.theme_type_variation = &"ShelfButton"
+	button.custom_minimum_size = tile
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.expand_icon = true
+	button.icon = picture
+	button.pressed.connect(on_pressed)
+	list.add_child(button)
+	return button
+
+
+## A weapon that is for sale also shows its price.
 func _add_blueprint(blueprint: BlueprintData) -> void:
-	var button := _add_button(_blueprint_list, _on_blueprint_pressed.bind(blueprint))
+	var button := _add_tile(
+		_blueprint_list, WEAPON_TILE, blueprint.preview_texture(), _on_blueprint_pressed.bind(blueprint)
+	)
+	button.add_theme_constant_override("icon_max_width", 165)
+	button.icon = blueprint.preview_texture()
 	_refreshers.append(func() -> void:
 		var is_owned := SaveManager.progress.owns_blueprint(blueprint)
 		# Rewards are a surprise until the player has learned them.
 		button.visible = is_owned or not blueprint.is_reward
 		button.disabled = not _is_open() or not (is_owned or _can_afford(blueprint.price))
 		if is_owned:
-			button.text = blueprint.display_name
-			button.tooltip_text = blueprint.description
+			button.text = ""
+			button.tooltip_text = "%s\n%s" % [blueprint.display_name, blueprint.description]
 		else:
 			var is_pending := _pending_blueprint == blueprint
-			button.text = "%s %s · %d coins" % [
-				"Confirm" if is_pending else "Buy", blueprint.display_name, blueprint.price
-			]
-			button.tooltip_text = (
+			button.text = ("Buy for %d coins?" if is_pending else "%d coins") % blueprint.price
+			button.tooltip_text = "%s\n%s" % [blueprint.display_name, (
 				"Spend %d coins to unlock this blueprint. Choose your weapon afterward." % blueprint.price
 				if is_pending else "Click once to review the %d coin purchase." % blueprint.price
-			)
-		_set_icon(button, blueprint.preview_texture() if button.visible else null)
+			)]
+		button.vertical_icon_alignment = (
+			VERTICAL_ALIGNMENT_CENTER if is_owned else VERTICAL_ALIGNMENT_TOP
+		)
 	)
 
 
@@ -70,64 +100,60 @@ func _on_blueprint_pressed(blueprint: BlueprintData) -> void:
 	_refresh()
 
 
+func _add_card(list: Container, item: Resource, on_pressed: Callable) -> ItemCard:
+	var card: ItemCard = CARD_SCENE.instantiate()
+	card.pressed.connect(on_pressed)
+	list.add_child(card)
+	card.show_item(item)
+	return card
+
+
 func _add_material(material: MaterialData) -> void:
-	var button := _add_button(_material_list, GameSession.choose_material.bind(material))
-	_set_icon(button, material.icon)
+	var card := _add_card(_material_list, material, GameSession.choose_material.bind(material))
 	_refreshers.append(func() -> void:
 		var is_owned := SaveManager.progress.has_item(material.id, material.price)
-		button.disabled = not _is_open() or not (is_owned or _can_afford(material.price))
-		button.tooltip_text = material.description
-		button.text = "%s\n%s" % [
-			_describe(material, _stock_note(material.id, material.price)),
-			RarityRules.NAMES[material.rarity]
-		]
+		card.show_price(
+			_stock_note(material.id, material.price), is_owned,
+			_is_open() and (is_owned or _can_afford(material.price))
+		)
 	)
 
 
 ## Owned fittings are picked from the parts list on the assembly screen.
 func _add_fitting(fitting: PartData) -> void:
-	var button := _add_button(_fitting_list, GameSession.buy_fitting.bind(fitting))
-	_set_icon(button, fitting.icon)
-	button.add_theme_font_size_override("font_size", 26)
+	var card := _add_card(_fitting_list, fitting, GameSession.buy_fitting.bind(fitting))
 	_refreshers.append(func() -> void:
 		var count: int = SaveManager.progress.stock.get(fitting.id, 0)
 		var note := "%d coins" % fitting.price
 		if count > 0:
-			note += ", you have %d" % count
-		button.disabled = not _is_open() or not _can_afford(fitting.price)
-		button.text = _describe(fitting, note)
+			note = "have %d  ·  %s" % [count, note]
+		card.show_price(note, false, _is_open() and _can_afford(fitting.price))
 	)
 
 
 ## Each extra head is forged like the first one, from the same material.
 func _add_extra_head(blueprint: BlueprintData) -> void:
-	var button := _add_button(_head_list, GameSession.forge_extra_head.bind(blueprint))
-	_set_icon(button, blueprint.head.icon)
-	button.add_theme_font_size_override("font_size", 26)
+	var button := _add_tile(
+		_head_grid, HEAD_TILE, blueprint.head.icon, GameSession.forge_extra_head.bind(blueprint)
+	)
+	button.add_theme_constant_override("icon_max_width", 78)
+	button.tooltip_text = "%s\n%s" % [blueprint.head.display_name, blueprint.head.description]
 	_refreshers.append(func() -> void:
 		button.visible = SaveManager.progress.owns_blueprint(blueprint)
-		if not _head_list.visible:
-			return
-		var material := GameSession.material
-		var is_in_stock := SaveManager.progress.has_items(
-			material.id, material.price, GameSession.assembly.forged_count() + 1
-		)
-		button.disabled = not GameSession.can_forge_extra_head(blueprint)
-		button.text = "%s (%s)" % [
-			blueprint.head.display_name,
-			"uses 1 %s" % material.display_name if is_in_stock else "%d coins" % material.price
-		]
+		if _head_list.visible:
+			button.disabled = not GameSession.can_forge_extra_head(blueprint)
 	)
 
 
-func _add_button(list: VBoxContainer, on_pressed: Callable) -> Button:
-	var button := Button.new()
-	button.theme_type_variation = &"ShelfButton"
-	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	button.pressed.connect(on_pressed)
-	list.add_child(button)
-	return button
+## They all cost the same, so the price is in the heading.
+func _head_heading_text() -> String:
+	var material := GameSession.material
+	var is_in_stock := SaveManager.progress.has_items(
+		material.id, material.price, GameSession.assembly.forged_count() + 1
+	)
+	return "Forge another head  ·  %s" % (
+		"uses 1 %s" % material.display_name if is_in_stock else "%d coins" % material.price
+	)
 
 
 func set_collapsed(value: bool) -> void:
@@ -138,7 +164,7 @@ func set_collapsed(value: bool) -> void:
 func _refresh() -> void:
 	var stage := GameSession.stage
 	visible = GameSession.is_crafting(stage) and not collapsed
-	_money_label.text = "%d coins" % SaveManager.progress.money
+	_show_purse()
 	_blueprint_list.visible = GameSession.blueprint == null
 	if not visible or not _blueprint_list.visible:
 		_pending_blueprint = null
@@ -146,10 +172,13 @@ func _refresh() -> void:
 	_head_list.visible = _fitting_list.visible
 	_material_list.visible = not _blueprint_list.visible and not _fitting_list.visible
 	_heading.text = _heading_text()
+	_heading_row.visible = not _blueprint_list.visible
+	if _head_list.visible:
+		_head_heading.text = _head_heading_text()
 	_show_picks()
 	for refresher in _refreshers:
 		refresher.call()
-	_lists.modulate.a = 1.0 if _is_open() else 0.7
+	_lists.modulate.a = 1.0 if _is_open() else 0.9
 	if visible and not _is_open():
 		# Otherwise Space would still belong to the last button instead of the minigame.
 		get_viewport().gui_release_focus()
@@ -166,11 +195,19 @@ func _is_open() -> bool:
 
 
 func _heading_text() -> String:
-	if _blueprint_list.visible:
-		return "Pick a weapon to make"
 	if _material_list.visible:
 		return "Pick a material" if _is_open() else "Materials"
 	return "Buy fittings"
+
+
+func _show_purse() -> void:
+	var progress := SaveManager.progress
+	var orders_left := progress.orders_left_today()
+	_money_label.text = str(progress.money)
+	_rent_label.text = "Rent %d" % progress.rent()
+	_due_label.text = "due now" if orders_left == 0 else (
+		"due in 1 order" if orders_left == 1 else "due in %d orders" % orders_left
+	)
 
 
 func _show_picks() -> void:
@@ -196,17 +233,24 @@ func _stock_note(id: StringName, price: int) -> String:
 	return "you have %d" % count if count > 0 else "%d coins" % price
 
 
-## Blueprints, materials and fittings share the fields used here.
-func _describe(item: Resource, note: String) -> String:
-	var title: String = item.display_name
-	if not note.is_empty():
-		title += " (%s)" % note
-	return "%s\n%s" % [title, item.description]
-
-
-func _set_icon(button: Button, texture: Texture2D) -> void:
-	button.icon = texture
-	if texture != null:
-		button.add_theme_constant_override("h_separation", 10)
-		var width := 42 * minf(1.0, texture.get_size().aspect())
-		button.add_theme_constant_override("icon_max_width", maxi(1, int(width)))
+## Wooden boards behind everything.
+func _draw() -> void:
+	var random := RandomNumberGenerator.new()
+	random.seed = 7
+	var left := 8.0
+	while left < size.x:
+		var plank := Rect2(left, 0.0, minf(PLANK_WIDTH, size.x - left), size.y)
+		draw_rect(plank, Color(0.42, 0.2, 0.07, random.randf_range(0.05, 0.4)))
+		for grain in 4:
+			var x := left + random.randf_range(14.0, PLANK_WIDTH - 14.0)
+			var top := random.randf_range(-100.0, size.y * 0.7)
+			var length := random.randf_range(180.0, 520.0)
+			var points := PackedVector2Array()
+			for step in 13:
+				points.append(Vector2(x + sin(step * 0.7 + grain) * 4.0, top + length * step / 12.0))
+			draw_polyline(points, Color(INK, 0.22), 2.5, true)
+		draw_line(plank.position, plank.position + Vector2(0.0, size.y), Color(INK, 0.75), 4.0)
+		for y: float in [16.0, size.y - 16.0]:
+			draw_circle(Vector2(plank.get_center().x, y), 5.0, Color(INK, 0.7))
+		left += PLANK_WIDTH
+	draw_rect(Rect2(0.0, 0.0, 8.0, size.y), Color(0.42, 0.176, 0.02))

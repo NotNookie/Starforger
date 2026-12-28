@@ -19,9 +19,12 @@ Play one order per mold in the browser and again on Windows. Include the trident
 - [ ] The shape to copy stays visible until the puzzle is finished
 - [ ] Buying takes the right amount of money, and items show up when crafting
 - [ ] The dotted bench has no cell restrictions. Head, handles and fittings can be dragged to different positions
-- [ ] Handle ends snap together when close, and fittings attach anywhere on the head or handle
+- [ ] Handle ends snap together when close, and fittings attach anywhere on the head or handle. The feather wrap and the balance ring only fit on a handle
 - [ ] A bow and a crossbow can be bound without a handle, and the line follows the weapon
-- [ ] Forge a second axe head, flip it with F and join it on. It should look like a double axe, and be easy to work out without help
+- [ ] Forge a second axe head and drop it on the first one. It should flip by itself and look like a double axe
+- [ ] A second hammer head only fits on the other end of the handle, and points away from it
+- [ ] A head that you turned with R or F joins without turning back
+- [ ] The note with the order is there in every step, also after Hide shelf
 - [ ] Right-click an extra head: it goes to the parts list and can be put back
 - [ ] Buy the same fitting twice and use both. Try a silly amount of heads, handles and fittings
 - [ ] An order that hints at two heads is clear enough, and worth the extra work

@@ -12,7 +12,7 @@ signal line_drawn
 const ROOM: Vector2 = Vector2(1920, 1080)
 const DOORWAY: Rect2 = Rect2(640, 140, 301, 690)
 const WINDOW: Rect2 = Rect2(1156, 150, 217, 224)
-const WINDOW_MARGIN: float = 30.0
+const WINDOW_MARGIN: float = 50.0
 const FLOOR_Y: float = 830.0
 const PORTRAIT_SIZE: Vector2 = Vector2(570, 760)
 ## The top edge of the counter picture. Everything below it is hidden behind the counter.

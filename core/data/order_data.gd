@@ -5,7 +5,7 @@ extends Resource
 @export var id: StringName
 ## What the customer says. Hint at the power and traits here, do not name them outright.
 @export_multiline var message: String = ""
-## A short clue for the workbench. The full dialogue stays available on click.
+## A short version of the message. The note in the forge shows the whole message instead.
 @export var reminder: String = ""
 ## Weapons that would satisfy them. Use one if they name the weapon, more if they
 ## only describe a need.

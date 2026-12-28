@@ -29,6 +29,7 @@ func _add_constellation(customer: CustomerData) -> void:
 	var view := ConstellationView.new()
 	view.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	view.star_scale = 1.4
+	view.line_width = 6.0
 	view.show_customer(customer)
 	column.add_child(view)
 	column.add_child(_make_label("%d / %d lines" % [

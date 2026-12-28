@@ -98,7 +98,11 @@ func new_handle_snap_position() -> Vector2:
 	return _world_to_screen(_assembly.head_handle_socket())
 
 
-func fitting_snap_position(index: int) -> Vector2:
+func fitting_snap_position(index: int, fitting: PartData) -> Vector2:
+	if not _assembly.heads[0].takes(fitting):
+		return _world_to_screen(_assembly.handle_positions[0].lerp(
+			_assembly.handle_end(0), 0.3 if index % 2 == 0 else 0.7
+		))
 	var offset := Vector2(-54.0, 8.0) if index % 2 == 0 else Vector2(54.0, 8.0)
 	return _world_to_screen(_assembly.heads[0].position + offset)
 
@@ -470,7 +474,9 @@ func _group_snap() -> Dictionary:
 					if snap.found:
 						target = snap.position
 						offset = target - at
-		if target != Vector2.INF and (best.target == Vector2.INF or offset.length() < best.offset.length()):
+		if target == Vector2.INF or not _group_has_room(offset):
+			continue
+		if best.target == Vector2.INF or offset.length() < best.offset.length():
 			best = {"target": target, "offset": offset}
 	return best
 
@@ -583,6 +589,8 @@ func _finish_drag() -> void:
 		for member in _drag_group:
 			_set_component_position(member, _component_position(member) + snap.offset)
 		if snap.target != Vector2.INF:
+			if _drag_kind == PieceKind.HEAD and _drag_group.size() == 1:
+				_face_joint(_drag_index)
 			_flash_join(snap.target)
 		if _drag_kind == PieceKind.FITTING and _drag_group.size() == 1:
 			_snap_fitting(_drag_index)
@@ -719,6 +727,11 @@ func _flip_selected_head() -> void:
 		return
 	var head := _assembly.heads[_selected_index]
 	var before := head.position
+	for other in _assembly.heads:
+		if other.is_back_to_back(head) and other.socket().is_equal_approx(head.socket()):
+			# Turn both blades of a double axe, or they would end up on the same side.
+			other.flip()
+			break
 	head.flip()
 	if _drag_kind == PieceKind.HEAD:
 		# Mirroring an off-center socket moves the head origin under the pointer.
@@ -846,7 +859,7 @@ func _nearest_surface_point(world: Vector2, fitting: PartData, own_index: int = 
 				best = {"found": true, "position": at, "turns": turns}
 	for head in _assembly.heads:
 		# Anywhere around a head counts as touching it, so pull the fitting onto the metal.
-		if not head.has_point(world, SNAP_RADIUS):
+		if not head.takes(fitting) or not head.has_point(world, SNAP_RADIUS):
 			continue
 		var place := HeadSurface.find_place(head, world, fitting, crowding)
 		if place.cost < best_cost:
@@ -872,19 +885,41 @@ func _crowding(at: Vector2, turns: int, fitting: PartData, own_index: int) -> fl
 	return cost
 
 
-## Joins the end of a handle or another head if one is close, or else anywhere along a handle.
-func _snap_head(index: int) -> void:
-	var target := _head_target(index)
-	if target != Vector2.INF:
-		_assembly.heads[index].move_socket_to(target)
+## Turns a head that was just dropped, so that it points away from the handle.
+## A head the player has turned keeps its direction, except in a double axe.
+func _face_joint(index: int) -> void:
+	var head := _assembly.heads[index]
+	var at := head.socket()
+	for other in _assembly.heads:
+		if other != head and at.distance_to(other.socket()) < WeaponAssembly.HEAD_GAP:
+			# Only a second axe can be here. Put the two back to back.
+			head.turns = other.turns
+			head.is_flipped = not other.is_flipped
+			head.move_socket_to(at)
+			return
+	if head.is_turned_by_hand:
+		return
+	var facing: Array[int] = []
+	for handle in _assembly.handles.size():
+		if at.is_equal_approx(_assembly.handle_positions[handle]):
+			facing.append(_assembly.handle_turns[handle])
+		elif at.is_equal_approx(_assembly.handle_end(handle)):
+			facing.append(posmod(_assembly.handle_turns[handle] + 2, 4))
+	# Between two handles there is no free side to point at.
+	if facing.size() == 1:
+		head.turns = facing[0]
+		head.move_socket_to(at)
 
 
+## Joins the end of a handle, or else anywhere along it. A place with a head is taken,
+## except that a second axe fits there.
 func _head_target(index: int) -> Vector2:
 	var head := _assembly.heads[index]
 	var joints: Array[Vector2] = []
 	var sides: Array[Vector2] = []
 	for other in _assembly.heads:
-		if other != head and not _moving(WeaponAssembly.ComponentKind.HEAD, _assembly.heads.find(other)):
+		if other != head and head.can_share_joint(other) \
+				and not _moving(WeaponAssembly.ComponentKind.HEAD, _assembly.heads.find(other)):
 			joints.append(other.socket())
 	for handle in _assembly.handles.size():
 		if _moving(WeaponAssembly.ComponentKind.HANDLE, handle):
@@ -896,11 +931,39 @@ func _head_target(index: int) -> Vector2:
 	for points: Array[Vector2] in [joints, sides]:
 		var best := Vector2.INF
 		for point in points:
-			if head.socket().distance_to(point) <= minf(SNAP_RADIUS, head.socket().distance_to(best)):
+			if head.socket().distance_to(point) <= minf(SNAP_RADIUS, head.socket().distance_to(best)) \
+					and _has_room(head, point):
 				best = point
 		if best != Vector2.INF:
 			return best
 	return Vector2.INF
+
+
+## Heads that move along do not count, because they stay as far apart as they are.
+func _has_room(head: WeaponHead, at: Vector2) -> bool:
+	var sharing := 0
+	for index in _assembly.heads.size():
+		var other := _assembly.heads[index]
+		if other == head or _moving(WeaponAssembly.ComponentKind.HEAD, index):
+			continue
+		var distance := at.distance_to(other.socket())
+		if distance >= WeaponAssembly.HEAD_GAP:
+			continue
+		if distance > 1.0 or not head.can_share_joint(other):
+			return false
+		if _drag_group.size() > 1 and not head.is_back_to_back(other):
+			return false
+		sharing += 1
+	return sharing < 2
+
+
+func _group_has_room(offset: Vector2) -> bool:
+	for member in _drag_group:
+		if member.kind == WeaponAssembly.ComponentKind.HEAD:
+			var head := _assembly.heads[member.index]
+			if not _has_room(head, head.socket() + offset):
+				return false
+	return true
 
 
 func _piece_at(world: Vector2) -> Dictionary:

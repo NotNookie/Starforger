@@ -13,6 +13,9 @@ What we chose and why. Add a row when we decide something new, and move old idea
 | Pace | One customer at a time, no rush | - |
 | Reward | Money, spent on materials, blueprints and fittings | - |
 | Shop and inventory | One sidebar for both. It shows weapons, then materials, then fittings, as each step needs them | - |
+| Order note | The whole order is always in the forge, on a paper note pinned to the shelf. The text gets smaller so the note does not have to grow | - |
+| Turned heads | A head joins the way the player turned it. Only a head they never turned points itself away from the handle | It did not keep the given direction |
+| Weapon list | Only pictures. The name shows on hover, and a weapon for sale shows its price | - |
 | Where the sidebar shows | Only in the forge. The shop has a Start forging button instead | - |
 | Going between shop and forge | Two tabs at the top. Not there during the heating, pouring and hammering | - |
 | Buying | One click buys and uses. Everything just costs coins, with no extra unlocking | - |
@@ -34,6 +37,8 @@ What we chose and why. Add a row when we decide something new, and move old idea
 | One weapon | The chosen weapon is the mold, then lies behind the sparks, and the last sparks become the stars | The minigames should blend, not feel random |
 | Assembly | A freeform bench instead of the grid (jush-ua's rework, see [ASSEMBLY_REWORK.md](../ASSEMBLY_REWORK.md)) | - |
 | Parts per weapon | No limit to heads, handles or fittings. The same fitting twice gives its trait once | Building a double axe is fun, and orders can be more flexible |
+| Feather wrap and balance ring | They only fit on a handle. The bow and the crossbow count as one | - |
+| Heads per end | One on each end of a handle, except a double axe | Several heads could pile up on one end |
 | Bow and crossbow | Finished without a handle. One can still be added | - |
 | Extra heads | Each one is forged with all three minigames. Any weapon the player owns can be mixed in, and the first head decides what weapon it is | - |
 | Orders for extras | Only some orders ask for them and pay more. The others ignore extras | - |

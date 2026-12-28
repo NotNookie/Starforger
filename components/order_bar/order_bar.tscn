@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://components/order_bar/order_bar.gd" id="1"]
+[ext_resource type="PackedScene" path="res://components/order_note/order_note.tscn" id="note"]
 
 [node name="OrderBar" type="PanelContainer"]
 theme_type_variation = &"OrderStrip"
@@ -22,31 +23,20 @@ custom_minimum_size = Vector2(206, 0)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="OrderLabel" type="Button" parent="Stack/Row"]
+[node name="HangingNote" parent="Stack/Row" instance=ExtResource("note")]
 unique_name_in_owner = true
+z_index = 1
+zoom = 0.9
+custom_minimum_size = Vector2(394, 0)
+layout_mode = 2
+
+[node name="Middle" type="MarginContainer" parent="Stack/Row"]
+custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 size_flags_horizontal = 3
-alignment = 0
-clip_text = true
-text_overrun_behavior = 3
-theme_override_font_sizes/font_size = 27
-tooltip_text = "Read the full request"
-focus_mode = 0
+mouse_filter = 2
 
-[node name="Help" type="Button" parent="Stack/Row"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Help"
-focus_mode = 0
-tooltip_text = "Review the controls"
-
-[node name="Shelf" type="Button" parent="Stack/Row"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Hide shelf"
-focus_mode = 0
-
-[node name="Tip" type="Button" parent="Stack"]
+[node name="Tip" type="Button" parent="Stack/Row/Middle"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
@@ -54,3 +44,18 @@ theme_type_variation = &"TipButton"
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 27
 tooltip_text = "Dismiss this tip"
+
+[node name="Help" type="Button" parent="Stack/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+text = "Help"
+focus_mode = 0
+tooltip_text = "Review the controls"
+
+[node name="Shelf" type="Button" parent="Stack/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+text = "Hide shelf"
+focus_mode = 0

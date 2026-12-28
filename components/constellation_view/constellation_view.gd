@@ -10,13 +10,13 @@ const CLUE_COLOR: Color = Color(0.6, 0.68, 0.95, 0.45)
 const STAR_SIZE: float = 11.0
 ## How long the points of a star are, compared with STAR_SIZE.
 const STAR_POINTS: float = 1.9
-const LINE_WIDTH: float = 6.0
 const WAIT_SECONDS: float = 0.7
 const DRAW_SECONDS: float = 0.9
 const FADE_SECONDS: float = 0.8
 
-## The sky map has room for bigger stars.
-var star_scale: float = 0.8
+## Small enough for the shop window. The sky map has room for more.
+var star_scale: float = 0.48
+var line_width: float = 3.2
 
 var _customer: CustomerData
 ## How far the newest line has got, from 0 to 1.
@@ -60,9 +60,9 @@ func _draw() -> void:
 		var from := star_position(_customer.constellation_links[i].x)
 		var to := star_position(_customer.constellation_links[i].y)
 		if i > newest or (i == newest and _growth < 1.0):
-			draw_dashed_line(from, to, CLUE_COLOR, 3.0, 14.0)
+			draw_dashed_line(from, to, CLUE_COLOR, line_width * 0.5, line_width * 2.4)
 		if i < newest:
-			draw_line(from, to, LINE_COLOR, LINE_WIDTH, true)
+			draw_line(from, to, LINE_COLOR, line_width, true)
 		elif i == newest:
 			_draw_newest(from, from.lerp(to, _growth))
 	for star in _customer.constellation_stars.size():
@@ -74,7 +74,7 @@ func _draw() -> void:
 func _draw_newest(from: Vector2, tip: Vector2) -> void:
 	if _growth <= 0.0:
 		return
-	draw_line(from, tip, Color(LINE_COLOR, 0.35 * _glow), LINE_WIDTH * 4.0, true)
-	draw_line(from, tip, LINE_COLOR, LINE_WIDTH, true)
+	draw_line(from, tip, Color(LINE_COLOR, 0.35 * _glow), line_width * 4.0, true)
+	draw_line(from, tip, LINE_COLOR, line_width, true)
 	for i in range(3, 0, -1):
-		draw_circle(tip, STAR_SIZE * (0.8 + 0.7 * i), Color(LINE_COLOR, 0.25 * _glow), true, -1.0, true)
+		draw_circle(tip, STAR_SIZE * star_scale * (1.0 + 0.8 * i), Color(LINE_COLOR, 0.25 * _glow), true, -1.0, true)

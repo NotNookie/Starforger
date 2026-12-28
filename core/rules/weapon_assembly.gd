@@ -6,6 +6,8 @@ enum ComponentKind { HEAD, HANDLE, FITTING }
 
 const CONNECTION_RADIUS: float = 28.0
 const FITTING_RADIUS: float = 24.0
+## Heads closer together than this would lie on top of each other.
+const HEAD_GAP: float = 60.0
 const GAP_BESIDE_WEAPON: float = 40.0
 
 ## The first head decides what kind of weapon this is, and always stays on the bench.
@@ -153,8 +155,16 @@ func problem() -> String:
 		if index not in joined.handles:
 			return "Connect every handle to the weapon."
 	for index in heads.size():
+		if _is_crowded(index):
+			return "Only one head fits on each end of a handle."
 		if index not in joined.heads:
 			return "Connect every head to the weapon."
+	for index in fittings.size():
+		var part := fittings[index]
+		if index not in joined.fittings and not heads.any(
+			func(head: WeaponHead) -> bool: return head.takes(part)
+		):
+			return "The %s only fits on a handle." % part.display_name.to_lower()
 	if joined.fittings.size() != fittings.size():
 		return "Connect every fitting to the weapon."
 	return ""
@@ -171,7 +181,7 @@ func connections() -> Dictionary:
 		var next: int = waiting.pop_back()
 		var is_head := next >= 0
 		for index in heads.size():
-			if index in joined_heads:
+			if index in joined_heads or _is_crowded(index):
 				continue
 			if _heads_touch(next, index) if is_head else _handle_touches_head(-next - 1, index):
 				joined_heads[index] = true
@@ -272,6 +282,8 @@ func _fitting_owner(fitting: int) -> Dictionary:
 	if owner.is_empty():
 		for i in heads.size():
 			var distance := at.distance_to(heads[i].position)
+			if not heads[i].takes(fittings[fitting]):
+				continue
 			if heads[i].has_point(at, FITTING_RADIUS) and distance < best:
 				owner = {"kind": ComponentKind.HEAD, "index": i, "point": heads[i].nearest_star(at)}
 				best = distance
@@ -316,6 +328,15 @@ func binding_strokes(joined: Dictionary) -> Array[Vector2]:
 
 func _heads_touch(first: int, second: int) -> bool:
 	return heads[first].socket().distance_to(heads[second].socket()) <= CONNECTION_RADIUS
+
+
+## The head that was there first keeps its place.
+func _is_crowded(index: int) -> bool:
+	for other in index:
+		var is_near := heads[index].socket().distance_to(heads[other].socket()) < HEAD_GAP
+		if is_near and not heads[index].is_back_to_back(heads[other]):
+			return true
+	return false
 
 
 ## A head can sit anywhere along a handle.
